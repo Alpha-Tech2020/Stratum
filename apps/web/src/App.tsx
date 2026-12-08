@@ -61,7 +61,7 @@ function useCompactLayout() {
   }, [setCompact]);
 }
 
-const PANEL_TITLE = { layers: "Layers", analysis: "Analysis", catalogue: "Catalogue", sources: "Sources & licences" } as const;
+const PANEL_TITLE = { layers: "Layers", analysis: "Analysis", catalogue: "Catalogue", sources: "Sources and licences" } as const;
 
 /** Open the timeline the first time a temporal layer becomes active (wide layouts only). */
 function useAutoTimeline() {

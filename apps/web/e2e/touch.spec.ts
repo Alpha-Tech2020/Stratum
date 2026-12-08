@@ -52,14 +52,14 @@ test("touch: catalogue panel, layer toggle and opacity by tap", async ({ page },
   await ready(page);
   if (info.project.name === "ipad-portrait") {
     expect((await st(page)).leftPanel).toBeNull(); // globe unobstructed at start
-    await page.getByRole("button", { name: /Layers and data catalogue/ }).tap();
+    await page.getByRole("button", { name: "Layers", exact: true }).tap();
   }
   const row = page.locator('[data-layer-id="ne-admin0-countries"]');
   await expect(row).toBeVisible();
   // touch targets are at least 24px (checkbox) / 44px (rail buttons)
   const cb = (await row.locator(".check").boundingBox())!;
   expect(cb.width).toBeGreaterThanOrEqual(24);
-  const rail = (await page.getByRole("button", { name: /Layers and data catalogue/ }).boundingBox())!;
+  const rail = (await page.getByRole("button", { name: "Layers", exact: true }).boundingBox())!;
   expect(rail.height).toBeGreaterThanOrEqual(44);
   await row.locator(".check").tap();
   expect((await st(page)).layers["ne-admin0-countries"].visible).toBe(false);
@@ -95,4 +95,60 @@ test("static deployment: no backend required, status shows static mode", async (
   const manifest = await (await page.request.get("/manifest.webmanifest")).json();
   expect(manifest.display).toBe("standalone");
   expect((await page.request.get("/icons/apple-touch-icon.png")).ok()).toBe(true);
+});
+
+test("touch: indicator, profile tabs, chart readout and comparison by tap", async ({ page }, info) => {
+  await ready(page);
+  const S = () => page.evaluate(() => {
+    const s = (window as unknown as Win).__stratum!.store.getState();
+    return { indicator: s.indicator, year: s.time.year, compare: s.compare, rightPanel: s.rightPanel, wdi: s.layers["wdi-indicators"]?.status };
+  });
+  await page.getByTestId("rail-analysis").tap();
+  await page.locator('input[data-variable="wdi.sp.urb.totl.in.zs"]').tap();
+  await expect.poll(async () => (await S()).wdi).toBe("ready");
+  await expect(page.getByTestId("legend")).toContainText("Urban population");
+  // legend year stepper is touch-sized
+  const step = (await page.getByRole("button", { name: "Previous year" }).boundingBox())!;
+  expect(step.width).toBeGreaterThanOrEqual(40);
+  // compact: the analysis panel overlays the search box; close it from the rail
+  if (info.project.name === "ipad-portrait") await page.getByTestId("rail-analysis").tap();
+
+  const input = page.getByRole("textbox", { name: "Search places" });
+  await input.tap();
+  await input.fill("kenya");
+  await page.getByRole("option").first().tap();
+  const sheet = page.getByRole("complementary", { name: "Inspector" });
+  await expect(sheet.getByRole("heading", { level: 2 })).toHaveText("Kenya");
+  const tab = sheet.getByRole("tab", { name: "Demographics" });
+  const tb = (await tab.boundingBox())!;
+  expect(tb.height).toBeGreaterThanOrEqual(36);
+  await tab.tap();
+  await expect(sheet.locator('.ind-block[data-variable="wdi.sp.pop.totl"]')).toContainText(/\d/);
+  await sheet.getByRole("tab", { name: "Trends" }).tap();
+  const chart = sheet.getByRole("img", { name: /, Kenya$/ });
+  await expect(chart).toBeVisible();
+  const cb = (await chart.boundingBox())!;
+  if (info.project.name === "ipad-portrait") {
+    // compact sheet: the chart draws at its real width, not a scaled-up viewBox
+    expect(cb.width).toBeGreaterThan(500);
+    expect(cb.height).toBeLessThan(200);
+  }
+  await page.touchscreen.tap(cb.x + cb.width - 20, cb.y + cb.height / 2);
+  await expect.poll(async () => (await S()).year).toBeGreaterThanOrEqual(2020);
+
+  await sheet.getByRole("button", { name: "Compare", exact: true }).tap();
+  await input.tap();
+  await input.fill("tanzania");
+  await page.getByRole("option").first().tap();
+  await expect(sheet.getByRole("heading", { level: 2 })).toHaveText("Tanzania");
+  await sheet.getByRole("button", { name: "Compare", exact: true }).tap();
+  await sheet.getByRole("button", { name: "Comparison (2)" }).tap();
+  const cmp = page.getByRole("complementary", { name: "Comparison" });
+  await expect(cmp).toBeVisible();
+  await expect(cmp.locator(".cmp-table:not(.cmp-matrix) tbody tr")).toHaveCount(2);
+  await expect(cmp).toContainText("pp"); // urban share: percentage points
+  const rm = (await cmp.getByRole("button", { name: /Remove Kenya/ }).boundingBox())!;
+  expect(rm.width).toBeGreaterThanOrEqual(40);
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `e2e/.results/${info.project.name}-compare.png` });
 });

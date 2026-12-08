@@ -27,7 +27,7 @@ export function EventInspector({ selected }: { selected: SelectedEvent }) {
   const dc = depthClass(depth);
   const url = str(a.url);
   const place = str(a.place);
-  const updated = num(a.updated);
+  const updated = str(a.updated);
   return (
     <aside className="inspector" aria-label="Inspector">
       <header>
@@ -74,7 +74,7 @@ export function EventInspector({ selected }: { selected: SelectedEvent }) {
               {num(a.tsunami_flag) !== null && <tr><th>Tsunami flag</th><td>{a.tsunami_flag ? "set (1)" : "not set (0)"}</td></tr>}
               {str(a.pager_alert) && <tr><th>PAGER alert</th><td>{str(a.pager_alert)}</td></tr>}
               {num(a.significance) !== null && <tr><th>Significance</th><td className="mono">{num(a.significance)}</td></tr>}
-              {updated !== null && <tr><th>Record updated</th><td className="mono">{formatDateTime(new Date(updated).toISOString())}</td></tr>}
+              {updated && <tr><th>Record updated</th><td className="mono">{formatDateTime(updated)}</td></tr>}
               <tr><th>Data class</th><td><DataClassTag value={event.data_class} /></td></tr>
             </tbody>
           </table>

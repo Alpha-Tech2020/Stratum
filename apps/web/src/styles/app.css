@@ -215,7 +215,7 @@ table.kv.obs td { display: flex; align-items: center; justify-content: space-bet
 .note { color: var(--muted); font-size: 11px; margin: 6px 0 0; }
 
 /* search */
-.overlay-top { position: absolute; top: 10px; left: 10px; z-index: 2; }
+.overlay-top { position: absolute; top: 10px; left: 10px; z-index: 3; } /* above the legend, so search results are never covered */
 .search {
   position: relative; display: flex; align-items: center; gap: 6px; width: 320px;
   background: rgba(11, 15, 20, 0.94); border: 1px solid var(--line-2); padding: 0 8px; height: 30px;
