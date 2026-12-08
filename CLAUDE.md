@@ -36,22 +36,35 @@ change.
 2. Write a pipeline module in `pipelines/src/stratum_pipelines/` that fetches through
    `fetch_to_cache` (with a pinned sha256), transforms, validates and writes
    `data/processed/<layer>/` plus its manifest.
-3. Register it in `cli.py`, then run `pnpm data:build` and `pnpm test`.
+3. Keep `transform` a pure function of the raw input. Never write retrieval times into
+   bundled records: they belong in `manifest.provenance` (ADR-013). Register the
+   pipeline in `cli.py`, then run `pnpm data:build` and `pnpm test`.
+   `stratum-data validate` must report no problems.
 4. If no existing renderer fits, add one in `apps/web/src/globe/layers/` and register
-   it in `registry.ts`.
+   it in `registry.ts`. Renderers must honour the `AbortSignal` passed to `attach`, make
+   `destroy()` idempotent, and declare `releaseWhenHidden` (ADR-015).
 5. Update DATA_SOURCES.md.
 
 ## Commands
 `pnpm bootstrap` · `pnpm dev:web` · `pnpm dev:api` · `pnpm data:build` · `pnpm test` ·
 `pnpm build` · `pnpm test:e2e`
 
+Browser tests must run on Playwright's default headless shell (the CI browser). Don't
+point `PLAYWRIGHT_CHROME_PATH` at a full Chrome to make tests pass.
+
 ## Deployment
 - The frontend must stay deployable as static files (DEPLOYMENT.md). Never make the
-  backend mandatory for core viewing.
+  backend mandatory for core viewing or analysis (ADR-018: static-first; no paid hosting
+  or mandatory database without approval).
+- Never push to `main`. Work on a branch and open a pull request; CI must pass.
+- Test instrumentation goes through `src/testHooks.ts` and `__STRATUM_TEST_HOOKS__`.
+  Never expose debug globals in production (the build check enforces it).
 - Keep touch parity: anything that works with a mouse must have a touch path, and
   compact layout must be checked (`ipad-portrait` test project).
 - Don't claim Safari/iPadOS behaviour is verified unless it was tested on real WebKit
-  or a device.
+  or a device. DEPLOYMENT.md lists the owner's device-verified checks (iPad Air M3,
+  2026-12-08) and what is still unconfirmed; only the owner's reports move items
+  between those lists.
 
 ## Conventions
 - Cesium objects never go into React state. GlobeEngine owns the viewer, and React

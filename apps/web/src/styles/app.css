@@ -134,6 +134,10 @@ h2, h3 { margin: 0; font-weight: 600; }
 .layer-status { margin: 3px 0 0 24px; font-size: 11px; color: var(--text-2); }
 .layer-status.st-error { color: var(--err); }
 .layer-status.st-degraded, .layer-status.st-loading { color: var(--warn); }
+.layer-retry {
+  margin-left: 8px; padding: 0 6px; font: inherit; font-size: 11px; color: var(--text);
+  background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 0; cursor: pointer;
+}
 .layer-opacity { display: flex; align-items: center; gap: 8px; margin: 5px 0 0 24px; }
 .layer-opacity span { width: 34px; text-align: right; color: var(--text-2); }
 .layer-meta {
@@ -362,6 +366,7 @@ table.kv.obs td { display: flex; align-items: center; justify-content: space-bet
   .search .kbd-hint { display: none; }
   .search-results li { padding: 11px 12px; }
   .insp-actions button { min-height: 38px; padding: 4px 16px; }
+  .layer-retry { min-height: 36px; padding: 0 14px; }
   .sb-btn { padding: 0 16px; }
   .sb-item { line-height: var(--status-h); }
   .reg li { padding: 10px 14px 12px; }

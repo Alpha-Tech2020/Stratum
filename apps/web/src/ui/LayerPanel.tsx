@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { LayerManifest } from "../data/types";
 import { formatDateTime } from "../format";
+import { getEngine } from "../globe/GlobeEngine";
 import { useStratum } from "../state/store";
 import { DataClassTag } from "./DataClassTag";
 import { IconChevron } from "./icons";
@@ -28,7 +29,11 @@ function LayerRow({ m }: { m: LayerManifest }) {
   const [open, setOpen] = useState(false);
   if (!ls) return null;
   const statusText =
-    ls.status === "loading" ? "Loading" : ls.status === "error" ? "Unavailable" : ls.status === "degraded" ? "Partial" : null;
+    ls.status === "loading" ? "Loading"
+      : ls.status === "error" ? "Unavailable"
+        : ls.status === "degraded" ? "Partial"
+          : ls.status === "idle" && !ls.visible ? "Not loaded"
+            : null;
   return (
     <li className={`layer ${ls.visible ? "" : "off"}`} data-layer-id={m.id}>
       <div className="layer-head">
@@ -46,6 +51,9 @@ function LayerRow({ m }: { m: LayerManifest }) {
         <div className={`layer-status st-${ls.status}`} title={ls.message}>
           {statusText}
           {ls.message ? ` — ${ls.message}` : ""}
+          {ls.status === "error" && ls.visible && (
+            <button className="layer-retry" onClick={() => void getEngine()?.requestLayer(m.id)}>Retry</button>
+          )}
         </div>
       )}
       <div className="layer-opacity">
@@ -74,6 +82,7 @@ function LayerRow({ m }: { m: LayerManifest }) {
           <dt>Access</dt>
           <dd>{ACCESS_LABEL[m.access.mode]}</dd>
           {m.provenance?.source_version && (<><dt>Version</dt><dd>{m.provenance.source_version}</dd></>)}
+          {m.provenance?.source_published && (<><dt>Published</dt><dd className="mono">{m.provenance.source_published}</dd></>)}
           {m.provenance?.retrieved_at && (<><dt>Retrieved</dt><dd className="mono">{formatDateTime(m.provenance.retrieved_at)}</dd></>)}
           <dt>Layer ID</dt>
           <dd className="mono">{m.id}</dd>

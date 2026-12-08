@@ -8,7 +8,11 @@ const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
 const cesiumBuild = "node_modules/cesium/Build/Cesium";
 const apiTarget = process.env.STRATUM_API_URL ?? "http://127.0.0.1:8000";
 
-export default defineConfig({
+/**
+ * Modes: `vite` (dev) and `vite build --mode e2e` (browser tests, output in dist-e2e/)
+ * enable test hooks (window.__stratum); a plain `vite build` (production/Vercel) does not.
+ */
+export default defineConfig(({ command, mode }) => ({
   plugins: [
     react(),
     viteStaticCopy({
@@ -20,7 +24,10 @@ export default defineConfig({
       ],
     }),
   ],
-  define: { CESIUM_BASE_URL: JSON.stringify("/cesium") },
+  define: {
+    CESIUM_BASE_URL: JSON.stringify("/cesium"),
+    __STRATUM_TEST_HOOKS__: JSON.stringify(command === "serve" || mode === "e2e" || mode === "test"),
+  },
   resolve: { alias: { "@schema": `${repoRoot}schema` } },
   server: {
     port: 5173,
@@ -32,6 +39,11 @@ export default defineConfig({
     proxy: { "/api": { target: apiTarget, changeOrigin: true, rewrite: (p) => p.replace(/^\/api/, "") } },
   },
   // Source maps locally; omitted on Vercel to keep the deployment small.
-  build: { chunkSizeWarningLimit: 6000, sourcemap: !process.env.VERCEL, target: ["es2022", "safari16"] },
+  build: {
+    outDir: mode === "e2e" ? "dist-e2e" : "dist",
+    chunkSizeWarningLimit: 6000,
+    sourcemap: !process.env.VERCEL && mode !== "e2e",
+    target: ["es2022", "safari16"],
+  },
   test: { environment: "jsdom", include: ["src/**/*.test.ts"] },
-});
+}));

@@ -13,9 +13,16 @@ export interface StatusSink {
  */
 export interface LayerRenderer {
   readonly manifest: LayerManifest;
-  attach(viewer: Viewer, onStatus: StatusSink): Promise<void>;
+  /**
+   * True when the renderer is cheap to rebuild, so the LayerManager destroys it while the
+   * layer is hidden (freeing GPU memory) instead of keeping it around invisible.
+   */
+  readonly releaseWhenHidden: boolean;
+  /** Add to the viewer. Rejects (and leaves nothing behind) if `signal` aborts first. */
+  attach(viewer: Viewer, onStatus: StatusSink, signal?: AbortSignal): Promise<void>;
   setVisible(visible: boolean): void;
   setOpacity(opacity: number): void;
+  /** Remove from the viewer and free resources. Safe to call more than once. */
   destroy(): void;
 }
 

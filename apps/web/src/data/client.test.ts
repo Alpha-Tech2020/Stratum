@@ -37,6 +37,14 @@ describe("StaticDataClient against the committed catalogue", () => {
     expect(data.observations.every((o) => o.data_class === "estimated")).toBe(true);
   });
 
+  it("stops loading an entity layer when aborted", async () => {
+    const cat = await client.loadCatalog();
+    const m = cat.manifests.find((x) => x.id === "ne-admin0-countries")!;
+    const ctrl = new AbortController();
+    ctrl.abort(new DOMException("cancelled", "AbortError"));
+    await expect(client.loadEntityLayer(m, ctrl.signal)).rejects.toMatchObject({ name: "AbortError" });
+  });
+
   it("reports HTTP failures as DataLoadError", async () => {
     await expect(new StaticDataClient("/nowhere", fsFetch).loadCatalog()).rejects.toBeInstanceOf(DataLoadError);
   });

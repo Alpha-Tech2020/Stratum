@@ -25,7 +25,7 @@ def _feature(adm0, iso_a3, iso_a3_eh, ftype="Sovereign country", pop=100, pop_ye
 
 def test_eh_fallback_only_when_code_unclaimed():
     raw = {"features": [_feature("AAA", "AAA", "AAA"), _feature("AAT", "-99", "AAA"), _feature("BBB", "-99", "BBB")]}
-    _, entities, _, _ = transform(raw, retrieved_at="2026-12-08T00:00:00Z")
+    _, entities, _, _ = transform(raw)
     by_id = {e["id"]: e for e in entities}
     assert by_id["adm0:ne:AAA"]["identifiers"]["iso3166_1_alpha3"] == "AAA"
     assert "iso3166_1_alpha3" not in by_id["adm0:ne:AAT"]["identifiers"]  # AAA already claimed
@@ -34,7 +34,7 @@ def test_eh_fallback_only_when_code_unclaimed():
 
 def test_observations_are_estimates_and_missing_values_skipped():
     raw = {"features": [_feature("AAA", "AAA", "AAA", pop=500, gdp=-99)]}
-    _, _, obs, stats = transform(raw, retrieved_at="2026-12-08T00:00:00Z")
+    _, _, obs, stats = transform(raw)
     assert [o["variable"] for o in obs] == ["population.estimate"]
     assert obs[0]["data_class"] == "estimated"
     assert obs[0]["time"] == {"start": "2019-01-01", "end": "2019-12-31", "precision": "year"}
@@ -77,3 +77,36 @@ def test_catalog_index_up_to_date():
     root = data_dir()
     validate_catalog(root)
     assert json.loads((root / "catalog/index.json").read_text()) == build_index(root)
+
+
+def test_transform_is_pure_and_records_carry_no_ingestion_time():
+    raw = {"features": [_feature("AAA", "AAA", "AAA", pop=500, gdp=1000)]}
+    first, second = transform(raw), transform(raw)
+    assert first == second
+    _, entities, obs, _ = first
+    assert all("retrieved_at" not in o for o in obs)
+    assert all("retrieved_at" not in e for e in entities)
+
+
+def test_manifest_separates_publication_and_retrieval_dates():
+    m = json.loads((data_dir() / "catalog/layers/ne-admin0-countries.manifest.json").read_text())
+    prov = m["provenance"]
+    assert prov["source_published"] == "2022-05-13"
+    assert prov["retrieved_at"] == prov["inputs"][0]["retrieved_at"]
+    assert m["temporal"]["reference_date"] == "2022-05-13"
+
+
+def test_validate_cli_exit_codes(tmp_path, capsys):
+    import shutil
+
+    from stratum_pipelines.cli import main
+
+    assert main(["validate"]) == 0
+    assert "artefact hashes verified" in capsys.readouterr().out
+    # Synthetic corrupted copy (test fixture): one artefact deleted.
+    root = tmp_path / "data"
+    for part in ("catalog", "registry", "processed"):
+        shutil.copytree(data_dir() / part, root / part)
+    (root / "processed/ne-admin0-countries/geometry.geojson").unlink()
+    assert main(["--data-root", str(root), "validate"]) == 1
+    assert "geometry.geojson" in capsys.readouterr().err

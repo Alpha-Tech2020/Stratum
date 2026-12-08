@@ -32,7 +32,8 @@
     "notes": "Boundaries as published in Natural Earth v5.1.2. Population/GDP attributes carry their own reference years."
   },
   "provenance": {
-    "retrieved_at": "2026-12-08T19:50:20Z",
+    "retrieved_at": "2026-12-08T21:21:15Z",
+    "source_published": "2022-05-13",
     "source_version": "5.1.2",
     "source_url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_admin_0_countries.geojson",
     "pipeline": "stratum_pipelines.natural_earth",
@@ -41,7 +42,7 @@
         "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_admin_0_countries.geojson",
         "sha256": "3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb",
         "bytes": 3083490,
-        "retrieved_at": "2026-12-08T19:50:20Z"
+        "retrieved_at": "2026-12-08T21:21:15Z"
       }
     ],
     "artefacts": [
@@ -59,8 +60,8 @@
       },
       {
         "path": "processed/ne-admin0-countries/observations.json",
-        "sha256": "e3ef600c9ba4a92188efcd1e1149dc7d9e4aa5a42c9517a3213e2637e1daa3ce",
-        "bytes": 336513,
+        "sha256": "a0fdbc4c8adcb489777aa2af9d79e6638f35412b9264e6823570009834c4f23c",
+        "bytes": 314571,
         "role": "observations"
       }
     ]

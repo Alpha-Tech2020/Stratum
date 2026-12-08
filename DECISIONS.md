@@ -62,7 +62,7 @@ hash-pinned in code and manifests.
 **Consequences.** The app runs from a fresh clone with no network access to providers.
 Large future datasets will move to object storage or the API rather than git.
 
-## ADR-008 Defer PostgreSQL/PostGIS to Phase 2 (2026-12-08)
+## ADR-008 Defer PostgreSQL/PostGIS to Phase 2 (2026-12-08) — *superseded by ADR-018*
 **Context.** The build environment has no PostgreSQL server, and Phase 1 needs no
 spatial queries.
 **Decision.** Phase 1 serves static validated files. The API's `/health` checks the
@@ -113,3 +113,95 @@ browser fetch until the API tile proxy exists (ADR-006).
 
 **Consequences.** Touch behaviour is tested with Chromium touch emulation only. Real
 iPadOS Safari behaviour must be confirmed on a device.
+
+## ADR-013 Keep observation time, publication date and ingestion time apart (2026-12-08)
+**Context.** Every bundled observation carried `retrieved_at`. Raw downloads are not
+committed, so any rebuild from a fresh clone re-fetched the (hash-identical) input and
+rewrote all 477 observation records, changing `observations.json`'s hash and the manifest.
+Three different dates were also easy to confuse.
+**Decision.**
+- `observation.time`: the time the value describes (e.g. reference year 2019).
+- `provenance.source_published` (new, optional): release date of the upstream version.
+- `provenance.retrieved_at` and `inputs[].retrieved_at`: ingestion metadata, only in the manifest.
+- Bundled observations must omit `retrieved_at`; the field stays in the schema for live
+  records served by a future API. Pipeline `transform` functions are pure functions of
+  the hash-pinned input (no clock).
+**Consequences.** Re-ingesting identical upstream bytes reproduces every artefact byte
+for byte (verified with `stratum-data build --refresh`); only the manifest's retrieval
+time moves, which is accurate. The integrity check rejects bundled observations that
+carry `retrieved_at`.
+
+## ADR-014 One integrity check for the whole catalogue (2026-12-08)
+**Context.** `stratum-data validate` checked register and manifest schemas and file
+existence. Artefact hashes were re-checked only by pytest, and record contents,
+references and duplicates not at all.
+**Decision.** `stratum_core.integrity.check_catalog` collects every problem (bounded per
+file): schemas for registers, index, manifests, entities and observations; manifest
+naming, unique ids, register references, safe relative paths, artefacts listed with
+roles; artefact byte size and SHA-256; entity, geometry, parent and observation
+references; duplicate layer, source, licence, entity, feature and observation identities;
+required provenance and licence evidence; `simulated` data only in simulation layers;
+index freshness. The CLI, `pnpm test`, CI, `stratum-data build` and the API's `/health`
+all use it.
+**Consequences.** A corrupted or inconsistent dataset fails fast with a readable list. The
+full check hashes every artefact, which is cheap now (2.5 MB) but should move to
+per-partition hashes once data is partitioned (§8.5 of ARCHITECTURE.md).
+
+## ADR-015 Lazy layer lifecycle (2026-12-08)
+**Context.** Every manifest was loaded at startup whether visible or not. Phase 2 adds
+many optional layers, and iPadOS Safari evicts WebGL contexts under memory pressure.
+**Decision.** `LayerManager` (no Cesium dependency) owns loading. Layers visible by default
+load at start; the others stay `idle` (nothing fetched) until shown or requested with
+`GlobeEngine.requestLayer`. Concurrent requests share one load. Hiding a loading layer
+aborts its fetches, destroys anything built and releases entities it contributed.
+Renderers declare `releaseWhenHidden`: imagery is destroyed when hidden (tile textures
+freed, cheap to recreate); entity polygons are kept (seconds to rebuild on a tablet, and
+they feed search and the inspector). Failures leave nothing behind and can be retried.
+The entity renderer drops its parsed GeoJSON once GPU geometry is built.
+**Consequences.** Startup cost is bounded by the default-visible set. A hidden imagery
+layer re-requests tiles when shown again (the browser HTTP cache usually serves them).
+
+## ADR-016 Test instrumentation only in dev and e2e builds (2026-12-08)
+**Context.** `window.__stratum` (the engine and store) shipped in production.
+**Decision.** The hook is installed only when the build-time constant
+`__STRATUM_TEST_HOOKS__` is true: `vite` dev, vitest and `vite build --mode e2e` (output
+`dist-e2e/`). Production builds set it to `false`, so the minifier removes the code, and
+`scripts/check-production-build.mjs` (run by every `pnpm build`, including on Vercel)
+fails if the hook name or flag appears in the bundle.
+**Consequences.** Browser tests run against an e2e build that differs from production only
+by this hook. Testing an external URL (`STRATUM_E2E_URL`) requires serving an e2e build.
+
+## ADR-017 Browser tests on Playwright's default headless shell; PR-only CI on branches (2026-12-08)
+**Context.** CI failed on `main` while local runs passed: local runs used the full Chrome
+binary via `PLAYWRIGHT_CHROME_PATH`, CI used Playwright's default
+`chromium-headless-shell`, and only the latter emits the post-tap boundary events that
+exposed a real bug. CI also ran twice for every push to a branch with an open PR.
+**Decision.** Local and CI browser tests use the default headless shell; the config warns
+if `PLAYWRIGHT_CHROME_PATH` points elsewhere. CI runs on pull requests, on pushes to
+`main` and on demand, cancels superseded PR runs, caches uv and the Playwright browser,
+and uploads test results when it fails.
+**Consequences.** Local results predict CI. Branches without a PR are not tested by CI.
+Neither browser is WebKit: Safari behaviour still needs a device.
+
+## ADR-018 Static-first data platform; backend optional (2026-12-08)
+**Context.** STRATUM is a personal research and portfolio project with possible future
+commercial use. The owner decided: keep the static Vercel deployment, no paid backend
+hosting, no mandatory database. ADR-008 had planned PostgreSQL/PostGIS for Phase 2.
+**Decision.** All core viewing and Phase 2 analysis work from validated static files
+produced by the pipelines. A backend (FastAPI, and PostGIS if ever needed) remains an
+optional accelerator behind the `DataClient` seam, never a requirement. Data refreshes
+are produced by running pipelines (locally or in a scheduled CI job that opens a pull
+request), not by a server. See ARCHITECTURE.md §8.
+**Consequences.** No hosting cost and no credentials. Heavy or frequently updated
+datasets must be partitioned and size-budgeted, and analysis that needs server-side
+queries must be precomputed by pipelines. Live third-party feeds are either snapshotted
+by pipelines or fetched by the browser as flagged interim `remote_client` layers.
+
+## ADR-019 Phase 2 data and rendering design (proposed, 2026-12-08)
+**Status.** Proposed; not implemented. Detailed in ARCHITECTURE.md §8: variable register
+and columnar series files for time series, one shared temporal cursor with explicit
+"as of" resolution (no interpolation or silent carry-forward), choropleths that recolour
+the existing country geometry, batched point primitives for events, partitioned
+delivery with per-partition hashes, and identifier crosswalks for entity lookup.
+To be accepted, or amended, with the Phase 2 specification.
+

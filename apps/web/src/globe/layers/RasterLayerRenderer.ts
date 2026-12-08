@@ -16,6 +16,8 @@ import type { LayerRenderer, StatusSink } from "./types";
 const FAIL_THRESHOLD = 6;
 
 export class RasterLayerRenderer implements LayerRenderer {
+  /** Imagery is cheap to recreate; destroying it while hidden frees its tile textures. */
+  readonly releaseWhenHidden = true;
   private viewer?: Viewer;
   private layer?: ImageryLayer;
   private ok = 0;
@@ -64,11 +66,12 @@ export class RasterLayerRenderer implements LayerRenderer {
     }
   }
 
-  async attach(viewer: Viewer, onStatus: StatusSink): Promise<void> {
+  async attach(viewer: Viewer, onStatus: StatusSink, signal?: AbortSignal): Promise<void> {
     this.viewer = viewer;
     this.onStatus = onStatus;
     onStatus("loading");
     const provider = await this.createProvider();
+    signal?.throwIfAborted();
     // Instrument tile requests so the UI can report real availability.
     const original = provider.requestImage.bind(provider);
     provider.requestImage = ((...args: Parameters<ImageryProvider["requestImage"]>) => {
@@ -119,6 +122,11 @@ export class RasterLayerRenderer implements LayerRenderer {
   }
 
   destroy() {
-    if (this.viewer && this.layer) this.viewer.imageryLayers.remove(this.layer, true);
+    if (this.viewer && this.layer && !this.viewer.isDestroyed()) {
+      this.viewer.imageryLayers.remove(this.layer, true);
+      this.viewer.scene.requestRender();
+    }
+    this.layer = undefined;
+    this.onStatus = () => {};
   }
 }

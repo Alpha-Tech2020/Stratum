@@ -14,8 +14,10 @@ import type { DataClient } from "../data/client";
 import type { BBox, LayerManifest } from "../data/types";
 import { useStratum } from "../state/store";
 import { flyHome, flyToBBox, HOME } from "./camera";
+import { LayerManager } from "./layers/LayerManager";
 import { createRenderer } from "./layers/registry";
-import { isEntityRenderer, type LayerRenderer } from "./layers/types";
+import { isEntityRenderer } from "./layers/types";
+import { CanvasInput } from "./pointerInput";
 
 // STRATUM runs without Cesium ion. Clear the default token so nothing is requested from ion.
 Ion.defaultAccessToken = "";
@@ -27,15 +29,15 @@ Ion.defaultAccessToken = "";
 export class GlobeEngine {
   readonly viewer: Viewer;
   private readonly handler: ScreenSpaceEventHandler;
-  private readonly renderers = new Map<string, LayerRenderer>();
+  /** Loads, shows, hides and releases layer renderers (lazy: only visible layers load). */
+  readonly layers: LayerManager;
   private readonly unsub: (() => void)[] = [];
   private pendingMove?: Cartesian2;
   private rafId = 0;
-  /** Last pointer type seen on the canvas: touch input has no hover, so it is handled differently. */
-  private pointerType: string = "mouse";
+  /** Canvas DOM input: pointer type (touch has no hover), leave and context-loss handling. */
+  private readonly input: CanvasInput;
   private lastTap: { id: string; t: number } | null = null;
   private resizeObserver?: ResizeObserver;
-  private readonly domListeners: [EventTarget, string, EventListener][] = [];
 
   constructor(container: HTMLElement, creditContainer: HTMLElement, private readonly client: DataClient) {
     this.viewer = new Viewer(container, {
@@ -72,18 +74,17 @@ export class GlobeEngine {
     const dpr = window.devicePixelRatio || 1;
     this.viewer.resolutionScale = dpr > 2 ? 2 / dpr : 1;
 
-    const canvas = scene.canvas;
-    const listen = (target: EventTarget, type: string, fn: EventListener) => {
-      target.addEventListener(type, fn, { passive: true } as AddEventListenerOptions);
-      this.domListeners.push([target, type, fn]);
-    };
-    listen(canvas, "pointerdown", (e) => (this.pointerType = (e as PointerEvent).pointerType || "mouse"));
-    listen(canvas, "pointermove", (e) => (this.pointerType = (e as PointerEvent).pointerType || "mouse"));
-    // GPU memory pressure (common on mobile Safari) can drop the WebGL context. Report it
-    // instead of leaving a frozen canvas.
-    canvas.addEventListener("webglcontextlost", (e) => {
-      e.preventDefault();
-      useStratum.getState().setRenderError("The 3D graphics context was lost (often caused by memory pressure).");
+    this.input = new CanvasInput(scene.canvas, {
+      // Only a mouse or pen leaving the globe clears hover and cursor; a finger lifting
+      // must not erase the coordinates of the tap it just made.
+      onHoverLeave: () => {
+        useStratum.getState().setHovered(null);
+        useStratum.getState().setCursor(null);
+      },
+      // GPU memory pressure (common on mobile Safari) can drop the WebGL context. Report
+      // it instead of leaving a frozen canvas.
+      onContextLost: () =>
+        useStratum.getState().setRenderError("The 3D graphics context was lost (often caused by memory pressure)."),
     });
     // Panels and orientation changes resize the globe container; re-render immediately.
     this.resizeObserver = new ResizeObserver(() => {
@@ -103,71 +104,76 @@ export class GlobeEngine {
       const id = this.pickEntity(m.position);
       if (id) this.flyToEntity(id);
     }, ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
-    scene.canvas.addEventListener("mouseleave", () => {
-      useStratum.getState().setHovered(null);
-      useStratum.getState().setCursor(null);
-    });
 
     const reportCamera = () => useStratum.getState().setCameraHeight(camera.positionCartographic.height);
     camera.changed.addEventListener(reportCamera);
     camera.moveEnd.addEventListener(reportCamera);
     reportCamera();
 
-    // Keep renderers in sync with store state (visibility, opacity, highlight).
+    const store = useStratum.getState;
+    this.layers = new LayerManager({
+      create: (m, signal) =>
+        createRenderer(
+          m,
+          {
+            client: this.client,
+            onEntities: (layerId, data) => store().addEntities(layerId, data.entities, data.observations),
+          },
+          signal,
+        ),
+      attach: async (r, onStatus, signal) => {
+        await r.attach(this.viewer, onStatus, signal);
+        if (isEntityRenderer(r)) r.setHighlight(store().hoveredId, store().selectedId);
+      },
+      report: (id, status, message) => store().setLayer(id, { status, message }),
+      current: (id) => store().layers[id],
+      onRelease: (id) => {
+        store().removeEntities(id);
+        if (!this.viewer.isDestroyed()) scene.requestRender();
+      },
+    });
+
+    // Keep renderers in sync with store state (visibility, opacity, highlight). Showing a
+    // layer that is not loaded starts its load; hiding a loading layer cancels it.
     this.unsub.push(
       useStratum.subscribe((s, prev) => {
         if (s.layers !== prev.layers) {
           for (const [id, ls] of Object.entries(s.layers)) {
             const p = prev.layers[id];
-            const r = this.renderers.get(id);
-            if (!r) continue;
-            if (!p || p.visible !== ls.visible) r.setVisible(ls.visible);
-            if (!p || p.opacity !== ls.opacity) r.setOpacity(ls.opacity);
+            if (!p || !this.layers.has(id)) continue; // initial state: handled by start()
+            if (p.visible !== ls.visible) {
+              if (ls.visible) void this.layers.show(id);
+              else this.layers.hide(id);
+            }
+            if (p.opacity !== ls.opacity) this.layers.setOpacity(id, ls.opacity);
           }
         }
         if (s.hoveredId !== prev.hoveredId || s.selectedId !== prev.selectedId) {
-          for (const r of this.renderers.values()) if (isEntityRenderer(r)) r.setHighlight(s.hoveredId, s.selectedId);
+          for (const [, r] of this.layers.loaded()) if (isEntityRenderer(r)) r.setHighlight(s.hoveredId, s.selectedId);
           scene.canvas.style.cursor = s.hoveredId ? "pointer" : "";
         }
       }),
     );
   }
 
-  /** Instantiate renderers for every manifest; failures are isolated per layer. */
-  async loadLayers(manifests: LayerManifest[]) {
-    const store = useStratum.getState;
-    await Promise.all(
-      [...manifests]
-        .sort((a, b) => a.display.z_index - b.display.z_index)
-        .map(async (m) => {
-          store().setLayer(m.id, { status: "loading", message: undefined });
-          try {
-            const renderer = await createRenderer(m, {
-              client: this.client,
-              onEntities: (layerId, data) => store().addEntities(layerId, data.entities, data.observations),
-            });
-            if (this.viewer.isDestroyed()) return;
-            this.renderers.set(m.id, renderer);
-            const ls = store().layers[m.id];
-            await renderer.attach(this.viewer, (status, message) => store().setLayer(m.id, { status, message }));
-            if (ls) {
-              renderer.setVisible(store().layers[m.id]?.visible ?? ls.visible);
-              renderer.setOpacity(store().layers[m.id]?.opacity ?? ls.opacity);
-            }
-            if (isEntityRenderer(renderer)) renderer.setHighlight(store().hoveredId, store().selectedId);
-          } catch (e) {
-            console.error(`[stratum] layer ${m.id} failed`, e);
-            store().setLayer(m.id, { status: "error", message: (e as Error).message });
-          }
-        }),
-    );
+  /**
+   * Register the catalogue. Layers visible by default load now, each isolated from the
+   * others' failures; the rest load when first shown (or via `requestLayer`).
+   */
+  loadLayers(manifests: LayerManifest[]): Promise<void> {
+    return this.layers.start(manifests);
+  }
+
+  /** Explicitly load a layer (e.g. retry after a failure) without changing its visibility. */
+  requestLayer(id: string): Promise<void> {
+    return this.layers.ensure(id);
   }
 
   private pickEntity(pos: Cartesian2): string | null {
     const picked = this.viewer.scene.pick(pos);
     if (!picked) return null;
     const visible = useStratum.getState().layers;
-    for (const [id, r] of this.renderers) {
+    for (const [id, r] of this.layers.loaded()) {
       if (isEntityRenderer(r) && visible[id]?.visible) {
         const eid = r.entityIdFromPick(picked);
         if (eid) return eid;
@@ -182,7 +188,7 @@ export class GlobeEngine {
     if (!pos || this.viewer.isDestroyed()) return;
     const store = useStratum.getState();
     // Touch drags rotate the globe; there is no hover state on touch screens.
-    if (this.pointerType === "touch") return;
+    if (this.input.isTouch) return;
     const cart = this.viewer.camera.pickEllipsoid(pos, this.viewer.scene.globe.ellipsoid);
     if (cart) {
       const c = Cartographic.fromCartesian(cart);
@@ -201,7 +207,7 @@ export class GlobeEngine {
   private handleClick(pos: Cartesian2) {
     const id = this.pickEntity(pos);
     const store = useStratum.getState();
-    if (this.pointerType === "touch") {
+    if (this.input.isTouch) {
       // On touch, the status bar shows the tapped location, and a double tap on the
       // same entity frames it (mirrors double-click on desktop).
       store.setCursor(this.cursorAt(pos));
@@ -230,9 +236,9 @@ export class GlobeEngine {
   destroy() {
     cancelAnimationFrame(this.rafId);
     this.resizeObserver?.disconnect();
-    for (const [target, type, fn] of this.domListeners) target.removeEventListener(type, fn);
+    this.input.dispose();
     this.unsub.forEach((u) => u());
-    for (const r of this.renderers.values()) r.destroy();
+    this.layers.destroy();
     this.handler.destroy();
     if (!this.viewer.isDestroyed()) this.viewer.destroy();
   }

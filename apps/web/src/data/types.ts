@@ -42,7 +42,10 @@ export interface LayerManifest {
   license_ids: string[];
   temporal: TemporalExtent;
   provenance?: {
+    /** Ingestion metadata: when the pipeline last retrieved its inputs. */
     retrieved_at?: string;
+    /** Release date of the upstream dataset version. */
+    source_published?: string;
     source_version?: string;
     source_url?: string;
     pipeline?: string;

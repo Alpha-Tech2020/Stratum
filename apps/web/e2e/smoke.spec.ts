@@ -61,6 +61,20 @@ test.describe("STRATUM phase 1", () => {
     await expect(inspector).toBeHidden();
   });
 
+  test("a mouse leaving the globe clears hover and cursor", async ({ page }) => {
+    await waitForCountries(page);
+    const { x, y } = await globeCentre(page);
+    await page.mouse.move(x - 5, y - 5);
+    await page.mouse.move(x, y);
+    await expect.poll(async () => (await state(page)).hoveredId).toMatch(/^adm0:ne:/);
+    await expect(page.getByTestId("cursor")).toContainText("°");
+    // Move onto the navigation rail, outside the canvas.
+    const rail = (await page.getByRole("navigation", { name: "Primary" }).boundingBox())!;
+    await page.mouse.move(rail.x + rail.width / 2, rail.y + rail.height / 2, { steps: 5 });
+    await expect.poll(async () => (await state(page)).hoveredId).toBeNull();
+    await expect(page.getByTestId("cursor")).toHaveText("—");
+  });
+
   test("search and fly to a country", async ({ page }) => {
     await waitForCountries(page);
     const before = (await state(page)).cameraHeight as number;

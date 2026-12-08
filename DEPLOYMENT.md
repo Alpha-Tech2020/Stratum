@@ -14,7 +14,10 @@ Python backend, database, API key or paid service is needed.
 
 Build configuration is in `vercel.json` at the repository root. It sets the framework
 to Vite, the build command to `pnpm --filter @stratum/web build`, the output directory
-to `apps/web/dist`, and the cache headers. `.vercelignore` keeps the Python services,
+to `apps/web/dist`, and the cache headers. The build ends with
+`scripts/check-production-build.mjs`, which fails the deployment if browser-test hooks
+(`window.__stratum`) reach the bundle or the static data is missing. Do not set a
+`--mode e2e` build on Vercel: that build exists only for browser tests. `.vercelignore` keeps the Python services,
 pipelines and raw data out of the upload. Vercel picks pnpm 10 automatically from the
 lockfile.
 
@@ -22,13 +25,21 @@ lockfile.
 no API requests. To attach a backend later, set `VITE_STRATUM_API_URL` (e.g.
 `https://api.example.org`) as a Vercel environment variable and redeploy.
 
-**Plan:** Vercel's free Hobby plan is for personal, non-commercial use. A commercial
+**Plan:** Vercel's free Hobby plan is for personal, non-commercial use, which matches
+STRATUM's current status (personal research and portfolio project). A commercial
 STRATUM would need a paid plan or a different host. The build is plain static files,
 so any static host works.
+
+**Private repository:** the owner intends to make the repository private. The account
+is a personal GitHub account, which Vercel Hobby can deploy from privately. GitHub
+Actions minutes are limited for private repositories on free plans; one CI run currently
+takes roughly 10–15 minutes, so check GitHub's current quota after the switch.
 
 ---
 
 ## Step-by-step using only an iPad (Safari)
+
+*Initial setup, already completed for the current deployment; kept for re-creating it.*
 
 You need a free GitHub account, a free Vercel account and `stratum-phase1.zip`.
 
@@ -119,6 +130,7 @@ Every later `git push` to `main` redeploys automatically.
 |---|---|
 | Build fails with a pnpm version error | Vercel → Project → Settings → Environment Variables → add `ENABLE_EXPERIMENTAL_COREPACK` = `1`, then **Redeploy**. |
 | Build fails in `tsc` | Check the build log; reproduce in a codespace with `pnpm --filter @stratum/web build`. |
+| Build fails with "Production build check FAILED" | A test hook or missing data reached the production bundle. Make sure no `--mode e2e` or test-only setting is used for the Vercel build; reproduce with `pnpm build`. |
 | "NASA Blue Marble: Unavailable" | NASA GIBS was unreachable or the tile URL is wrong. The bundled basemap remains. See DATA_SOURCES.md. |
 | "3D graphics context was lost" banner | Usually memory pressure on mobile Safari. Tap **Reload**; close other heavy tabs. |
 | "3D globe could not start" | WebGL is unavailable. Check that WebGL hasn't been turned off in Safari's Advanced / Feature Flags settings, then reload. |
@@ -126,23 +138,37 @@ Every later `git push` to `main` redeploys automatically.
 
 ## Verification status (be precise)
 
-- **Verified in the build environment:**
-  - `vercel build` (Vercel CLI 68.9.0) succeeds on a fresh clone with the
-    `.vercelignore`d paths removed.
-  - Its output (`.vercel/output/static`: 360 files, 15 MB) was served as static files,
-    and the browser tests passed against it in desktop Chromium and in Chromium
-    emulating an iPad Air 11″ (portrait and landscape: touch events, 2× pixel ratio,
-    iPad user agent).
-- **Not verified:**
-  - Real Safari/WebKit on iPadOS (WebKit could not be installed in the build
-    environment).
-  - A real Vercel deployment.
-  - NASA GIBS tile availability.
-  - Behaviour as a Home Screen web app.
-  - GPU performance on real hardware.
+- **Confirmed by the owner (2026-12-08):**
+  - The app is deployed to Vercel from this repository (GitHub also shows Vercel's
+    "Deployment has completed" status on `main`).
+  - The owner tested the deployed app on a **physical iPad Air M3**.
+- **Device acceptance test by the owner (2026-12-08):** physical iPad Air M3, Vercel
+  preview of PR #1 (Phase 1.1, commit `331ccaa`). All seven reported checks passed:
 
-  Treat the first launch on your iPad as the acceptance test; the checklist below
-  covers it.
+  | # | Check | Result |
+  |---|---|---|
+  | 1 | Globe rendering | Passed |
+  | 2 | Pinch-to-zoom | Passed |
+  | 3 | Country selection (tap) | Passed |
+  | 4 | Coordinates remain visible after tapping | Passed |
+  | 5 | Layer controls | Passed |
+  | 6 | NASA Blue Marble imagery loads | Passed |
+  | 7 | Portrait and landscape layouts | Passed |
+- **Verified in the build environment:**
+  - Production build, unit tests and all browser tests pass, with browser tests on
+    Playwright's default headless Chromium shell (the same browser as CI): desktop, and
+    an emulated iPad Air 11″ in portrait and landscape (touch events, 2× pixel ratio,
+    iPad user agent).
+  - Production bundles contain no test hooks.
+  - Earlier (Phase 1): `vercel build` (Vercel CLI 68.9.0) succeeded on a fresh clone.
+- **Not individually confirmed** (not part of the reported checks):
+  - One-finger rotation and two-finger tilt, double-tap framing, search with the
+    on-screen keyboard (including the 16 px no-focus-zoom input), and recovery from a
+    lost graphics context. Browser tests cover these in Chromium only, not WebKit.
+  - Behaviour as a Home Screen web app (safe areas, standalone mode; checklist item 7).
+  - GPU performance beyond normal use, and behaviour on other devices or browsers.
+
+  The checklist below records what to confirm; report results to update this section.
 
 ### First-launch checklist on iPad
 1. The status bar shows **3 layers** with no red, or **1 unavailable** if Blue Marble

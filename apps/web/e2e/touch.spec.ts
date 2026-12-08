@@ -22,9 +22,13 @@ test("touch: tap selects a country, no hover state, tapped coordinates shown", a
   const x = box.x + box.width / 2, y = box.y + box.height / 2;
   await page.touchscreen.tap(x, y);
   await expect.poll(async () => (await st(page)).selectedId).toMatch(/^adm0:ne:/);
+  // Regression: boundary events that follow a tap (pointerleave/mouseleave) used to clear
+  // the tapped coordinates. Let them arrive, then check the coordinates are still shown.
+  await page.waitForTimeout(600);
   const s = await st(page);
   expect(s.hoveredId).toBeNull();
   expect(s.cursor).not.toBeNull();
+  await expect(page.getByTestId("cursor")).toContainText("°");
   const sheet = page.getByRole("complementary", { name: "Inspector" });
   await expect(sheet).toBeVisible();
   const sb = (await sheet.boundingBox())!;

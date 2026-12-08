@@ -1,17 +1,54 @@
 name: ci
-on: [push, pull_request]
+# Pull requests are always verified. Pushes are verified only on main, so a branch with an
+# open PR is not tested twice per push. Superseded runs on the same ref are cancelled.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version-file: .nvmrc, cache: pnpm }
       - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
       - run: pnpm install --frozen-lockfile
       - run: uv sync --locked
+      # Catalogue integrity (schemas, hashes, references), pytest, vitest
       - run: pnpm test
+      # Production build, including the check that no test hooks ship
       - run: pnpm build
-      - run: pnpm --filter @stratum/web exec playwright install --with-deps chromium
-      - run: pnpm --filter @stratum/web test:e2e
+      # Browser tests use Playwright's default headless shell; cache it per Playwright version.
+      - name: Playwright version
+        id: pw
+        run: echo "version=$(node -p "require('./apps/web/node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: pw-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-headless-shell
+      - if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter @stratum/web exec playwright install --with-deps --only-shell chromium
+      - if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: pnpm --filter @stratum/web exec playwright install-deps chromium
+      - run: pnpm test:e2e
+        env:
+          CI: "true"
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: apps/web/e2e/.results
+          retention-days: 7

@@ -11,7 +11,7 @@ authoritative; fix this file.
 |---|---|---|---|---|---|---|
 | `ne-admin0-countries` | Natural Earth 1:50m Admin-0 Countries v5.1.2 | Public domain | Permitted, no attribution required | Bundled (processed by pipeline) | reference (+ `estimated` attributes) | Snapshot 2022-05-13 |
 | `natural-earth-ii` | Natural Earth II shaded relief (tiles shipped in `cesium` npm package) | Public domain | Permitted | Bundled | reference | Static |
-| `nasa-blue-marble` | NASA Blue Marble Shaded Relief & Bathymetry via GIBS | NASA ESDIS data use policy (CC0 unless marked) | Permitted; acknowledge NASA; no implied endorsement | **Interim:** fetched by browser | observed | Static composite |
+| `nasa-blue-marble` | NASA Blue Marble Shaded Relief & Bathymetry via GIBS | NASA ESDIS data use policy (CC0 unless marked) | Permitted; acknowledge NASA; no implied endorsement | **Interim:** fetched by browser (loading confirmed on device, 2026-12-08) | observed | Static composite |
 
 ### Natural Earth Admin-0 (v5.1.2)
 - **Retrieved from:** `raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_admin_0_countries.geojson`,
@@ -30,6 +30,10 @@ authoritative; fix this file.
   `*_EH` fallback is used only when that code isn't already another feature's primary
   ISO code. This prevents, for example, the Indian Ocean Territories receiving `AUS`.
   Fallback codes are flagged in the inspector.
+- **Dates:** observation `time` is the attribute's reference year; the manifest's
+  `source_published` (2022-05-13) is the release date; `retrieved_at` is when the
+  pipeline last fetched the pinned file. Observation records do not carry the retrieval
+  time, so re-ingestion reproduces them byte for byte (ADR-013).
 - **Licence verification:** naturalearthdata.com/about/terms-of-use, checked 2026-12-08.
   All versions are public domain; commercial use is invited; crediting is unnecessary.
 
@@ -37,11 +41,12 @@ authoritative; fix this file.
 - Tile template (Web Mercator, levels 0–8):
   `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg`.
   The `default` time value follows the GIBS access documentation.
-- **Not verified end-to-end.** The build environment's network blocks
-  `gibs.earthdata.nasa.gov`, so this URL has not been confirmed to return tiles. In that
-  environment the layer correctly reports *Unavailable* and the bundled basemap remains.
-  Check the layer status in a normal browser; if it fails, confirm the layer identifier
-  and tile-matrix set against the GIBS GetCapabilities document.
+- **Confirmed by the owner on a device:** Blue Marble imagery loaded on a physical iPad
+  Air M3 from the Vercel preview of PR #1, 2026-12-08. The build environment's network
+  still blocks `gibs.earthdata.nasa.gov`, so automated tests cannot reach it; there the
+  layer correctly reports *Unavailable* and the bundled basemap remains. If tiles ever
+  fail in a normal browser, confirm the layer identifier and tile-matrix set against the
+  GIBS GetCapabilities document.
 - **Licence:** NASA ESDIS Data Use Policy (earthdata.nasa.gov), checked 2026-12-08.
   NASA-mission data is CC0 unless marked; NASA should be acknowledged; material must not
   imply NASA endorsement. The licence of this specific product was not separately
@@ -50,8 +55,8 @@ authoritative; fix this file.
 
 ## Software dependencies
 
-Licences below come from installed package metadata on 2026-12-08. This is not a legal
-review.
+Licences below come from installed package metadata on 2026-12-08 (`httpx2`: PyPI
+metadata, pydantic/httpx2, checked 2026-12-08). This is not a legal review.
 
 | Package | Version | Licence |
 |---|---|---|
@@ -66,7 +71,7 @@ review.
 | uvicorn | 0.56 | BSD-3-Clause |
 | shapely | 2.2 | BSD-3-Clause |
 | jsonschema / referencing | 4.26 / 0.37 | MIT |
-| httpx, pytest (dev) | 0.29 / 9.2 | BSD-3-Clause / MIT |
+| httpx2, pytest (dev) | 2.18 / 9.2 | BSD-3-Clause / MIT |
 
 No copyleft or non-commercial licences are in use.
 

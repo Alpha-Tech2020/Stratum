@@ -5,17 +5,13 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from stratum_core import validate, validate_catalog
+from stratum_core import catalog_index, validate, validate_catalog
 
 
 def build_index(data_root: Path) -> dict:
-    result = validate_catalog(data_root)
-    manifests = sorted(result["manifests"], key=lambda m: (m["display"]["z_index"], m["id"]))
-    index = {
-        "schema_version": "1.0",
-        "generated_by": "stratum_pipelines.catalog",
-        "layers": [{"id": m["id"], "manifest": f"catalog/layers/{m['id']}.manifest.json"} for m in manifests],
-    }
+    # Everything except index freshness must already hold: the index is being rebuilt.
+    result = validate_catalog(data_root, check_index=False)
+    index = catalog_index(result["manifests"])
     validate(index, "catalog-index.schema.json")
     return index
 
