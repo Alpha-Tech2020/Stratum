@@ -2,9 +2,14 @@
 
 from .ids import EntityId, make_entity_id, parse_entity_id
 from .paths import repo_root
-from .validation import SchemaValidationError, validate, validate_catalog
+from .integrity import CatalogReport, catalog_index, check_catalog
+from .validation import SchemaValidationError, schema_errors, validate, validate_catalog
 
 __all__ = [
+    "CatalogReport",
+    "catalog_index",
+    "check_catalog",
+    "schema_errors",
     "EntityId",
     "SchemaValidationError",
     "make_entity_id",

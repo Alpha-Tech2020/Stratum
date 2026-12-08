@@ -38,61 +38,27 @@ def _validator(name: str) -> Draft202012Validator:
     return Draft202012Validator(schema, registry=_registry(), format_checker=FormatChecker())
 
 
+def schema_errors(instance: Any, schema: str) -> list[str]:
+    """Readable JSON Schema errors for ``instance`` (empty if valid)."""
+    errors = sorted(_validator(schema).iter_errors(instance), key=lambda e: list(e.absolute_path))
+    return [f"/{'/'.join(map(str, e.absolute_path))}: {e.message}" for e in errors]
+
+
 def validate(instance: Any, schema: str, where: str = "") -> None:
     """Raise SchemaValidationError if ``instance`` does not satisfy ``schema`` (file name)."""
-    errors = sorted(_validator(schema).iter_errors(instance), key=lambda e: list(e.absolute_path))
+    errors = schema_errors(instance, schema)
     if errors:
-        raise SchemaValidationError(
-            schema, [f"/{'/'.join(map(str, e.absolute_path))}: {e.message}" for e in errors], where
-        )
+        raise SchemaValidationError(schema, errors, where)
 
 
-def _load(path: Path) -> Any:
-    return json.loads(path.read_text())
+def validate_catalog(root: Path | None = None, *, check_index: bool = True) -> dict[str, Any]:
+    """Run every integrity check (see ``stratum_core.integrity``) and raise on any problem.
 
+    Returns ``{"sources": ..., "licenses": ..., "manifests": [...], "stats": {...}}``."""
+    from .integrity import check_catalog
 
-def validate_catalog(root: Path | None = None) -> dict[str, Any]:
-    """Validate registers, every layer manifest and their cross-references.
-
-    Returns ``{"sources": ..., "licenses": ..., "manifests": [...]}`` on success."""
-    root = root or data_dir()
-    sources = _load(root / "registry" / "sources.json")
-    licenses = _load(root / "registry" / "licenses.json")
-    validate(sources, "sources.schema.json", "registry/sources.json")
-    validate(licenses, "licenses.schema.json", "registry/licenses.json")
-    license_ids = {lic["id"] for lic in licenses["licenses"]}
-    source_ids = {src["id"] for src in sources["sources"]}
-    problems: list[str] = []
-    for src in sources["sources"]:
-        if src["license_id"] not in license_ids:
-            problems.append(f"source {src['id']} references unknown licence {src['license_id']}")
-
-    manifests = []
-    seen: set[str] = set()
-    for path in sorted((root / "catalog" / "layers").glob("*.manifest.json")):
-        manifest = _load(path)
-        rel = path.relative_to(root).as_posix()
-        validate(manifest, "layer-manifest.schema.json", rel)
-        if manifest["id"] in seen:
-            problems.append(f"duplicate layer id {manifest['id']}")
-        seen.add(manifest["id"])
-        if path.name != f"{manifest['id']}.manifest.json":
-            problems.append(f"{rel}: file name must be <id>.manifest.json")
-        for sid in manifest["source_ids"]:
-            if sid not in source_ids:
-                problems.append(f"{rel}: unknown source {sid}")
-        for lid in manifest["license_ids"]:
-            if lid not in license_ids:
-                problems.append(f"{rel}: unknown licence {lid}")
-        if manifest["access"]["mode"] != "remote_client":
-            for key in ("geometry_path", "entities_path", "observations_path"):
-                rel_path = manifest["encoding"].get(key)
-                if rel_path and not (root / rel_path).is_file():
-                    problems.append(f"{rel}: {key} {rel_path} does not exist")
-        for art in manifest.get("provenance", {}).get("artefacts", []):
-            if not (root / art["path"]).is_file():
-                problems.append(f"{rel}: artefact {art['path']} missing")
-        manifests.append(manifest)
-    if problems:
-        raise SchemaValidationError("catalog", problems)
-    return {"sources": sources, "licenses": licenses, "manifests": manifests}
+    report = check_catalog(root or data_dir(), check_index=check_index)
+    if report.problems:
+        raise SchemaValidationError("catalog", report.problems)
+    return {"sources": report.sources, "licenses": report.licenses, "manifests": report.manifests,
+            "stats": report.stats}

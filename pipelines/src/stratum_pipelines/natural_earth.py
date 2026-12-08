@@ -4,7 +4,14 @@ Outputs (under ``data/processed/ne-admin0-countries/``):
 * ``geometry.geojson``   – features keyed by STRATUM entity ID, coordinates rounded to 1e-4°
 * ``entities.json``      – one entity per Admin-0 unit (validated against entity.schema.json)
 * ``observations.json``  – population / GDP estimates carried by Natural Earth, labelled as estimates
-and the layer manifest ``data/catalog/layers/ne-admin0-countries.manifest.json``."""
+and the layer manifest ``data/catalog/layers/ne-admin0-countries.manifest.json``.
+
+Dates are kept apart (ADR-013):
+* observation ``time``            – the reference year the value describes (POP_YEAR, GDP_YEAR)
+* ``provenance.source_published`` – release date of Natural Earth v5.1.2
+* ``provenance.retrieved_at``     – when this pipeline fetched the input (ingestion metadata)
+Processed artefacts depend only on the hash-pinned input, so re-ingesting identical
+upstream bytes reproduces them byte for byte; only the manifest's retrieval time moves."""
 
 from __future__ import annotations
 
@@ -68,7 +75,8 @@ def _iso_crosswalk(features: list[dict[str, Any]]) -> dict[str, dict[str, str]]:
     return out
 
 
-def transform(raw: dict[str, Any], *, retrieved_at: str) -> tuple[dict, list[dict], list[dict], dict[str, int]]:
+def transform(raw: dict[str, Any]) -> tuple[dict, list[dict], list[dict], dict[str, int]]:
+    """Pure function of the raw input: no clock, no environment, so outputs are reproducible."""
     features = raw["features"]
     iso = _iso_crosswalk(features)
     geo_features, entities, observations = [], [], []
@@ -136,7 +144,7 @@ def transform(raw: dict[str, Any], *, retrieved_at: str) -> tuple[dict, list[dic
             obs = {
                 "entity_id": eid, "variable": var, "label": label, "value": val, "unit": unit,
                 "time": {"start": f"{int(year)}-01-01", "end": f"{int(year)}-12-31", "precision": "year"},
-                "data_class": "estimated", "source_id": SOURCE_ID, "retrieved_at": retrieved_at,
+                "data_class": "estimated", "source_id": SOURCE_ID,
                 "method": f"Natural Earth attribute {val_key} (reference year {year_key}={int(year)}).",
                 "notes": "Indicative figure carried as a cartographic attribute by Natural Earth; the underlying "
                          "statistical series and price basis are not specified in the dataset. Do not use as "
@@ -163,7 +171,7 @@ def build(data_root: Path, *, refresh: bool = False) -> dict[str, Any]:
     raw_path = data_root / "raw" / "natural-earth" / f"v{VERSION}" / "ne_50m_admin_0_countries.geojson"
     art: RawArtefact = fetch_to_cache(URL, raw_path, refresh=refresh, expected_sha256=SHA256)
     raw = json.loads(art.path.read_text(encoding="utf-8"))
-    geometry, entities, observations, stats = transform(raw, retrieved_at=art.retrieved_at)
+    geometry, entities, observations, stats = transform(raw)
 
     out_dir = data_root / "processed" / LAYER_ID
     rel = f"processed/{LAYER_ID}"
@@ -194,7 +202,8 @@ def build(data_root: Path, *, refresh: bool = False) -> dict[str, Any]:
         "temporal": {"type": "snapshot", "reference_date": RELEASE_DATE,
                      "notes": f"Boundaries as published in Natural Earth v{VERSION}. Population/GDP attributes carry "
                               "their own reference years."},
-        "provenance": {"retrieved_at": art.retrieved_at, "source_version": VERSION, "source_url": URL,
+        "provenance": {"retrieved_at": art.retrieved_at, "source_published": RELEASE_DATE, "source_version": VERSION,
+                       "source_url": URL,
                        "pipeline": "stratum_pipelines.natural_earth",
                        "inputs": [{"url": URL, "sha256": art.sha256, "bytes": art.bytes,
                                    "retrieved_at": art.retrieved_at}],

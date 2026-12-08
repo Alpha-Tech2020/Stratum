@@ -120,6 +120,7 @@ export function Inspector() {
               {source?.version && <tr><th>Version</th><td className="mono">{source.version}</td></tr>}
               <tr><th>Licence</th><td>{license ? <a href={license.url} target="_blank" rel="noreferrer">{license.name}</a> : "—"}</td></tr>
               {manifest?.temporal.reference_date && <tr><th>Boundary date</th><td className="mono">{manifest.temporal.reference_date}</td></tr>}
+              {manifest?.provenance?.source_published && <tr><th>Published</th><td className="mono">{manifest.provenance.source_published}</td></tr>}
               {manifest?.provenance?.retrieved_at && <tr><th>Retrieved</th><td className="mono">{formatDateTime(manifest.provenance.retrieved_at)}</td></tr>}
               {manifest && <tr><th>Layer</th><td className="mono">{manifest.id}</td></tr>}
             </tbody>

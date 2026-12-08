@@ -48,7 +48,8 @@
     },
     "retrieved_at": {
       "type": "string",
-      "format": "date-time"
+      "format": "date-time",
+      "description": "Only for records served live (access mode api). Bundled, pipeline-built observations must omit it: retrieval time is ingestion metadata recorded once in the layer manifest's provenance, so canonical records stay byte-stable across re-ingestion."
     },
     "method": {
       "type": "string"

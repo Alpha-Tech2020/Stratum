@@ -217,7 +217,13 @@
       "properties": {
         "retrieved_at": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "description": "Ingestion metadata: when the pipeline last retrieved its upstream inputs. Changes on re-retrieval without changing any artefact."
+        },
+        "source_published": {
+          "type": "string",
+          "format": "date",
+          "description": "Publication or release date of the upstream dataset version (not the date the data describes, and not the retrieval date)."
         },
         "source_version": {
           "type": "string"
