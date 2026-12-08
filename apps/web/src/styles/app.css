@@ -401,6 +401,86 @@ table.kv.obs td { display: flex; align-items: center; justify-content: space-bet
   .app.with-left.with-right:not(.compact) .left { display: none; }
 }
 
+/* ---------- country profile, event inspector, comparison ---------- */
+.insp-actions { flex-wrap: wrap; }
+.insp-actions button.on { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+.insp-actions button:disabled { opacity: 0.4; cursor: default; }
+.insp-actions .btn-link { border: 1px solid var(--line-2); background: var(--panel-2); padding: 3px 9px; display: inline-flex; align-items: center; }
+.insp-tabs { display: flex; overflow-x: auto; border-bottom: 1px solid var(--line); scrollbar-width: none; flex: none; }
+.insp-tabs::-webkit-scrollbar { display: none; }
+.insp-tabs button {
+  flex: none; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted);
+  padding: 7px 6px 5px; font: inherit; font-size: 11px; cursor: pointer;
+}
+.insp-tabs button:hover { color: var(--text); }
+.insp-tabs button.on { color: var(--text); border-bottom-color: var(--accent); }
+.ind-block { border-top: 1px solid var(--line); padding: 7px 0; }
+.ind-block:first-of-type { border-top: 0; }
+.ib-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ib-name { color: var(--text-2); }
+.ib-main { display: grid; grid-template-columns: 1fr 120px; gap: 8px; align-items: end; margin-top: 2px; }
+.ib-value { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
+.ib-value b { font-size: 15px; font-weight: 600; color: #e6ebf0; }
+.ib-year { color: var(--accent); font-size: 11px; }
+.ib-unit { flex-basis: 100%; color: var(--muted); font-size: 10px; }
+.ib-none { color: var(--muted); font-style: italic; }
+.ib-latest { color: var(--text-2); font-size: 11px; }
+.ib-latest b { font-size: 12px; }
+.ib-loading { color: var(--muted); margin-top: 4px; }
+.ib-spark { display: block; background: none; border: 1px solid transparent; padding: 0; cursor: pointer; width: 120px; }
+.ib-spark:hover { border-color: var(--line-2); }
+.ib-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 4px; font-size: 11px; color: var(--text-2); }
+.ib-cov { color: var(--muted); }
+.calc { font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); border: 1px dashed currentColor; padding: 0 3px; margin-right: 3px; }
+.dc-tag.dc-calc { color: var(--text-2); border-style: dashed; }
+.calc-block .ib-value { margin-top: 2px; }
+
+.chart { margin: 6px 0 0; position: relative; }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .ref { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart .cursor { stroke: var(--accent); stroke-width: 1; }
+.chart .hover { stroke: var(--text-2); stroke-width: 1; }
+.chart .tick { fill: var(--muted); font: 9px var(--mono); }
+.chart-empty { color: var(--muted); font-style: italic; padding: 8px 0; }
+.chart-readout { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 11px; color: var(--text-2); padding: 3px 0; border-bottom: 1px solid var(--line); }
+.chart-readout i, .chart-legend i { display: inline-block; width: 10px; height: 3px; margin-right: 4px; vertical-align: middle; }
+.chart-readout b { color: var(--text); font-weight: 500; }
+.chart-legend { list-style: none; margin: 4px 0 0; padding: 0; }
+.chart-legend li { display: flex; align-items: center; gap: 6px; padding: 1px 0; }
+.chart-legend li span:nth-child(2) { flex: 1; color: var(--text); }
+.muted { color: var(--muted); }
+.field { display: flex; flex-direction: column; gap: 3px; color: var(--muted); font-size: 11px; }
+.field.inline { flex-direction: row; align-items: center; gap: 8px; margin-top: 6px; }
+.field select {
+  background: var(--panel-2); color: var(--text); border: 1px solid var(--line-2); border-radius: 0; font: inherit; font-size: 12px; padding: 3px 4px;
+}
+.trend-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; color: var(--text); }
+.defn { margin-top: 10px; color: var(--text-2); font-size: 11px; }
+.defn summary { cursor: pointer; color: var(--muted); }
+.defn p { margin: 6px 0 0; }
+.swatch { display: inline-block; width: 9px; height: 9px; margin-right: 6px; vertical-align: -1px; }
+.unverified { color: var(--warn); }
+table.kv.src-vars td { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cmp-list { list-style: none; margin: 0; padding: 6px 12px 0; }
+.cmp-list li { display: flex; align-items: center; gap: 4px; min-height: 26px; }
+.cmp-list .link { flex: 1; text-align: left; background: none; border: 0; color: var(--text); font: inherit; cursor: pointer; padding: 2px 0; }
+.cmp-list .link:hover { color: var(--accent); }
+.icon-btn.sm { width: 24px; height: 24px; }
+.cmp-actions { display: flex; gap: 6px; padding: 6px 12px; flex-wrap: wrap; }
+.insp-body .cmp-actions { padding: 8px 0 0; }
+.cmp-cov { margin-top: 4px; }
+.cmp-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 4px; }
+.cmp-table th, .cmp-table td { text-align: left; padding: 3px 4px 3px 0; border-bottom: 1px solid var(--line); font-weight: 400; vertical-align: top; }
+.cmp-table thead th { color: var(--muted); font-size: 10px; }
+.cmp-table tbody th { color: var(--text-2); }
+.cmp-table td { color: var(--text); white-space: nowrap; }
+.cmp-matrix-wrap { overflow-x: auto; }
+.cmp-matrix thead th { white-space: nowrap; }
+.cmp-matrix td { font-size: 10px; padding-right: 3px; }
+.cmp-matrix tbody th { min-width: 84px; }
+.cmp-matrix sup { color: var(--muted); font-size: 9px; margin-left: 2px; }
+
 /* ---------- compact layout (portrait tablets, narrow windows) ----------
    Set by JS (App.tsx COMPACT_QUERY). The globe keeps the full stage; the catalogue
    overlays from the left and the inspector becomes a bottom sheet. */
@@ -472,6 +552,13 @@ table.kv.obs td { display: flex; align-items: center; justify-content: space-bet
   .reg li { padding: 10px 14px 12px; }
   .timeline .tl-grid { grid-template-columns: 140px 1fr; }
   .tl-controls button, .tl-controls select, .seg button, .cat-actions button, .cmp-actions button, .chart-tabs button { min-height: 40px; padding: 4px 14px; font-size: 13px; }
+  .insp-tabs button { padding: 11px 9px 9px; font-size: 13px; }
+  .field select { min-height: 40px; font-size: 16px; }
+  .icon-btn.sm { width: 40px; height: 40px; }
+  .cmp-list li { min-height: 44px; }
+  .ib-spark { width: 140px; }
+  .ib-main { grid-template-columns: 1fr 140px; }
+  .insp-actions .btn-link { min-height: 38px; padding: 4px 16px; }
   .lg-step { width: 40px; height: 40px; font-size: 18px; }
   .radio input { width: 20px; height: 20px; }
   .ind-list li, .ev-layers li, .cat-item { padding: 10px 14px; }

@@ -15,7 +15,7 @@ import type { DataClient } from "../data/client";
 import { seriesStore } from "../data/runtime";
 import type { BBox, LayerManifest } from "../data/types";
 import { useStratum, type SelectedEvent } from "../state/store";
-import { flyHome, flyToBBox, HOME } from "./camera";
+import { flyHome, flyToBBox, HOME, flyToPoint } from "./camera";
 import { LayerManager } from "./layers/LayerManager";
 import { createRenderer } from "./layers/registry";
 import { EntityPolygonLayerRenderer } from "./layers/EntityPolygonLayerRenderer";
@@ -281,6 +281,10 @@ export class GlobeEngine {
     const e = useStratum.getState().entities.get(id);
     const box = (mode === "focus" ? e?.focus_bbox ?? e?.bbox : e?.bbox) as BBox | undefined;
     if (box) flyToBBox(this.viewer, box);
+  }
+
+  flyToLocation(lon: number, lat: number) {
+    flyToPoint(this.viewer, lon, lat);
   }
 
   home() {

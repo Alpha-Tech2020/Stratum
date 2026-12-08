@@ -24,6 +24,17 @@ export function flyToBBox(viewer: Viewer, bbox: BBox, duration?: number) {
   });
 }
 
+/** Fly to a point, looking straight down from `height` metres. */
+export function flyToPoint(viewer: Viewer, lon: number, lat: number, height = 2_500_000, duration = 1.6) {
+  viewer.camera.cancelFlight();
+  viewer.camera.flyTo({
+    destination: Cartesian3.fromDegrees(lon, lat, height),
+    orientation: { heading: 0, pitch: CMath.toRadians(-90), roll: 0 },
+    duration,
+    easingFunction: EasingFunction.QUADRATIC_IN_OUT,
+  });
+}
+
 export function flyHome(viewer: Viewer, duration = 1.8) {
   viewer.camera.cancelFlight();
   viewer.camera.flyTo({
