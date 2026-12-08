@@ -1,4 +1,6 @@
-import type { CatalogIndex, GeoEntity, LayerManifest, License, Observation, Source } from "./types";
+import type {
+  CatalogIndex, EventsPartitionDoc, GeoEntity, LayerManifest, License, Observation, Partition, SeriesDoc, Source, Variable,
+} from "./types";
 import { validateAs } from "./validation";
 
 /**
@@ -10,6 +12,8 @@ export interface Catalog {
   manifests: LayerManifest[];
   sources: Source[];
   licenses: License[];
+  /** Variable (indicator) register: definitions, units, methodology. */
+  variables: Variable[];
 }
 
 export interface EntityLayerData {
@@ -22,6 +26,10 @@ export interface DataClient {
   loadCatalog(): Promise<Catalog>;
   /** Load one entity layer. Rejects with the signal's reason if it is aborted. */
   loadEntityLayer(manifest: LayerManifest, signal?: AbortSignal): Promise<EntityLayerData>;
+  /** Load one series partition (one variable, all years). */
+  loadSeries(manifest: LayerManifest, partition: Partition, signal?: AbortSignal): Promise<SeriesDoc>;
+  /** Load one event partition (e.g. one decade). */
+  loadEvents(manifest: LayerManifest, partition: Partition, signal?: AbortSignal): Promise<EventsPartitionDoc>;
 }
 
 export class DataLoadError extends Error {
@@ -31,7 +39,7 @@ export class DataLoadError extends Error {
   }
 }
 
-async function getJson(url: string, fetchImpl: typeof fetch, signal?: AbortSignal): Promise<unknown> {
+export async function getJson(url: string, fetchImpl: typeof fetch, signal?: AbortSignal): Promise<unknown> {
   signal?.throwIfAborted();
   let res: Response;
   try {
@@ -61,12 +69,15 @@ export class StaticDataClient implements DataClient {
 
   async loadCatalog(): Promise<Catalog> {
     const index = validateAs<CatalogIndex>("catalog-index", await getJson(this.url("catalog/index.json"), this.fetchImpl), "catalog/index.json");
-    const [sources, licenses, manifests] = await Promise.all([
+    const [sources, licenses, variables, manifests] = await Promise.all([
       getJson(this.url("registry/sources.json"), this.fetchImpl).then((d) =>
         validateAs<{ sources: Source[] }>("sources", d, "registry/sources.json"),
       ),
       getJson(this.url("registry/licenses.json"), this.fetchImpl).then((d) =>
         validateAs<{ licenses: License[] }>("licenses", d, "registry/licenses.json"),
+      ),
+      getJson(this.url("registry/variables.json"), this.fetchImpl).then((d) =>
+        validateAs<{ variables: Variable[] }>("variables", d, "registry/variables.json"),
       ),
       Promise.all(
         index.layers.map(async (l) => validateAs<LayerManifest>("layer-manifest", await getJson(this.url(l.manifest), this.fetchImpl), l.manifest)),
@@ -74,11 +85,13 @@ export class StaticDataClient implements DataClient {
     ]);
     const sourceIds = new Set(sources.sources.map((s) => s.id));
     const licenseIds = new Set(licenses.licenses.map((l) => l.id));
+    const variableIds = new Set(variables.variables.map((v) => v.id));
     for (const m of manifests) {
       for (const s of m.source_ids) if (!sourceIds.has(s)) throw new Error(`${m.id}: unknown source ${s}`);
       for (const l of m.license_ids) if (!licenseIds.has(l)) throw new Error(`${m.id}: unknown licence ${l}`);
+      for (const v of m.encoding.variables ?? []) if (!variableIds.has(v)) throw new Error(`${m.id}: unknown variable ${v}`);
     }
-    return { manifests, sources: sources.sources, licenses: licenses.licenses };
+    return { manifests, sources: sources.sources, licenses: licenses.licenses, variables: variables.variables };
   }
 
   async loadEntityLayer(manifest: LayerManifest, signal?: AbortSignal): Promise<EntityLayerData> {
@@ -101,5 +114,26 @@ export class StaticDataClient implements DataClient {
       throw new DataLoadError("geometry is not a GeoJSON FeatureCollection", geometry_path);
     }
     return { geometry: fc, entities, observations };
+  }
+
+  async loadSeries(manifest: LayerManifest, partition: Partition, signal?: AbortSignal): Promise<SeriesDoc> {
+    if (partition.role !== "series") throw new Error(`${manifest.id}/${partition.key}: not a series partition`);
+    const doc = validateAs<SeriesDoc>("series", await getJson(this.url(partition.path), this.fetchImpl, signal), partition.path);
+    if (doc.layer_id !== manifest.id || (partition.variable && doc.variable !== partition.variable)) {
+      throw new DataLoadError(`${partition.path} does not belong to ${manifest.id}/${partition.key}`, partition.path);
+    }
+    for (const [eid, arr] of Object.entries(doc.values)) {
+      if (arr.length !== doc.times.length) throw new DataLoadError(`${partition.path}: ${eid} has ${arr.length} values for ${doc.times.length} times`, partition.path);
+    }
+    return doc;
+  }
+
+  async loadEvents(manifest: LayerManifest, partition: Partition, signal?: AbortSignal): Promise<EventsPartitionDoc> {
+    if (partition.role !== "events") throw new Error(`${manifest.id}/${partition.key}: not an events partition`);
+    const doc = validateAs<EventsPartitionDoc>("events-partition", await getJson(this.url(partition.path), this.fetchImpl, signal), partition.path);
+    if (doc.layer_id !== manifest.id || doc.key !== partition.key) {
+      throw new DataLoadError(`${partition.path} does not belong to ${manifest.id}/${partition.key}`, partition.path);
+    }
+    return doc;
   }
 }

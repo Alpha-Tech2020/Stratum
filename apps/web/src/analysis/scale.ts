@@ -1,0 +1,126 @@
+import type { ScaleKind, Variable } from "../data/types";
+
+/**
+ * Colour scales for choropleths and legends.
+ *
+ * The domain is computed once over every entity and every year of a series, so a colour
+ * means the same value in every year. Unbounded variables use the 2nd-98th percentile
+ * so a handful of extremes (e.g. hyperinflation) do not flatten everything else; values
+ * beyond the domain take the end colour and the legend marks those ends as "≤" / "≥".
+ * Bounded shares use their fixed domain (0-100). Diverging scales are symmetric about
+ * their centre (e.g. 0 % growth). Log scales are offered only for positive quantities.
+ */
+export interface ColorScale {
+  kind: ScaleKind;
+  palette: "sequential" | "diverging";
+  min: number;
+  max: number;
+  center?: number;
+  /** Some observed values lie below `min` / above `max` and are drawn with the end colour. */
+  clampedLow: boolean;
+  clampedHigh: boolean;
+  /** Log scales: observed values ≤ 0 (cannot be placed on a log axis; drawn with the low end colour). */
+  nonPositive: number;
+}
+
+/** Sequential ramp for a dark surface: low values recede (dark), high values are light. Blue, one hue. */
+export const SEQUENTIAL = ["#0e3d7e", "#1757ac", "#2370cd", "#338ced", "#6aabf1", "#9dc8f7", "#cce3fd"];
+/** Diverging: red (below centre) - neutral grey - blue (above centre). */
+export const DIVERGING = ["#eb6263", "#b9474a", "#7d3a3c", "#4a4f57", "#2f5f99", "#338ced", "#9dc8f7"];
+/** Countries without an observation for the selected year (distinct from every ramp colour). */
+export const NO_DATA = "#c9d1d9";
+export const NO_DATA_ALPHA = 0.07;
+
+export function quantile(sorted: number[], q: number): number {
+  if (!sorted.length) return Number.NaN;
+  const pos = (sorted.length - 1) * q;
+  const lo = Math.floor(pos);
+  const hi = Math.ceil(pos);
+  return sorted[lo]! + (sorted[hi]! - sorted[lo]!) * (pos - lo);
+}
+
+export function computeScale(values: number[], variable: Variable, kind: ScaleKind): ColorScale {
+  const { palette, domain, center } = variable.display;
+  if (!variable.display.scales.includes(kind)) kind = variable.display.default_scale;
+  const finite = values.filter(Number.isFinite);
+  const lo = finite.length ? Math.min(...finite) : 0;
+  const hi = finite.length ? Math.max(...finite) : 1;
+  if (kind === "log") {
+    const positive = finite.filter((v) => v > 0).sort((a, b) => a - b);
+    const nonPositive = finite.length - positive.length;
+    if (!positive.length) return computeScale(values, { ...variable, display: { ...variable.display, scales: ["linear"], default_scale: "linear" } }, "linear");
+    let min = quantile(positive, 0.02);
+    let max = quantile(positive, 0.98);
+    if (min === max) max = min * 10;
+    min = Math.max(min, Number.MIN_VALUE);
+    return { kind, palette: "sequential", min, max, clampedLow: positive[0]! < min || nonPositive > 0, clampedHigh: positive.at(-1)! > max, nonPositive };
+  }
+  if (domain) {
+    return { kind, palette, min: domain[0], max: domain[1], center, clampedLow: lo < domain[0], clampedHigh: hi > domain[1], nonPositive: 0 };
+  }
+  const sorted = [...finite].sort((a, b) => a - b);
+  let min = quantile(sorted, 0.02);
+  let max = quantile(sorted, 0.98);
+  if (palette === "diverging") {
+    const c = center ?? 0;
+    const half = Math.max(Math.abs(min - c), Math.abs(max - c)) || 1;
+    min = c - half;
+    max = c + half;
+  } else if (min === max) {
+    max = min + 1;
+  }
+  return { kind, palette, min, max, center, clampedLow: lo < min, clampedHigh: hi > max, nonPositive: 0 };
+}
+
+/** Position of a value on the scale, clamped to [0, 1]. */
+export function scalePosition(value: number, s: ColorScale): number {
+  let t: number;
+  if (s.kind === "log") {
+    if (value <= 0) return 0;
+    t = (Math.log10(value) - Math.log10(s.min)) / (Math.log10(s.max) - Math.log10(s.min));
+  } else {
+    t = (value - s.min) / (s.max - s.min);
+  }
+  return Math.min(1, Math.max(0, t));
+}
+
+/** Inverse of scalePosition (for legend tick labels). */
+export function scaleValue(t: number, s: ColorScale): number {
+  if (s.kind === "log") return 10 ** (Math.log10(s.min) + t * (Math.log10(s.max) - Math.log10(s.min)));
+  return s.min + t * (s.max - s.min);
+}
+
+function hexToRgb(hex: string): [number, number, number] {
+  const n = Number.parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function rgbToHex([r, g, b]: [number, number, number]): string {
+  return `#${[r, g, b].map((c) => Math.round(c).toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** Colour at position t of a ramp (piecewise-linear between stops). */
+export function rampColor(stops: string[], t: number): string {
+  const x = Math.min(1, Math.max(0, t)) * (stops.length - 1);
+  const i = Math.min(Math.floor(x), stops.length - 2);
+  const f = x - i;
+  const a = hexToRgb(stops[i]!);
+  const b = hexToRgb(stops[i + 1]!);
+  return rgbToHex([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]);
+}
+
+export function rampFor(s: ColorScale): string[] {
+  return s.palette === "diverging" ? DIVERGING : SEQUENTIAL;
+}
+
+export function colorFor(value: number, s: ColorScale): string {
+  return rampColor(rampFor(s), scalePosition(value, s));
+}
+
+/** Evenly spaced legend ticks (in scale space), with their values. */
+export function legendTicks(s: ColorScale, count = 5): { t: number; value: number }[] {
+  return Array.from({ length: count }, (_, i) => {
+    const t = i / (count - 1);
+    return { t, value: scaleValue(t, s) };
+  });
+}
