@@ -9,7 +9,7 @@ export interface RendererContext {
   onEntities(layerId: string, data: Awaited<ReturnType<DataClient["loadEntityLayer"]>>): void;
 }
 
-type Factory = (m: LayerManifest, ctx: RendererContext) => Promise<LayerRenderer>;
+type Factory = (m: LayerManifest, ctx: RendererContext, signal: AbortSignal) => Promise<LayerRenderer>;
 
 /**
  * Maps (representation, encoding) to a renderer factory. Adding a data type
@@ -22,8 +22,9 @@ const factories: { match: (m: LayerManifest) => boolean; create: Factory }[] = [
   },
   {
     match: (m) => m.encoding.format === "stratum-entities" && m.representation.geometry === "polygon",
-    create: async (m, ctx) => {
-      const data = await ctx.client.loadEntityLayer(m);
+    create: async (m, ctx, signal) => {
+      const data = await ctx.client.loadEntityLayer(m, signal);
+      signal.throwIfAborted();
       ctx.onEntities(m.id, data);
       return new EntityPolygonLayerRenderer(m, data);
     },
@@ -34,8 +35,8 @@ export function canRender(m: LayerManifest): boolean {
   return factories.some((f) => f.match(m));
 }
 
-export async function createRenderer(m: LayerManifest, ctx: RendererContext): Promise<LayerRenderer> {
+export async function createRenderer(m: LayerManifest, ctx: RendererContext, signal: AbortSignal): Promise<LayerRenderer> {
   const f = factories.find((x) => x.match(m));
   if (!f) throw new Error(`No renderer for ${m.representation.type}/${m.encoding.format}`);
-  return f.create(m, ctx);
+  return f.create(m, ctx, signal);
 }

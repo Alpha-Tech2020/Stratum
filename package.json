@@ -13,7 +13,7 @@
     "data:validate": "uv run stratum-data validate",
     "typecheck": "pnpm --filter @stratum/web typecheck",
     "test": "uv run stratum-data validate && uv run pytest -q && pnpm --filter @stratum/web test",
-    "test:e2e": "pnpm --filter @stratum/web build && pnpm --filter @stratum/web test:e2e",
+    "test:e2e": "pnpm --filter @stratum/web build:e2e && pnpm --filter @stratum/web test:e2e",
     "build": "pnpm --filter @stratum/web build"
   }
 }

@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { StaticDataClient } from "../data/client";
 import { GlobeEngine, setEngine } from "../globe/GlobeEngine";
 import { useStratum } from "../state/store";
+import { installTestHooks } from "../testHooks";
 
 export function GlobeView({ creditRef }: { creditRef: React.RefObject<HTMLDivElement | null> }) {
   const container = useRef<HTMLDivElement>(null);
@@ -16,7 +17,7 @@ export function GlobeView({ creditRef }: { creditRef: React.RefObject<HTMLDivEle
       return;
     }
     setEngine(engine);
-    (window as unknown as { __stratum?: unknown }).__stratum = { engine, store: useStratum };
+    const removeHooks = installTestHooks({ engine, store: useStratum });
     let cancelled = false;
     client
       .loadCatalog()
@@ -28,6 +29,7 @@ export function GlobeView({ creditRef }: { creditRef: React.RefObject<HTMLDivEle
       .catch((e) => !cancelled && useStratum.getState().setCatalogError((e as Error).message));
     return () => {
       cancelled = true;
+      removeHooks();
       setEngine(null);
       engine.destroy();
     };

@@ -3,6 +3,7 @@ import type { Catalog } from "../data/client";
 import type { GeoEntity, LayerManifest, Observation } from "../data/types";
 import { EntitySearchIndex } from "../search/searchIndex";
 
+/** `idle` = not loaded (nothing fetched or held); layers load when shown. */
 export type LayerStatus = "idle" | "loading" | "ready" | "degraded" | "error";
 
 export interface LayerState {
@@ -41,6 +42,8 @@ interface StratumState {
   setCatalogError(msg: string): void;
   setLayer(id: string, patch: Partial<LayerState>): void;
   addEntities(layerId: string, entities: GeoEntity[], observations: Observation[]): void;
+  /** Drop the entities (and their observations) a layer contributed, e.g. when its load is cancelled. */
+  removeEntities(layerId: string): void;
   setHovered(id: string | null): void;
   setSelected(id: string | null): void;
   setCursor(c: { lon: number; lat: number } | null): void;
@@ -98,6 +101,27 @@ export const useStratum = create<StratumState>((set, get) => ({
     const obs = new Map(get().observations);
     for (const o of observations) obs.set(o.entity_id, [...(obs.get(o.entity_id) ?? []), o]);
     set({ entities: map, entityLayer: owner, observations: obs, searchIndex: new EntitySearchIndex([...map.values()]) });
+  },
+  removeEntities: (layerId) => {
+    const owned = [...get().entityLayer].filter(([, l]) => l === layerId).map(([id]) => id);
+    if (!owned.length) return;
+    const map = new Map(get().entities);
+    const owner = new Map(get().entityLayer);
+    const obs = new Map(get().observations);
+    for (const id of owned) {
+      map.delete(id);
+      owner.delete(id);
+      obs.delete(id);
+    }
+    const { hoveredId, selectedId } = get();
+    set({
+      entities: map,
+      entityLayer: owner,
+      observations: obs,
+      searchIndex: new EntitySearchIndex([...map.values()]),
+      hoveredId: hoveredId && map.has(hoveredId) ? hoveredId : null,
+      selectedId: selectedId && map.has(selectedId) ? selectedId : null,
+    });
   },
   setHovered: (hoveredId) => get().hoveredId !== hoveredId && set({ hoveredId }),
   setSelected: (selectedId) => set({ selectedId }),

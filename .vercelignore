@@ -9,3 +9,4 @@ uv.lock
 data/raw/
 apps/web/e2e/.results/
 docs/
+apps/web/dist-e2e/

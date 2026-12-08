@@ -20,7 +20,8 @@ export interface EntityLayerData {
 
 export interface DataClient {
   loadCatalog(): Promise<Catalog>;
-  loadEntityLayer(manifest: LayerManifest): Promise<EntityLayerData>;
+  /** Load one entity layer. Rejects with the signal's reason if it is aborted. */
+  loadEntityLayer(manifest: LayerManifest, signal?: AbortSignal): Promise<EntityLayerData>;
 }
 
 export class DataLoadError extends Error {
@@ -30,19 +31,25 @@ export class DataLoadError extends Error {
   }
 }
 
-async function getJson(url: string, fetchImpl: typeof fetch): Promise<unknown> {
+async function getJson(url: string, fetchImpl: typeof fetch, signal?: AbortSignal): Promise<unknown> {
+  signal?.throwIfAborted();
   let res: Response;
   try {
-    res = await fetchImpl(url);
+    res = await fetchImpl(url, signal ? { signal } : undefined);
   } catch (e) {
+    signal?.throwIfAborted(); // cancellation is not a network error
     throw new DataLoadError(`Network error fetching ${url}: ${(e as Error).message}`, url);
   }
   if (!res.ok) throw new DataLoadError(`HTTP ${res.status} fetching ${url}`, url);
+  let body: unknown;
   try {
-    return await res.json();
+    body = await res.json();
   } catch {
+    signal?.throwIfAborted();
     throw new DataLoadError(`Invalid JSON at ${url}`, url);
   }
+  signal?.throwIfAborted();
+  return body;
 }
 
 export class StaticDataClient implements DataClient {
@@ -74,14 +81,15 @@ export class StaticDataClient implements DataClient {
     return { manifests, sources: sources.sources, licenses: licenses.licenses };
   }
 
-  async loadEntityLayer(manifest: LayerManifest): Promise<EntityLayerData> {
+  async loadEntityLayer(manifest: LayerManifest, signal?: AbortSignal): Promise<EntityLayerData> {
     const { geometry_path, entities_path, observations_path } = manifest.encoding;
     if (!geometry_path || !entities_path) throw new Error(`${manifest.id}: not an entity layer`);
     const [geometry, entitiesDoc, obsDoc] = await Promise.all([
-      getJson(this.url(geometry_path), this.fetchImpl),
-      getJson(this.url(entities_path), this.fetchImpl),
-      observations_path ? getJson(this.url(observations_path), this.fetchImpl) : Promise.resolve({ observations: [] }),
+      getJson(this.url(geometry_path), this.fetchImpl, signal),
+      getJson(this.url(entities_path), this.fetchImpl, signal),
+      observations_path ? getJson(this.url(observations_path), this.fetchImpl, signal) : Promise.resolve({ observations: [] }),
     ]);
+    signal?.throwIfAborted();
     const entities = (entitiesDoc as { entities: unknown[] }).entities.map((e, i) =>
       validateAs<GeoEntity>("entity", e, `${entities_path}[${i}]`),
     );

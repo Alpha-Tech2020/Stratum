@@ -7,6 +7,7 @@ __pycache__/
 
 # build / test output
 apps/web/dist/
+apps/web/dist-e2e/
 apps/web/e2e/.results/
 *.tsbuildinfo
 

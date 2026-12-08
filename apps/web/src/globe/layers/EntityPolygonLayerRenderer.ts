@@ -37,11 +37,17 @@ function polygonsOf(geom: GeoJSON.Geometry): Ring[][] {
 }
 
 /** Waits for an asynchronously built primitive, requesting renders so it gets processed. */
-function whenReady(viewer: Viewer, prim: { ready: boolean; isDestroyed(): boolean }, timeoutMs = 60_000): Promise<void> {
+function whenReady(
+  viewer: Viewer,
+  prim: { ready: boolean; isDestroyed(): boolean },
+  signal?: AbortSignal,
+  timeoutMs = 60_000,
+): Promise<void> {
   return new Promise((resolve, reject) => {
     const t0 = performance.now();
     const tick = () => {
-      if (prim.isDestroyed()) return reject(new Error("primitive destroyed"));
+      if (signal?.aborted) return reject(signal.reason ?? new Error("aborted"));
+      if (prim.isDestroyed() || viewer.isDestroyed()) return reject(new Error("primitive destroyed"));
       if (prim.ready) return resolve();
       if (performance.now() - t0 > timeoutMs) return reject(new Error("timed out building geometry"));
       viewer.scene.requestRender();
@@ -58,6 +64,8 @@ function whenReady(viewer: Viewer, prim: { ready: boolean; isDestroyed(): boolea
  */
 export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
   readonly pickable = true as const;
+  /** Rebuilding country geometry takes seconds on a tablet, so hidden layers are kept. */
+  readonly releaseWhenHidden = false;
   private viewer?: Viewer;
   private fill?: Primitive;
   private borders?: GroundPolylinePrimitive;
@@ -71,19 +79,26 @@ export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
   private readonly accent = Color.fromCssColorString("#7cc4d8");
   private ready = false;
 
-  constructor(readonly manifest: LayerManifest, private readonly data: EntityLayerData) {
+  /** Source GeoJSON; dropped once the GPU geometry is built. */
+  private data?: EntityLayerData;
+
+  constructor(readonly manifest: LayerManifest, data: EntityLayerData) {
+    this.data = data;
     this.opacity = manifest.display.default_opacity;
     this.fillColor = Color.fromCssColorString(manifest.display.fill ?? "#6f8aa6");
     this.strokeColor = Color.fromCssColorString(manifest.display.stroke ?? "#8fa3b8");
   }
 
-  async attach(viewer: Viewer, onStatus: StatusSink): Promise<void> {
+  async attach(viewer: Viewer, onStatus: StatusSink, signal?: AbortSignal): Promise<void> {
+    if (!this.data) throw new Error("renderer already attached or destroyed");
     this.viewer = viewer;
     onStatus("loading");
     const fillInstances: GeometryInstance[] = [];
     const borderInstances: GeometryInstance[] = [];
     let skipped = 0;
-    for (const feature of this.data.geometry.features) {
+    const { features } = this.data.geometry;
+    this.data = undefined; // geometry instances copy what they need
+    for (const feature of features) {
       const eid = String(feature.id ?? (feature.properties as { entity_id?: string } | null)?.entity_id);
       if (!feature.geometry) continue;
       const fids: string[] = [];
@@ -143,7 +158,7 @@ export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
       }),
     ) as GroundPolylinePrimitive;
     try {
-      await Promise.all([whenReady(viewer, this.fill), whenReady(viewer, this.borders)]);
+      await Promise.all([whenReady(viewer, this.fill, signal), whenReady(viewer, this.borders, signal)]);
     } catch (e) {
       onStatus("error", (e as Error).message);
       throw e;
@@ -204,9 +219,16 @@ export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
   }
 
   destroy() {
-    if (this.viewer) {
+    if (this.viewer && !this.viewer.isDestroyed()) {
       if (this.fill) this.viewer.scene.primitives.remove(this.fill);
       if (this.borders) this.viewer.scene.primitives.remove(this.borders);
+      this.viewer.scene.requestRender();
     }
+    this.fill = undefined;
+    this.borders = undefined;
+    this.ready = false;
+    this.data = undefined;
+    this.fillIds.clear();
+    this.borderIds.clear();
   }
 }
