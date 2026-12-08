@@ -2,7 +2,12 @@ import { useEffect, useRef } from "react";
 import { API_BASE } from "./config";
 import { useStratum } from "./state/store";
 import { GlobeView } from "./ui/GlobeView";
+import { AnalysisPanel } from "./ui/AnalysisPanel";
+import { CataloguePanel } from "./ui/CataloguePanel";
 import { Inspector } from "./ui/Inspector";
+import { Legend } from "./ui/Legend";
+import { useTemporalEngine, useTemporalSources } from "./ui/temporal";
+import { Tooltip } from "./ui/Tooltip";
 import { LayerPanel } from "./ui/LayerPanel";
 import { NavRail } from "./ui/NavRail";
 import { SearchBox } from "./ui/SearchBox";
@@ -56,6 +61,18 @@ function useCompactLayout() {
   }, [setCompact]);
 }
 
+const PANEL_TITLE = { layers: "Layers", analysis: "Analysis", catalogue: "Catalogue", sources: "Sources & licences" } as const;
+
+/** Open the timeline the first time a temporal layer becomes active (wide layouts only). */
+function useAutoTimeline() {
+  const { years } = useTemporalSources();
+  const has = years.length > 0;
+  useEffect(() => {
+    const s = useStratum.getState();
+    if (has && !s.compact) s.setTimelineOpen(true);
+  }, [has]);
+}
+
 export function App() {
   const creditRef = useRef<HTMLDivElement>(null);
   const leftPanel = useStratum((s) => s.leftPanel);
@@ -67,17 +84,24 @@ export function App() {
   const renderError = useStratum((s) => s.renderError);
   useApiHealth();
   useCompactLayout();
+  useTemporalEngine();
+  useAutoTimeline();
+  const selectedEvent = useStratum((s) => s.selectedEvent);
+  const rightPanel = useStratum((s) => s.rightPanel);
+  const compareCount = useStratum((s) => s.compare.length);
+  const rightOpen = !!selectedId || !!selectedEvent || (rightPanel === "compare" && compareCount > 0);
 
   // In compact layout the inspector sheet and catalogue overlay compete for space:
   // selecting something closes the catalogue overlay.
   useEffect(() => {
-    if (compact && selectedId) useStratum.getState().setLeftPanel(null);
-  }, [compact, selectedId]);
+    if (compact && rightOpen) useStratum.getState().setLeftPanel(null);
+  }, [compact, rightOpen]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !["INPUT", "TEXTAREA"].includes((e.target as HTMLElement).tagName)) {
         useStratum.getState().setSelected(null);
+        useStratum.getState().setSelectedEvent(null);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -85,15 +109,15 @@ export function App() {
   }, []);
 
   return (
-    <div className={`app ${leftPanel ? "with-left" : ""} ${selectedId ? "with-right" : ""} ${compact ? "compact" : ""}`}>
+    <div className={`app ${leftPanel ? "with-left" : ""} ${rightOpen ? "with-right" : ""} ${compact ? "compact" : ""}`}>
       <NavRail />
       {leftPanel && (
-        <aside className="left" aria-label={leftPanel === "layers" ? "Layers" : "Sources and licences"}>
+        <aside className="left" aria-label={PANEL_TITLE[leftPanel]} data-panel={leftPanel}>
           <header>
-            <h2>{leftPanel === "layers" ? "Layers" : "Sources & licences"}</h2>
+            <h2>{PANEL_TITLE[leftPanel]}</h2>
             <button className="icon-btn" onClick={() => setLeftPanel(null)} aria-label="Collapse panel"><IconClose /></button>
           </header>
-          {leftPanel === "layers" ? <LayerPanel /> : <SourcesPanel />}
+          {leftPanel === "layers" ? <LayerPanel /> : leftPanel === "analysis" ? <AnalysisPanel /> : leftPanel === "catalogue" ? <CataloguePanel /> : <SourcesPanel />}
         </aside>
       )}
       <main className="stage">
@@ -101,6 +125,10 @@ export function App() {
         <div className="overlay-top">
           <SearchBox />
         </div>
+        <div className="overlay-right">
+          <Legend />
+        </div>
+        <Tooltip />
         {catalogStatus === "error" && <div className="banner err" role="alert">{catalogError}</div>}
         {renderError && (
           <div className="banner err" role="alert">

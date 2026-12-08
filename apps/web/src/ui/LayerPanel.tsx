@@ -11,12 +11,13 @@ const CATEGORY_LABEL: Record<string, string> = {
   basemap: "Basemap", imagery: "Imagery", boundaries: "Boundaries", infrastructure: "Infrastructure",
   environment: "Environment", economy: "Economy", geopolitics: "Geopolitics", events: "Events", simulation: "Simulation",
 };
-const ACCESS_LABEL = { bundled: "Bundled with app", api: "STRATUM API", remote_client: "Interim: fetched by browser" };
+const ACCESS_LABEL = { bundled: "Bundled with app", api: "STRATUM API", remote_client: "Interim: fetched live by browser" };
 
 function temporalText(m: LayerManifest): string {
   const t = m.temporal;
   if (t.type === "snapshot") return `Snapshot · ${t.reference_date}`;
   if (t.type === "static") return "No time dimension";
+  if (t.type === "rolling") return `Live, rolling ${t.window} window`;
   return `${t.type} · ${t.start ?? "?"} – ${t.end ?? "present"}`;
 }
 
@@ -45,7 +46,9 @@ function LayerRow({ m }: { m: LayerManifest }) {
           <IconChevron open={open} />
           <span>{m.title}</span>
         </button>
-        <DataClassTag value={m.data_class} />
+        {m.encoding.format === "stratum-series"
+          ? <span className="dc-tag dc-reference" title="Data class is set per indicator (see Analysis or Catalogue)">Per indicator</span>
+          : <DataClassTag value={m.data_class} />}
       </div>
       {statusText && (
         <div className={`layer-status st-${ls.status}`} title={ls.message}>

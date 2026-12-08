@@ -31,6 +31,38 @@ export interface EntityLayerRenderer extends LayerRenderer {
   readonly pickable: true;
   entityIdFromPick(picked: unknown): string | null;
   setHighlight(hoveredId: string | null, selectedId: string | null): void;
+  /** Drawn on the globe (its own layer visible, or recoloured by a thematic layer). */
+  isShown(): boolean;
+}
+
+/** Renderers that follow analysis state (indicator, time cursor, filters). */
+export interface AnalysisSync {
+  indicator: string | null;
+  scale: import("../../data/types").ScaleKind | null;
+  year: number | null;
+  seriesVersion: number;
+  seismic: import("../../state/store").SeismicFilter;
+  compare: string[];
+  selectedEventId: string | null;
+  hoveredEventId: string | null;
+}
+
+export interface AnalysisRenderer extends LayerRenderer {
+  sync(state: AnalysisSync): void;
+}
+
+export function isAnalysisRenderer(r: LayerRenderer): r is AnalysisRenderer {
+  return typeof (r as AnalysisRenderer).sync === "function";
+}
+
+/** Renderers whose features are pickable events (points). */
+export interface EventLayerRenderer extends LayerRenderer {
+  readonly eventPickable: true;
+  eventFromPick(picked: unknown): import("../../data/types").StratumEvent | null;
+}
+
+export function isEventRenderer(r: LayerRenderer): r is EventLayerRenderer {
+  return (r as EventLayerRenderer).eventPickable === true;
 }
 
 export function isEntityRenderer(r: LayerRenderer): r is EntityLayerRenderer {

@@ -23,10 +23,14 @@ export interface ColorScale {
   nonPositive: number;
 }
 
-/** Sequential ramp for a dark surface: low values recede (dark), high values are light. Blue, one hue. */
-export const SEQUENTIAL = ["#0e3d7e", "#1757ac", "#2370cd", "#338ced", "#6aabf1", "#9dc8f7", "#cce3fd"];
-/** Diverging: red (below centre) - neutral grey - blue (above centre). */
-export const DIVERGING = ["#eb6263", "#b9474a", "#7d3a3c", "#4a4f57", "#2f5f99", "#338ced", "#9dc8f7"];
+/**
+ * Sequential ramp for a dark surface: one hue (orange), low values recede (dark), high
+ * values are light. Orange rather than blue so land values never read as water against
+ * the blue oceans of the basemaps.
+ */
+export const SEQUENTIAL = ["#3b1d0c", "#66300f", "#924214", "#be5519", "#e76624", "#f2995e", "#fbcca8"];
+/** Diverging: purple (below centre) - neutral grey - orange (above centre); extremes lightest. */
+export const DIVERGING = ["#c3b6f5", "#8f7ae8", "#5b4d9e", "#4a4f57", "#9a4a17", "#e76624", "#f9b98a"];
 /** Countries without an observation for the selected year (distinct from every ramp colour). */
 export const NO_DATA = "#c9d1d9";
 export const NO_DATA_ALPHA = 0.07;
@@ -124,3 +128,21 @@ export function legendTicks(s: ColorScale, count = 5): { t: number; value: numbe
     return { t, value: scaleValue(t, s) };
   });
 }
+
+const scaleCache = new WeakMap<object, Map<ScaleKind, ColorScale>>();
+
+/**
+ * The colour scale for a loaded series, memoised per series and scale kind. The globe
+ * and the legend both call this, so they always agree.
+ */
+export function scaleForSeries(series: { allValues(): number[]; variable: Variable }, kind: ScaleKind | null): ColorScale {
+  const k = kind && series.variable.display.scales.includes(kind) ? kind : series.variable.display.default_scale;
+  let byKind = scaleCache.get(series);
+  if (!byKind) scaleCache.set(series, (byKind = new Map()));
+  let s = byKind.get(k);
+  if (!s) byKind.set(k, (s = computeScale(series.allValues(), series.variable, k)));
+  return s;
+}
+
+/** Comparison series colours (validated categorical slots 1-4 for the dark surface). */
+export const COMPARE_COLORS = ["#338ced", "#e76624", "#00a888", "#d28e05"];

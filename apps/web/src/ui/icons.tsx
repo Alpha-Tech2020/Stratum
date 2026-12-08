@@ -20,3 +20,12 @@ export const IconChevron = ({ open }: { open: boolean }) => (
     <path d="m9 6 6 6-6 6" />
   </svg>
 );
+export const IconChart = () => (
+  <svg {...base}><path d="M4 20V4M4 20h16" /><path d="m7 15 4-5 3 3 5-6" /></svg>
+);
+export const IconCatalogue = () => (
+  <svg {...base}><path d="M4 5h16M4 10h16M4 15h10M4 20h7" /><circle cx="18" cy="18" r="2.5" /><path d="m20 20 1.5 1.5" /></svg>
+);
+export const IconCompare = () => (
+  <svg {...base}><path d="M5 20V9M10 20V4M15 20v-8M20 20V7" /></svg>
+);
