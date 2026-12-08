@@ -15,27 +15,49 @@ Each phase keeps the globe as the workspace.
 - [x] FastAPI `/health` + read-only catalogue endpoints
 - [x] Tests: pytest (21), vitest (19), Playwright browser smoke tests (5)
 
-### Phase 1.1: Deployment & tablet support ✅ (2026-12-08)
+### Deployment & tablet support ✅ (2026-12-08)
 - [x] Static Vercel deployment (no backend, no keys), `vercel.json` + `.vercelignore`
 - [x] Static mode when no API is configured
 - [x] Touch input (tap select, double-tap frame, no hover on touch), 2× rendering, context-loss handling
 - [x] Compact portrait layout (overlay catalogue, bottom-sheet inspector), ≥44 px touch targets
 - [x] Home Screen web app (manifest, icons, safe areas)
-- [x] Tests: emulated iPad portrait and landscape (Chromium + touch), 8 passing
-- [ ] **Confirm on a real iPad in Safari and as a Home Screen app** (see DEPLOYMENT.md checklist)
+- [x] Tests: emulated iPad portrait and landscape (Chromium + touch)
+- [x] **Deployed to Vercel and tested by the owner on a physical iPad Air M3** (reported 2026-12-08)
+- [ ] Item-by-item confirmation of the DEPLOYMENT.md first-launch checklist in Safari and as a Home Screen app (not individually reported)
+
+## Phase 1.1: Foundation hardening ✅ (2026-12-08, pending PR review)
+- [x] CI restored: touch-generated leave events no longer clear tapped coordinates; mouse/pen leave still clears hover; all canvas listeners removed on destroy
+- [x] Browser tests run on Playwright's default headless shell, the same browser as CI
+- [x] Reproducible artefacts: observation time, source publication date and retrieval time separated; re-ingestion is byte-identical
+- [x] `stratum-data validate`: schemas, manifest integrity, hashes, references, duplicates, required metadata; tests with corrupted datasets
+- [x] Lazy layer lifecycle: load on show or request, de-duplicated, cancellable, failures retryable, imagery released when hidden
+- [x] `window.__stratum` removed from production builds (checked on every build)
+- [x] CI: PR-only on branches, superseded runs cancelled, uv and Playwright caches, failure artefacts
+- [x] Starlette test client on `httpx2` (deprecation resolved)
+- [x] Phase 2 architecture documented (ARCHITECTURE.md §8, ADR-019 proposed)
+- Tests: pytest 53, vitest 37, Playwright 17
 
 **Carried forward:**
-- Verify Blue Marble tiles in a normal network environment.
+- Verify Blue Marble tiles in a normal network environment (not yet confirmed).
 - Scale smoke test on a real GPU.
 
-## Phase 2: Data platform
-- PostgreSQL + PostGIS (docker-compose); load entities, observations and relationships; validity periods
-- API: entity, observation and search endpoints; `ApiDataClient`; tile proxy and cache for remote imagery
-- Scheduled server-side ingestion (job runner) with run logs and freshness indicators in the UI
-- Open terrain source evaluation; higher-resolution open imagery
-- Second and third datasets: USGS earthquakes (`events`, observed, live), World Bank WDI indicators (`observations`, time series)
-- Point / event renderer; time cursor wired to the timeline (filter events and observations by time)
-- Wikidata crosswalk for entity linking; Admin-1 entities (geoBoundaries) with parent links
+## Phase 2: Global Data Intelligence *(static-first; awaiting specification)*
+Constraint (ADR-018): runs entirely from validated static files on the existing Vercel
+deployment. No paid hosting, no mandatory database. Design in ARCHITECTURE.md §8.
+- Variable register and columnar series encoding for historical observations
+- Shared temporal cursor ("as of" resolution, no interpolation) wired to the timeline and inspector
+- Choropleth renderer recolouring existing country geometry; legends with data class and source
+- Point-event renderer (batched primitives) with time-window filtering
+- Partitioned delivery (by variable, time, parent entity, level of detail) with per-partition hashes
+- Entity registry with identifier crosswalks (ISO, Wikidata); incremental search
+- Candidate datasets (licences to verify first): World Bank WDI indicators (series), USGS earthquakes (events, pipeline snapshot), geoBoundaries Admin-1 (partitioned per country)
+- Scheduled data refresh as a CI job that opens a pull request (not a direct push)
+- Open terrain and higher-resolution open imagery evaluation (static or browser-fetched)
+
+### Optional, not required: backend
+- FastAPI `ApiDataClient` serving the same schemas; PostGIS only if a query cannot be precomputed
+- Tile proxy and cache for remote imagery
+- Would need a hosting decision (and approval if paid) before any work
 
 ## Phase 3: Geopolitical Intelligence Engine
 - Disputed areas and boundary lines (Natural Earth point-of-view variants), memberships (relationships), conflict events (UCDP)
@@ -59,7 +81,8 @@ Each phase keeps the globe as the workspace.
 
 ## Cross-cutting backlog
 - Generate TS types from schemas (remove hand-mirroring)
+- Move entities out of the reactive store into an entity registry (ARCHITECTURE.md §8.6)
 - Code-split Cesium (initial JS bundle is ~4.6 MB, ~1.25 MB gzip)
 - Accessibility pass (keyboard globe navigation, screen-reader summaries of selection)
 - ESLint/Ruff configuration
-- Project licence choice
+- Project licence choice (deferred by the owner, 2026-12-08)

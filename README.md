@@ -4,8 +4,10 @@ A geospatial intelligence, global-systems analysis and scenario-simulation platf
 3D globe is the primary analytical workspace. Every dataset carries source, licence,
 retrieval time and an explicit data class (observed, estimated, reference or simulated).
 
-**Status: Phase 1 (foundation).** Interactive ion-free globe, Natural Earth country
-entities, search, inspection, layer controls, validated data catalogue, minimal API. See
+**Status: Phase 1.1 (foundation hardening).** Interactive ion-free globe, Natural Earth
+country entities, search, inspection, lazily loaded layers, a validated and reproducible
+data catalogue, and a minimal optional API. Deployed as a static site on Vercel and used
+on a physical iPad Air M3. Static-first: no backend is needed. See
 [ROADMAP.md](ROADMAP.md).
 
 ![Phase 1: Japan selected, inspector open](docs/img/phase1-japan.png)
@@ -33,8 +35,8 @@ The processed country data is committed, so the app runs without network access 
 data providers. To rebuild it from upstream (downloads ~3 MB from GitHub):
 
 ```bash
-pnpm data:build       # fetch -> raw cache -> transform -> processed + manifests + index
-pnpm data:validate    # schemas, registers, cross-references, index freshness
+pnpm data:build       # fetch -> raw cache -> transform -> processed + manifests + index -> validate
+pnpm data:validate    # schemas, hashes, references, duplicates, required metadata, index freshness
 ```
 
 ## Deploy (static, no backend)
@@ -46,16 +48,21 @@ includes step-by-step instructions using only an iPad.
 ## Tests and build
 
 ```bash
-pnpm test             # catalogue validation + pytest + vitest
-pnpm build            # typecheck + production build (apps/web/dist)
-pnpm test:e2e         # Playwright browser tests (builds first)
+pnpm test             # catalogue integrity + pytest + vitest
+pnpm build            # typecheck + production build (apps/web/dist) + no-test-hooks check
+pnpm test:e2e         # e2e build (apps/web/dist-e2e) + Playwright browser tests
 ```
 
-Browser test projects: `desktop`, plus `ipad-portrait` and `ipad-landscape`, which use
-Chromium with touch emulation. These test touch handling and layout, **not** Safari.
-Set `STRATUM_E2E_URL` to test an already-running static server. Browser tests need Chromium: `pnpm --filter @stratum/web exec playwright install chromium`,
-or point `PLAYWRIGHT_CHROME_PATH` at an existing Chrome. They use software WebGL
-(SwiftShader), so no GPU is needed.
+Browser test projects: `desktop` (smoke and layer lifecycle), plus `ipad-portrait` and
+`ipad-landscape`, which use Chromium with touch emulation. These test touch handling and
+layout, **not** Safari. They run against a separate e2e build that includes the
+`window.__stratum` test hook; production builds never do.
+
+Install the browser once with `pnpm --filter @stratum/web exec playwright install --only-shell chromium`.
+This is Playwright's default headless shell, the same browser CI uses. Avoid pointing
+`PLAYWRIGHT_CHROME_PATH` at a full Chrome: it behaves differently and once hid a bug
+that failed in CI. Set `STRATUM_E2E_URL` to test an already-running server that serves
+an e2e build. Tests use software WebGL (SwiftShader), so no GPU is needed.
 
 ## Using the app
 
@@ -63,7 +70,7 @@ or point `PLAYWRIGHT_CHROME_PATH` at an existing Chrome. They use software WebGL
 - **Navigate:** drag to rotate, scroll to zoom, right-drag or ctrl-drag to tilt. The globe icon at the bottom of the rail returns to planetary view.
 - **Inspect:** hover to highlight a country, click to select, double-click to fly to it, `Esc` to clear.
 - **Search:** press `/`, type a name, alternative name or ISO code (`BR`, `JPN`), then `Enter`.
-- **Layers:** use the left panel to toggle layers, set opacity, or expand a row for source, licence, time coverage and access mode.
+- **Layers:** use the left panel to toggle layers, set opacity, or expand a row for source, licence, publication and retrieval dates, time coverage and access mode. Layers that are off by default are not downloaded until you turn them on ("Not loaded"); hiding imagery frees its memory. A layer that fails shows **Retry**.
 - **Sources & licences:** the second rail button opens the source register and the licence register.
 - **Timeline:** the status-bar button shows each dataset's reference dates. There are no time-series layers yet.
 

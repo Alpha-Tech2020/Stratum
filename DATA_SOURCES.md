@@ -30,6 +30,10 @@ authoritative; fix this file.
   `*_EH` fallback is used only when that code isn't already another feature's primary
   ISO code. This prevents, for example, the Indian Ocean Territories receiving `AUS`.
   Fallback codes are flagged in the inspector.
+- **Dates:** observation `time` is the attribute's reference year; the manifest's
+  `source_published` (2022-05-13) is the release date; `retrieved_at` is when the
+  pipeline last fetched the pinned file. Observation records do not carry the retrieval
+  time, so re-ingestion reproduces them byte for byte (ADR-013).
 - **Licence verification:** naturalearthdata.com/about/terms-of-use, checked 2026-12-08.
   All versions are public domain; commercial use is invited; crediting is unnecessary.
 
@@ -50,8 +54,8 @@ authoritative; fix this file.
 
 ## Software dependencies
 
-Licences below come from installed package metadata on 2026-12-08. This is not a legal
-review.
+Licences below come from installed package metadata on 2026-12-08 (`httpx2`: PyPI
+metadata, pydantic/httpx2, checked 2026-12-08). This is not a legal review.
 
 | Package | Version | Licence |
 |---|---|---|
@@ -66,7 +70,7 @@ review.
 | uvicorn | 0.56 | BSD-3-Clause |
 | shapely | 2.2 | BSD-3-Clause |
 | jsonschema / referencing | 4.26 / 0.37 | MIT |
-| httpx, pytest (dev) | 0.29 / 9.2 | BSD-3-Clause / MIT |
+| httpx2, pytest (dev) | 2.18 / 9.2 | BSD-3-Clause / MIT |
 
 No copyleft or non-commercial licences are in use.
 
