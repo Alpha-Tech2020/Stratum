@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stratum.local/schema/event.schema.json",
+  "title": "Event (dated occurrence)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "type",
+    "time",
+    "data_class",
+    "source_id"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "time": {
+      "$ref": "common.schema.json#/$defs/time_ref"
+    },
+    "entity_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/entity_id"
+      }
+    },
+    "location": {
+      "$ref": "common.schema.json#/$defs/lonlat"
+    },
+    "data_class": {
+      "$ref": "common.schema.json#/$defs/data_class"
+    },
+    "source_id": {
+      "$ref": "common.schema.json#/$defs/slug"
+    },
+    "attributes": {
+      "type": "object"
+    }
+  }
+}

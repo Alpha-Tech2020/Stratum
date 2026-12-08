@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "id": "ne-admin0-countries",
+  "title": "Countries (Admin 0)",
+  "description": "Natural Earth 1:50m Admin-0 countries, dependencies and disputed or indeterminate units (242 features). Boundaries are de facto as depicted by Natural Earth v5.1.2 and are not an endorsement of any territorial claim.",
+  "category": "boundaries",
+  "data_class": "reference",
+  "representation": {
+    "type": "vector",
+    "geometry": "polygon"
+  },
+  "encoding": {
+    "format": "stratum-entities",
+    "geometry_path": "processed/ne-admin0-countries/geometry.geojson",
+    "entities_path": "processed/ne-admin0-countries/entities.json",
+    "observations_path": "processed/ne-admin0-countries/observations.json"
+  },
+  "access": {
+    "mode": "bundled",
+    "notes": "Processed by stratum-pipelines and shipped as static files."
+  },
+  "entity_kind": "adm0",
+  "source_ids": [
+    "natural-earth-vector"
+  ],
+  "license_ids": [
+    "natural-earth-public-domain"
+  ],
+  "temporal": {
+    "type": "snapshot",
+    "reference_date": "2022-05-13",
+    "notes": "Boundaries as published in Natural Earth v5.1.2. Population/GDP attributes carry their own reference years."
+  },
+  "provenance": {
+    "retrieved_at": "2026-12-08T19:50:20Z",
+    "source_version": "5.1.2",
+    "source_url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_admin_0_countries.geojson",
+    "pipeline": "stratum_pipelines.natural_earth",
+    "inputs": [
+      {
+        "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_admin_0_countries.geojson",
+        "sha256": "3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb",
+        "bytes": 3083490,
+        "retrieved_at": "2026-12-08T19:50:20Z"
+      }
+    ],
+    "artefacts": [
+      {
+        "path": "processed/ne-admin0-countries/geometry.geojson",
+        "sha256": "08872c5a18d63c03c47b898cb91b35bb886c5a5f7a56c6ab23076a6d6bde945a",
+        "bytes": 1879639,
+        "role": "geometry"
+      },
+      {
+        "path": "processed/ne-admin0-countries/entities.json",
+        "sha256": "703bb65df719027cca723369e6b5c2043c80266bc87d92205a5ec493f7ade9c8",
+        "bytes": 311041,
+        "role": "entities"
+      },
+      {
+        "path": "processed/ne-admin0-countries/observations.json",
+        "sha256": "e3ef600c9ba4a92188efcd1e1149dc7d9e4aa5a42c9517a3213e2637e1daa3ce",
+        "bytes": 336513,
+        "role": "observations"
+      }
+    ]
+  },
+  "display": {
+    "default_visible": true,
+    "default_opacity": 0.85,
+    "z_index": 10,
+    "stroke": "#8fa3b8",
+    "fill": "#6f8aa6"
+  },
+  "attribution": "Boundaries: Natural Earth (public domain)"
+}

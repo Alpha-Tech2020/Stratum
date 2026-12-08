@@ -1,0 +1,32 @@
+{
+  "sources": [
+    {
+      "id": "natural-earth-vector",
+      "name": "Natural Earth 1:50m Admin 0 \u2013 Countries",
+      "publisher": "Natural Earth (NACIS)",
+      "homepage": "https://www.naturalearthdata.com/",
+      "license_id": "natural-earth-public-domain",
+      "version": "5.1.2",
+      "citation": "Made with Natural Earth.",
+      "notes": "Retrieved from the nvkelso/natural-earth-vector GitHub repository at tag v5.1.2. Natural Earth depicts de facto boundaries (areas under the control of a given government); see its disputed-boundaries policy."
+    },
+    {
+      "id": "natural-earth-ii-raster",
+      "name": "Natural Earth II shaded relief (Cesium bundled tiles)",
+      "publisher": "Natural Earth / Tom Patterson; tiled and redistributed in the CesiumJS package",
+      "homepage": "https://www.naturalearthdata.com/downloads/10m-raster-data/10m-natural-earth-2/",
+      "license_id": "natural-earth-public-domain",
+      "version": "as shipped in cesium@1.148.1",
+      "notes": "Low-resolution global raster (TMS levels 0\u20132, ~0.18\u00b0/px at max level). Bundled; works offline."
+    },
+    {
+      "id": "nasa-gibs-blue-marble",
+      "name": "NASA Blue Marble: Shaded Relief and Bathymetry (via GIBS)",
+      "publisher": "NASA Earth Observatory / NASA ESDIS GIBS",
+      "homepage": "https://www.earthdata.nasa.gov/gibs",
+      "license_id": "nasa-esdis-open-data",
+      "citation": "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).",
+      "notes": "Fetched tile-by-tile by the browser (interim). Not reachable from the build environment, so the tile URL could not be tested there."
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+const base = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
+
+export const IconLayers = () => (
+  <svg {...base}><path d="M12 3 3 8l9 5 9-5-9-5Z" /><path d="m3 13 9 5 9-5" /></svg>
+);
+export const IconSources = () => (
+  <svg {...base}><path d="M6 3h9l3 3v15H6z" /><path d="M9 10h6M9 14h6M9 18h4" /></svg>
+);
+export const IconSearch = () => (
+  <svg {...base}><circle cx="11" cy="11" r="6" /><path d="m20 20-4.5-4.5" /></svg>
+);
+export const IconGlobe = () => (
+  <svg {...base}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z" /></svg>
+);
+export const IconClose = () => (
+  <svg {...base} width={14} height={14}><path d="M6 6l12 12M18 6 6 18" /></svg>
+);
+export const IconChevron = ({ open }: { open: boolean }) => (
+  <svg {...base} width={12} height={12} style={{ transform: open ? "rotate(90deg)" : undefined, transition: "transform 120ms" }}>
+    <path d="m9 6 6 6-6 6" />
+  </svg>
+);

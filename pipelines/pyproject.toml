@@ -1,0 +1,16 @@
+[project]
+name = "stratum-pipelines"
+version = "0.1.0"
+description = "STRATUM data ingestion pipelines (fetch -> raw cache -> transform -> processed + manifest)."
+requires-python = ">=3.12"
+dependencies = ["stratum-core", "shapely>=2.0"]
+
+[project.scripts]
+stratum-data = "stratum_pipelines.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/stratum_pipelines"]

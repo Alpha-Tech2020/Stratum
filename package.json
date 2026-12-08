@@ -1,0 +1,19 @@
+{
+  "name": "stratum",
+  "private": true,
+  "version": "0.1.0",
+  "description": "STRATUM — global intelligence and simulation platform",
+  "packageManager": "pnpm@10.28.0",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "bootstrap": "pnpm install && uv sync",
+    "dev:web": "pnpm --filter @stratum/web dev",
+    "dev:api": "uv run uvicorn stratum_api.main:app --reload --host 127.0.0.1 --port 8000",
+    "data:build": "uv run stratum-data build",
+    "data:validate": "uv run stratum-data validate",
+    "typecheck": "pnpm --filter @stratum/web typecheck",
+    "test": "uv run stratum-data validate && uv run pytest -q && pnpm --filter @stratum/web test",
+    "test:e2e": "pnpm --filter @stratum/web build && pnpm --filter @stratum/web test:e2e",
+    "build": "pnpm --filter @stratum/web build"
+  }
+}

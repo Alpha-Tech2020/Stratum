@@ -1,0 +1,157 @@
+# Deploying STRATUM (static frontend on Vercel)
+
+STRATUM's Phase 1 frontend is a static site. The catalogue, the country data, the
+CesiumJS runtime and the base imagery tiles are all bundled into the build, so no
+Python backend, database, API key or paid service is needed.
+
+| What | Where it comes from |
+|---|---|
+| App code | `apps/web/dist/assets/*` (hashed, cached for 1 year) |
+| Cesium workers, widgets, textures, Natural Earth II tiles | `apps/web/dist/cesium/*` (copied from the `cesium` package) |
+| Catalogue, registers, processed country data | `apps/web/dist/data/*` (copied from `data/`; revalidated on every load) |
+| Home-screen app manifest and icons | `apps/web/dist/manifest.webmanifest`, `apps/web/dist/icons/*` |
+| NASA Blue Marble imagery | Fetched by the browser from NASA GIBS at runtime (optional; the app works without it) |
+
+Build configuration is in `vercel.json` at the repository root. It sets the framework
+to Vite, the build command to `pnpm --filter @stratum/web build`, the output directory
+to `apps/web/dist`, and the cache headers. `.vercelignore` keeps the Python services,
+pipelines and raw data out of the upload. Vercel picks pnpm 10 automatically from the
+lockfile.
+
+**Backend:** production builds run in *static mode* (the status bar says so) and make
+no API requests. To attach a backend later, set `VITE_STRATUM_API_URL` (e.g.
+`https://api.example.org`) as a Vercel environment variable and redeploy.
+
+**Plan:** Vercel's free Hobby plan is for personal, non-commercial use. A commercial
+STRATUM would need a paid plan or a different host. The build is plain static files,
+so any static host works.
+
+---
+
+## Step-by-step using only an iPad (Safari)
+
+You need a free GitHub account, a free Vercel account and `stratum-phase1.zip`.
+
+### Part 1: Save the archive to the iPad
+1. In the Claude app, tap the **stratum-phase1.zip** file card.
+2. Choose **Save to Files** (or download it in Safari), and save it to **On My iPad** or **iCloud Drive**.
+   Don't unzip it; GitHub Codespaces will do that.
+
+### Part 2: Create the GitHub repository
+1. In Safari, go to **github.com** and sign in (or sign up).
+2. Tap **+** (top right) → **New repository**.
+3. Set **Repository name** to `stratum` and **Visibility** to *Private* (or Public).
+4. Tick **Add a README file**. This gives the repository a `main` branch, which
+   Codespaces needs. The README is replaced in Part 3.
+5. Tap **Create repository**.
+
+### Part 3: Upload the code with GitHub Codespaces (free, runs in Safari)
+Codespaces is a cloud VS Code with a terminal. Personal accounts get a free monthly
+allowance; this step uses a few minutes of it.
+
+1. On the repository page, tap the green **Code** button → **Codespaces** tab →
+   **Create codespace on main**. Wait for the editor to load (1–2 minutes).
+2. Close any welcome tabs. In the **Explorer** sidebar (file list on the left), long-press
+   empty space → **Upload…** → pick `stratum-phase1.zip` from Files.
+   (If the sidebar is hidden, tap the top-left ☰ menu → **View** → **Explorer**.)
+3. Open a terminal: ☰ menu → **Terminal** → **New Terminal**.
+4. Paste these commands and press Return:
+
+   ```bash
+   unzip -q stratum-phase1.zip -d /tmp/s && rm stratum-phase1.zip
+   cp -a /tmp/s/stratum/. .
+   git add -A && git commit -m "STRATUM Phase 1 with Vercel deployment"
+   git push
+   ```
+
+5. Check the result: `ls` should list `vercel.json`, `apps`, `data`, `schema`… Refresh
+   the repository page in another Safari tab; the STRATUM README should appear.
+6. Optional build check in the codespace:
+   `corepack enable && pnpm install && pnpm --filter @stratum/web build`
+7. Stop using your free allowance: go to **github.com/codespaces**, tap **…** next to
+   the codespace → **Delete**.
+
+### Part 4: Deploy on Vercel
+1. In Safari, go to **vercel.com** → **Sign Up** → choose **Hobby** →
+   **Continue with GitHub** → authorise.
+2. Tap **Add New…** → **Project**.
+3. Under **Import Git Repository**, tap **Install** (or **Adjust GitHub App Permissions**)
+   → choose **Only select repositories** → `stratum` → **Install**.
+4. Next to `stratum`, tap **Import**.
+5. On **Configure Project**:
+   - **Root Directory**: leave as `./`. *Do not* set it to `apps/web`; the build needs
+     the `data/` and `schema/` folders at the root.
+   - **Framework Preset**: Vite (read from `vercel.json`).
+   - **Build and Output Settings**: leave the overrides off; `vercel.json` provides them.
+   - **Environment Variables**: none.
+6. Tap **Deploy**. The build takes about 1–2 minutes. Then tap the preview image or
+   **Continue to Dashboard** → **Visit**. Your address is `https://<project>.vercel.app`.
+
+Every later `git push` to `main` redeploys automatically.
+
+### Part 5: Install on the Home Screen
+1. Open your `https://<project>.vercel.app` address in Safari.
+2. Tap the **Share** button → **Add to Home Screen** (if you see an **Open as Web App**
+   option, leave it on) → **Add**.
+3. Launch STRATUM from the Home Screen icon. It opens full-screen without Safari's
+   address bar.
+
+---
+
+## Using STRATUM on iPad
+
+- **Rotate the globe:** drag with one finger.
+- **Zoom:** pinch.
+- **Tilt or rotate the view:** drag with two fingers.
+- **Select a country:** tap it. The inspector opens, and the status bar shows the
+  tapped coordinates. Double-tap a country to fly to it, or use **Frame** in the
+  inspector.
+- **Search:** tap the search field, type, then tap a result.
+- **Layers, and sources & licences:** use the rail buttons on the left.
+- **Portrait:** the catalogue slides over the globe and the inspector is a bottom
+  sheet. Selecting a country closes the catalogue.
+- **Landscape:** panels dock beside the globe.
+- **Trackpad or mouse** (Magic Keyboard): hover highlighting works as on desktop.
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| Build fails with a pnpm version error | Vercel → Project → Settings → Environment Variables → add `ENABLE_EXPERIMENTAL_COREPACK` = `1`, then **Redeploy**. |
+| Build fails in `tsc` | Check the build log; reproduce in a codespace with `pnpm --filter @stratum/web build`. |
+| "NASA Blue Marble: Unavailable" | NASA GIBS was unreachable or the tile URL is wrong. The bundled basemap remains. See DATA_SOURCES.md. |
+| "3D graphics context was lost" banner | Usually memory pressure on mobile Safari. Tap **Reload**; close other heavy tabs. |
+| "3D globe could not start" | WebGL is unavailable. Check that WebGL hasn't been turned off in Safari's Advanced / Feature Flags settings, then reload. |
+| The Home Screen app shows an old version | Close it fully from the app switcher and reopen. Data files revalidate on every load. |
+
+## Verification status (be precise)
+
+- **Verified in the build environment:**
+  - `vercel build` (Vercel CLI 68.9.0) succeeds on a fresh clone with the
+    `.vercelignore`d paths removed.
+  - Its output (`.vercel/output/static`: 360 files, 15 MB) was served as static files,
+    and the browser tests passed against it in desktop Chromium and in Chromium
+    emulating an iPad Air 11″ (portrait and landscape: touch events, 2× pixel ratio,
+    iPad user agent).
+- **Not verified:**
+  - Real Safari/WebKit on iPadOS (WebKit could not be installed in the build
+    environment).
+  - A real Vercel deployment.
+  - NASA GIBS tile availability.
+  - Behaviour as a Home Screen web app.
+  - GPU performance on real hardware.
+
+  Treat the first launch on your iPad as the acceptance test; the checklist below
+  covers it.
+
+### First-launch checklist on iPad
+1. The status bar shows **3 layers** with no red, or **1 unavailable** if Blue Marble
+   failed, and **Static mode**.
+2. The globe rotates with one finger, zooms with pinch, and tilts with two fingers.
+3. Tapping a country highlights it and opens the inspector.
+4. Searching `japan` flies to Japan.
+5. Turning off Countries removes the borders, and the opacity slider changes them.
+6. Rotating the iPad switches the layout between bottom sheet (portrait) and docked
+   panels (landscape).
+7. After **Add to Home Screen**, the app opens full-screen and nothing is hidden under
+   the clock or battery indicator.

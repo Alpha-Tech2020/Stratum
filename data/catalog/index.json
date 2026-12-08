@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "generated_by": "stratum_pipelines.catalog",
+  "layers": [
+    {
+      "id": "natural-earth-ii",
+      "manifest": "catalog/layers/natural-earth-ii.manifest.json"
+    },
+    {
+      "id": "nasa-blue-marble",
+      "manifest": "catalog/layers/nasa-blue-marble.manifest.json"
+    },
+    {
+      "id": "ne-admin0-countries",
+      "manifest": "catalog/layers/ne-admin0-countries.manifest.json"
+    }
+  ]
+}

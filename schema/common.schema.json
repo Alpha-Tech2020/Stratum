@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stratum.local/schema/common.schema.json",
+  "title": "STRATUM common definitions",
+  "$defs": {
+    "entity_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*:[a-z][a-z0-9_]*:[A-Za-z0-9_.\\-]+$",
+      "description": "Canonical entity ID '<kind>:<authority>:<code>', e.g. 'adm0:ne:FRA'."
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9\\-]*$"
+    },
+    "date_or_datetime": {
+      "type": "string",
+      "anyOf": [
+        {
+          "format": "date"
+        },
+        {
+          "format": "date-time"
+        }
+      ]
+    },
+    "data_class": {
+      "enum": [
+        "observed",
+        "estimated",
+        "reference",
+        "simulated"
+      ],
+      "description": "observed = measured; estimated = modelled/estimated by the source; reference = curated reference geography; simulated = produced by a STRATUM scenario run."
+    },
+    "entity_kind": {
+      "enum": [
+        "adm0",
+        "adm1",
+        "adm2",
+        "locality",
+        "infrastructure",
+        "maritime_zone",
+        "disputed_area",
+        "grouping",
+        "natural_feature"
+      ]
+    },
+    "time_ref": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "instant"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "instant": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "format": "date"
+                },
+                {
+                  "format": "date-time"
+                }
+              ]
+            },
+            "precision": {
+              "enum": [
+                "year",
+                "month",
+                "day",
+                "second"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "start",
+            "end"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "start": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "format": "date"
+                },
+                {
+                  "format": "date-time"
+                }
+              ]
+            },
+            "end": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "format": "date"
+                },
+                {
+                  "format": "date-time"
+                }
+              ]
+            },
+            "precision": {
+              "enum": [
+                "year",
+                "month",
+                "day",
+                "second"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "temporal_extent": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "static",
+            "snapshot",
+            "period",
+            "series"
+          ]
+        },
+        "reference_date": {
+          "type": "string",
+          "anyOf": [
+            {
+              "format": "date"
+            },
+            {
+              "format": "date-time"
+            }
+          ]
+        },
+        "start": {
+          "type": "string",
+          "anyOf": [
+            {
+              "format": "date"
+            },
+            {
+              "format": "date-time"
+            }
+          ]
+        },
+        "end": {
+          "type": "string",
+          "anyOf": [
+            {
+              "format": "date"
+            },
+            {
+              "format": "date-time"
+            }
+          ]
+        },
+        "resolution": {
+          "type": "string",
+          "description": "ISO 8601 duration for series, e.g. P1D"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "snapshot"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reference_date"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "period",
+                  "series"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "start"
+            ]
+          }
+        }
+      ]
+    },
+    "bbox": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4,
+      "description": "[west, south, east, north] degrees; west > east means the box crosses the antimeridian."
+    },
+    "lonlat": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    }
+  }
+}

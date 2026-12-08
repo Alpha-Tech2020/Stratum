@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stratum.local/schema/entity.schema.json",
+  "title": "Geographic entity",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "kind",
+    "name",
+    "identifiers",
+    "source_id"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/entity_id"
+    },
+    "kind": {
+      "$ref": "common.schema.json#/$defs/entity_kind"
+    },
+    "name": {
+      "type": "string"
+    },
+    "names": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Alternative names keyed by role or language (formal, long, sort, local, fr, ...)."
+    },
+    "status": {
+      "type": "string",
+      "description": "Source-defined political status, e.g. 'Sovereign country', 'Dependency', 'Disputed'."
+    },
+    "identifiers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Cross-walk of external identifiers (iso3166_1_alpha3, wikidata, ne_adm0_a3, ...)."
+    },
+    "parent_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/entity_id"
+      }
+    },
+    "valid_from": {
+      "$ref": "common.schema.json#/$defs/date_or_datetime"
+    },
+    "valid_to": {
+      "$ref": "common.schema.json#/$defs/date_or_datetime"
+    },
+    "classification": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "bbox": {
+      "$ref": "common.schema.json#/$defs/bbox"
+    },
+    "label_point": {
+      "$ref": "common.schema.json#/$defs/lonlat"
+    },
+    "source_id": {
+      "$ref": "common.schema.json#/$defs/slug"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "focus_bbox": {
+      "$ref": "common.schema.json#/$defs/bbox",
+      "description": "Extent of the principal part, for camera framing."
+    }
+  }
+}

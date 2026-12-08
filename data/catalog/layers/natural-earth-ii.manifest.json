@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "id": "natural-earth-ii",
+  "title": "Natural Earth II relief",
+  "description": "Global shaded relief and land-cover colouring. Low resolution, bundled with the application so the globe always has an image surface, even offline.",
+  "category": "basemap",
+  "data_class": "reference",
+  "representation": { "type": "raster" },
+  "encoding": {
+    "format": "tms",
+    "url": "cesium:Assets/Textures/NaturalEarthII",
+    "tiling": { "scheme": "geographic", "min_level": 0, "max_level": 2, "tile_size": 256, "file_extension": "jpg" }
+  },
+  "access": { "mode": "bundled", "notes": "Served from the CesiumJS package assets." },
+  "source_ids": ["natural-earth-ii-raster"],
+  "license_ids": ["natural-earth-public-domain"],
+  "temporal": { "type": "static", "notes": "Cartographic composite; no single observation date." },
+  "display": { "default_visible": true, "default_opacity": 1, "z_index": 0 },
+  "attribution": "Natural Earth II (public domain)"
+}

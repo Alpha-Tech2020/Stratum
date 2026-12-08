@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# build / test output
+apps/web/dist/
+apps/web/e2e/.results/
+*.tsbuildinfo
+
+# raw upstream downloads (reproducible via `pnpm data:build`; provenance recorded in manifests)
+data/raw/
+
+# environment / secrets
+.env
+.env.*
+!.env.example
+
+# editors / OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

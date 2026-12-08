@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stratum.local/schema/licenses.schema.json",
+  "title": "Data licence register",
+  "type": "object",
+  "required": [
+    "licenses"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "licenses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "url",
+          "commercial_use",
+          "attribution_required",
+          "share_alike",
+          "verification"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/$defs/slug"
+          },
+          "name": {
+            "type": "string"
+          },
+          "spdx": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "commercial_use": {
+            "enum": [
+              "permitted",
+              "restricted",
+              "prohibited",
+              "unknown"
+            ]
+          },
+          "attribution_required": {
+            "type": "boolean"
+          },
+          "share_alike": {
+            "type": "boolean"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "verification": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "checked_at"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "verified",
+                  "unverified"
+                ]
+              },
+              "checked_at": {
+                "type": "string",
+                "format": "date"
+              },
+              "evidence_url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "notes": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

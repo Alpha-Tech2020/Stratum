@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stratum.local/schema/observation.schema.json",
+  "title": "Observation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "entity_id",
+    "variable",
+    "value",
+    "time",
+    "data_class",
+    "source_id"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "entity_id": {
+      "$ref": "common.schema.json#/$defs/entity_id"
+    },
+    "variable": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.]*$"
+    },
+    "label": {
+      "type": "string"
+    },
+    "value": {
+      "type": [
+        "number",
+        "string",
+        "boolean",
+        "null"
+      ]
+    },
+    "unit": {
+      "type": "string"
+    },
+    "time": {
+      "$ref": "common.schema.json#/$defs/time_ref"
+    },
+    "data_class": {
+      "$ref": "common.schema.json#/$defs/data_class"
+    },
+    "source_id": {
+      "$ref": "common.schema.json#/$defs/slug"
+    },
+    "retrieved_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "method": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}

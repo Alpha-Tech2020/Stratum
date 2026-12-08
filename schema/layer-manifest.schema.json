@@ -1,0 +1,402 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stratum.local/schema/layer-manifest.schema.json",
+  "title": "STRATUM layer manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "title",
+    "category",
+    "data_class",
+    "representation",
+    "encoding",
+    "access",
+    "source_ids",
+    "license_ids",
+    "temporal",
+    "display",
+    "attribution"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/slug"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "category": {
+      "enum": [
+        "basemap",
+        "imagery",
+        "boundaries",
+        "infrastructure",
+        "environment",
+        "economy",
+        "geopolitics",
+        "events",
+        "simulation"
+      ]
+    },
+    "data_class": {
+      "$ref": "common.schema.json#/$defs/data_class"
+    },
+    "representation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "raster",
+            "vector",
+            "network",
+            "timeseries"
+          ]
+        },
+        "geometry": {
+          "enum": [
+            "point",
+            "line",
+            "polygon",
+            "mixed"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "vector",
+                  "network"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "geometry"
+            ]
+          }
+        }
+      ]
+    },
+    "encoding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format"
+      ],
+      "properties": {
+        "format": {
+          "enum": [
+            "tms",
+            "xyz",
+            "wmts",
+            "geojson",
+            "stratum-entities"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "description": "Absolute URL (remote) or path relative to the data root (bundled/api)."
+        },
+        "tiling": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scheme",
+            "min_level",
+            "max_level"
+          ],
+          "properties": {
+            "scheme": {
+              "enum": [
+                "geographic",
+                "webmercator"
+              ]
+            },
+            "min_level": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max_level": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "tile_size": {
+              "type": "integer"
+            },
+            "file_extension": {
+              "type": "string"
+            }
+          }
+        },
+        "geometry_path": {
+          "type": "string"
+        },
+        "entities_path": {
+          "type": "string"
+        },
+        "observations_path": {
+          "type": "string"
+        }
+      }
+    },
+    "access": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "bundled",
+            "api",
+            "remote_client"
+          ],
+          "description": "bundled = shipped with the app; api = served by STRATUM backend; remote_client = fetched by the browser from a third party (interim only)."
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "remote_client"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "notes"
+            ]
+          }
+        }
+      ]
+    },
+    "entity_kind": {
+      "$ref": "common.schema.json#/$defs/entity_kind"
+    },
+    "source_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/slug"
+      }
+    },
+    "license_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/slug"
+      }
+    },
+    "temporal": {
+      "$ref": "common.schema.json#/$defs/temporal_extent"
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "retrieved_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source_version": {
+          "type": "string"
+        },
+        "source_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "pipeline": {
+          "type": "string"
+        },
+        "artefacts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "sha256",
+              "bytes"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "bytes": {
+                "type": "integer"
+              },
+              "role": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "inputs": {
+          "type": "array",
+          "description": "Upstream inputs (not necessarily committed).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "url",
+              "sha256",
+              "bytes",
+              "retrieved_at"
+            ],
+            "properties": {
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "bytes": {
+                "type": "integer"
+              },
+              "retrieved_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      }
+    },
+    "display": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "default_visible",
+        "default_opacity",
+        "z_index"
+      ],
+      "properties": {
+        "default_visible": {
+          "type": "boolean"
+        },
+        "default_opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "z_index": {
+          "type": "integer"
+        },
+        "stroke": {
+          "type": "string"
+        },
+        "fill": {
+          "type": "string"
+        }
+      }
+    },
+    "attribution": {
+      "type": "string"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "encoding": {
+            "properties": {
+              "format": {
+                "enum": [
+                  "tms",
+                  "xyz",
+                  "wmts"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "representation": {
+            "properties": {
+              "type": {
+                "const": "raster"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "encoding": {
+            "properties": {
+              "format": {
+                "const": "stratum-entities"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "entity_kind"
+        ],
+        "properties": {
+          "encoding": {
+            "required": [
+              "geometry_path",
+              "entities_path"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "access": {
+            "properties": {
+              "mode": {
+                "const": "remote_client"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "encoding": {
+            "required": [
+              "url"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# The Vercel deployment is the static frontend only. Python services, pipelines and
+# raw downloads are not needed to build it (processed data is committed).
+services/
+pipelines/
+packages/
+pyproject.toml
+uv.lock
+.python-version
+data/raw/
+apps/web/e2e/.results/
+docs/

@@ -1,0 +1,33 @@
+{
+  "licenses": [
+    {
+      "id": "natural-earth-public-domain",
+      "name": "Natural Earth Terms of Use (public domain)",
+      "url": "https://www.naturalearthdata.com/about/terms-of-use/",
+      "commercial_use": "permitted",
+      "attribution_required": false,
+      "share_alike": false,
+      "summary": "All Natural Earth raster and vector data is in the public domain; personal, educational and commercial use permitted; credit optional ('Made with Natural Earth').",
+      "verification": {
+        "status": "verified",
+        "checked_at": "2026-12-08",
+        "evidence_url": "https://www.naturalearthdata.com/about/terms-of-use/"
+      }
+    },
+    {
+      "id": "nasa-esdis-open-data",
+      "name": "NASA ESDIS Data Use Policy",
+      "url": "https://www.earthdata.nasa.gov/learn/use-data/data-use-policy",
+      "commercial_use": "permitted",
+      "attribution_required": true,
+      "share_alike": false,
+      "summary": "Unless marked otherwise, NASA-led mission data is CC0 with no use restrictions. NASA asks to be acknowledged as the source and must not be presented as endorsing a product.",
+      "verification": {
+        "status": "verified",
+        "checked_at": "2026-12-08",
+        "evidence_url": "https://www.earthdata.nasa.gov/learn/use-data/data-use-policy",
+        "notes": "Attribution is a request ('should be acknowledged'), treated here as required. The GIBS API docs page itself states no separate terms. Licence of the specific Blue Marble product was not separately verified."
+      }
+    }
+  ]
+}

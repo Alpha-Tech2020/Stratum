@@ -1,0 +1,64 @@
+# CLAUDE.md — working rules for STRATUM sessions
+
+Read this first, then ARCHITECTURE.md, DECISIONS.md and ROADMAP.md. Keep all four
+current. When an architectural choice is made, add an ADR to DECISIONS.md in the same
+change.
+
+## Non-negotiables
+- **Never fabricate data or results.** No placeholder statistics, mock metrics or
+  illustrative numbers in the UI. Synthetic fixtures belong in tests only and must be
+  labelled as such.
+- **Every datum has provenance.** Each layer needs a manifest with `source_ids`,
+  `license_ids`, `temporal` and `data_class`, and each source and licence must be in
+  `data/registry/`. The UI must show data class and source wherever values appear.
+- **Data classes are distinct:** `observed`, `estimated`, `reference`, `simulated`.
+  Simulation outputs are always `simulated` (enforced by schema).
+- **No paid services or credentials** without explicit approval. CesiumJS runs ion-free;
+  never set an ion access token or add Bing/Google tiles (the engine clears `Ion.defaultAccessToken`).
+- **Prefer commercially compatible licences.** Record each licence in the register with
+  a verification status and evidence URL. Mark anything not verified as `unverified`.
+- **No non-functional controls.** If a button exists, it does something real.
+- **Secrets** never go in client code or the repo (`.env` is git-ignored).
+
+## Data model
+- The schemas in `/schema` are the source of truth. TypeScript types in
+  `apps/web/src/data/types.ts` mirror them, and both sides validate at runtime.
+- Entity IDs take the form `<kind>:<authority>:<code>` (e.g. `adm0:ne:FRA`), with
+  cross-scheme codes in `identifiers`. Don't put ISO codes in IDs; ISO doesn't cover
+  disputed units, infrastructure or maritime zones.
+- Keep entities, observations, events, relationships and simulation outputs as
+  separate records. Never fold an observation into entity attributes.
+- Time is explicit: observations carry `time` (instant or period); layers carry
+  `temporal`.
+
+## Adding a dataset
+1. Add a source (and licence, if new) to `data/registry/` and verify the licence.
+2. Write a pipeline module in `pipelines/src/stratum_pipelines/` that fetches through
+   `fetch_to_cache` (with a pinned sha256), transforms, validates and writes
+   `data/processed/<layer>/` plus its manifest.
+3. Register it in `cli.py`, then run `pnpm data:build` and `pnpm test`.
+4. If no existing renderer fits, add one in `apps/web/src/globe/layers/` and register
+   it in `registry.ts`.
+5. Update DATA_SOURCES.md.
+
+## Commands
+`pnpm bootstrap` · `pnpm dev:web` · `pnpm dev:api` · `pnpm data:build` · `pnpm test` ·
+`pnpm build` · `pnpm test:e2e`
+
+## Deployment
+- The frontend must stay deployable as static files (DEPLOYMENT.md). Never make the
+  backend mandatory for core viewing.
+- Keep touch parity: anything that works with a mouse must have a touch path, and
+  compact layout must be checked (`ipad-portrait` test project).
+- Don't claim Safari/iPadOS behaviour is verified unless it was tested on real WebKit
+  or a device.
+
+## Conventions
+- Cesium objects never go into React state. GlobeEngine owns the viewer, and React
+  talks to it through the Zustand store and `getEngine()`.
+- `requestRenderMode` is on, so call `scene.requestRender()` after changing anything
+  visual.
+- UI: dark, restrained, square corners, no gradients, glows or decorative animation.
+  Dense but legible. Use monospace for identifiers and numbers.
+- Report limitations honestly. If something could not be verified (e.g. a remote tile
+  service unreachable from the build environment), say so in the docs.
