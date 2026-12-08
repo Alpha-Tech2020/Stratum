@@ -23,9 +23,10 @@ Each phase keeps the globe as the workspace.
 - [x] Home Screen web app (manifest, icons, safe areas)
 - [x] Tests: emulated iPad portrait and landscape (Chromium + touch)
 - [x] **Deployed to Vercel and tested by the owner on a physical iPad Air M3** (reported 2026-12-08)
-- [ ] Item-by-item confirmation of the DEPLOYMENT.md first-launch checklist in Safari and as a Home Screen app (not individually reported)
+- [x] **Device acceptance test passed** on the iPad Air M3 (Vercel preview of PR #1, 2026-12-08): globe rendering, pinch-to-zoom, country selection, coordinates kept after tapping, layer controls, NASA Blue Marble imagery, portrait and landscape layouts
+- [ ] Not yet reported on device: Home Screen web app mode, two-finger tilt, double-tap framing, search with the on-screen keyboard
 
-## Phase 1.1: Foundation hardening ✅ (2026-12-08, pending PR review)
+## Phase 1.1: Foundation hardening ✅ (2026-12-08, PR #1)
 - [x] CI restored: touch-generated leave events no longer clear tapped coordinates; mouse/pen leave still clears hover; all canvas listeners removed on destroy
 - [x] Browser tests run on Playwright's default headless shell, the same browser as CI
 - [x] Reproducible artefacts: observation time, source publication date and retrieval time separated; re-ingestion is byte-identical
@@ -35,10 +36,11 @@ Each phase keeps the globe as the workspace.
 - [x] CI: PR-only on branches, superseded runs cancelled, uv and Playwright caches, failure artefacts
 - [x] Starlette test client on `httpx2` (deprecation resolved)
 - [x] Phase 2 architecture documented (ARCHITECTURE.md §8, ADR-019 proposed)
+- [x] GitHub CI green on PR #1; owner's device acceptance test passed on the PR preview (7/7 checks)
 - Tests: pytest 53, vitest 37, Playwright 17
 
 **Carried forward:**
-- Verify Blue Marble tiles in a normal network environment (not yet confirmed).
+- ~~Verify Blue Marble tiles in a normal network environment~~: confirmed on device, 2026-12-08.
 - Scale smoke test on a real GPU.
 
 ## Phase 2: Global Data Intelligence *(static-first; awaiting specification)*

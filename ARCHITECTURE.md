@@ -160,8 +160,9 @@ assets, the validated `data/` catalogue, manifest and icons. Vercel serves them
 contacts an API. Input handling distinguishes mouse from touch (ADR-012), and layout
 switches to compact overlays on portrait tablets. Every `pnpm build` (including Vercel's)
 ends with a check that the bundle contains no test hooks and that the static data is
-present. The production deployment has been used by the owner on a physical iPad Air M3;
-individual Safari behaviours are tracked separately (DEPLOYMENT.md).
+present. The owner's acceptance test on a physical iPad Air M3 passed all seven reported
+checks, including touch selection, coordinates after tapping and NASA Blue Marble
+loading; what remains unconfirmed on device is listed in DEPLOYMENT.md.
 
 ## 7. Testing and CI
 

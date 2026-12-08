@@ -62,8 +62,9 @@ point `PLAYWRIGHT_CHROME_PATH` at a full Chrome to make tests pass.
 - Keep touch parity: anything that works with a mouse must have a touch path, and
   compact layout must be checked (`ipad-portrait` test project).
 - Don't claim Safari/iPadOS behaviour is verified unless it was tested on real WebKit
-  or a device. The owner has used the deployment on an iPad Air M3, but individual
-  behaviours and NASA Blue Marble remain unconfirmed until reported.
+  or a device. DEPLOYMENT.md lists the owner's device-verified checks (iPad Air M3,
+  2026-12-08) and what is still unconfirmed; only the owner's reports move items
+  between those lists.
 
 ## Conventions
 - Cesium objects never go into React state. GlobeEngine owns the viewer, and React

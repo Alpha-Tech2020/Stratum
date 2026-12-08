@@ -142,6 +142,18 @@ Every later `git push` to `main` redeploys automatically.
   - The app is deployed to Vercel from this repository (GitHub also shows Vercel's
     "Deployment has completed" status on `main`).
   - The owner tested the deployed app on a **physical iPad Air M3**.
+- **Device acceptance test by the owner (2026-12-08):** physical iPad Air M3, Vercel
+  preview of PR #1 (Phase 1.1, commit `331ccaa`). All seven reported checks passed:
+
+  | # | Check | Result |
+  |---|---|---|
+  | 1 | Globe rendering | Passed |
+  | 2 | Pinch-to-zoom | Passed |
+  | 3 | Country selection (tap) | Passed |
+  | 4 | Coordinates remain visible after tapping | Passed |
+  | 5 | Layer controls | Passed |
+  | 6 | NASA Blue Marble imagery loads | Passed |
+  | 7 | Portrait and landscape layouts | Passed |
 - **Verified in the build environment:**
   - Production build, unit tests and all browser tests pass, with browser tests on
     Playwright's default headless Chromium shell (the same browser as CI): desktop, and
@@ -149,12 +161,12 @@ Every later `git push` to `main` redeploys automatically.
     iPad user agent).
   - Production bundles contain no test hooks.
   - Earlier (Phase 1): `vercel build` (Vercel CLI 68.9.0) succeeded on a fresh clone.
-- **Not individually confirmed** (no item-by-item report yet):
-  - Specific Safari/WebKit behaviours on iPadOS (gestures, bottom sheet, focus zoom,
-    context-loss recovery). Browser tests do not run WebKit.
-  - Behaviour as a Home Screen web app (safe areas, standalone mode).
-  - NASA GIBS Blue Marble tile availability.
-  - GPU performance on real hardware.
+- **Not individually confirmed** (not part of the reported checks):
+  - One-finger rotation and two-finger tilt, double-tap framing, search with the
+    on-screen keyboard (including the 16 px no-focus-zoom input), and recovery from a
+    lost graphics context. Browser tests cover these in Chromium only, not WebKit.
+  - Behaviour as a Home Screen web app (safe areas, standalone mode; checklist item 7).
+  - GPU performance beyond normal use, and behaviour on other devices or browsers.
 
   The checklist below records what to confirm; report results to update this section.
 

@@ -26,7 +26,7 @@
       "homepage": "https://www.earthdata.nasa.gov/gibs",
       "license_id": "nasa-esdis-open-data",
       "citation": "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).",
-      "notes": "Fetched tile-by-tile by the browser (interim). Not reachable from the build environment, so the tile URL could not be tested there."
+      "notes": "Fetched tile-by-tile by the browser (interim). Imagery loading confirmed by the owner on a physical iPad Air M3 (Vercel preview, 2026-12-08). Not reachable from the build environment, so automated tests cannot check it."
     }
   ]
 }

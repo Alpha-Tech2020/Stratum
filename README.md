@@ -6,8 +6,8 @@ retrieval time and an explicit data class (observed, estimated, reference or sim
 
 **Status: Phase 1.1 (foundation hardening).** Interactive ion-free globe, Natural Earth
 country entities, search, inspection, lazily loaded layers, a validated and reproducible
-data catalogue, and a minimal optional API. Deployed as a static site on Vercel and used
-on a physical iPad Air M3. Static-first: no backend is needed. See
+data catalogue, and a minimal optional API. Deployed as a static site on Vercel; the
+owner's acceptance test on a physical iPad Air M3 passed (see DEPLOYMENT.md). Static-first: no backend is needed. See
 [ROADMAP.md](ROADMAP.md).
 
 ![Phase 1: Japan selected, inspector open](docs/img/phase1-japan.png)
