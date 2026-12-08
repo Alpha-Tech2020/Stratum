@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stratum.local/schema/series.schema.json",
+  "title": "Columnar series partition (encoding stratum-series)",
+  "description": "Compact delivery form of observations for one variable: one value array per entity aligned with 'times'. Each non-null cell is exactly one observation (entity_id, variable, time, value, unit, data_class, source_id). Missing values are null; nothing is interpolated or filled.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["layer_id", "variable", "unit", "data_class", "source_id", "precision", "times", "values"],
+  "properties": {
+    "layer_id": {"$ref": "common.schema.json#/$defs/slug"},
+    "variable": {"type": "string", "pattern": "^[a-z][a-z0-9_.]*$"},
+    "unit": {"type": "string"},
+    "data_class": {"$ref": "common.schema.json#/$defs/data_class"},
+    "source_id": {"$ref": "common.schema.json#/$defs/slug"},
+    "precision": {"const": "year"},
+    "times": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[0-9]{4}$"}},
+    "values": {
+      "type": "object",
+      "propertyNames": {"$ref": "common.schema.json#/$defs/entity_id"},
+      "additionalProperties": {"type": "array", "items": {"type": ["number", "null"]}}
+    }
+  }
+}

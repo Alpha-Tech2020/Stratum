@@ -13,6 +13,18 @@
     {
       "id": "ne-admin0-countries",
       "manifest": "catalog/layers/ne-admin0-countries.manifest.json"
+    },
+    {
+      "id": "wdi-indicators",
+      "manifest": "catalog/layers/wdi-indicators.manifest.json"
+    },
+    {
+      "id": "usgs-earthquakes-m6",
+      "manifest": "catalog/layers/usgs-earthquakes-m6.manifest.json"
+    },
+    {
+      "id": "usgs-earthquakes-live",
+      "manifest": "catalog/layers/usgs-earthquakes-live.manifest.json"
     }
   ]
 }

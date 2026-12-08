@@ -28,6 +28,37 @@
         "evidence_url": "https://www.earthdata.nasa.gov/learn/use-data/data-use-policy",
         "notes": "Attribution is a request ('should be acknowledged'), treated here as required. The GIBS API docs page itself states no separate terms. Licence of the specific Blue Marble product was not separately verified."
       }
+    },
+    {
+      "id": "world-bank-cc-by-4-0",
+      "name": "World Bank Terms of Use for Datasets (CC BY 4.0)",
+      "spdx": "CC-BY-4.0",
+      "url": "https://www.worldbank.org/ext/en/legal/terms-conditions/datasets",
+      "commercial_use": "permitted",
+      "attribution_required": true,
+      "share_alike": false,
+      "summary": "Datasets are licensed under CC BY 4.0 unless labelled otherwise, with a binding addition: disputes go to mediation, then arbitration. Attribution format: 'The World Bank: Dataset name: Data source (if known)'; sub-licensees must carry the same acknowledgement (linking the terms satisfies this). No implied World Bank endorsement and no use of its name or logo. Some third-party indicators carry different terms, stated in their metadata.",
+      "verification": {
+        "status": "verified",
+        "checked_at": "2026-12-08",
+        "evidence_url": "https://www.worldbank.org/ext/en/legal/terms-conditions/datasets",
+        "notes": "Read 2026-12-08 (the old URL /en/about/legal/terms-of-use-for-datasets redirects here). Per-indicator licence checked in the WDI API series metadata (License_Type 'CC BY-4.0', License_URL datacatalog.worldbank.org/public-licenses#cc-by) for all 12 indicators used. Not a legal review."
+      }
+    },
+    {
+      "id": "usgs-public-domain",
+      "name": "USGS copyrights and credits (U.S. public domain)",
+      "url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+      "commercial_use": "permitted",
+      "attribution_required": true,
+      "share_alike": false,
+      "summary": "Expected terms: information produced by the USGS is in the U.S. public domain; USGS asks to be credited and material must not imply USGS endorsement. Third-party material on USGS sites may carry other terms.",
+      "verification": {
+        "status": "unverified",
+        "checked_at": "2026-12-08",
+        "evidence_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+        "notes": "NOT VERIFIED: the policy page refused the build environment's automated client (HTTP 403 from its CDN), so the terms above are the expected terms, not read on 2026-12-08. Confirm in a browser before any commercial use. Credit is treated as required."
+      }
     }
   ]
 }

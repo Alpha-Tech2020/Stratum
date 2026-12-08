@@ -22,7 +22,9 @@ describe("StaticDataClient against the committed catalogue", () => {
 
   it("loads and validates the catalogue", async () => {
     const cat = await client.loadCatalog();
-    expect(cat.manifests.map((m) => m.id).sort()).toEqual(["nasa-blue-marble", "natural-earth-ii", "ne-admin0-countries"]);
+    expect(cat.manifests.map((m) => m.id).sort()).toEqual([
+      "nasa-blue-marble", "natural-earth-ii", "ne-admin0-countries", "usgs-earthquakes-live", "usgs-earthquakes-m6", "wdi-indicators",
+    ]);
     expect(cat.licenses.every((l) => l.verification.status)).toBe(true);
   });
 

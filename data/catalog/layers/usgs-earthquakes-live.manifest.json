@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "id": "usgs-earthquakes-live",
+  "title": "Earthquakes M4.5+, past 30 days (USGS live feed)",
+  "description": "USGS real-time GeoJSON summary feed of magnitude 4.5+ earthquakes in the past 30 days, fetched by the browser when the layer is shown. Events less than about a day old are often 'automatic' (preliminary) solutions that USGS may revise. If the feed cannot be reached, the layer reports Unavailable; the bundled M6+ snapshot is a separate, cached layer.",
+  "category": "events",
+  "data_class": "observed",
+  "representation": {"type": "vector", "geometry": "point"},
+  "encoding": {
+    "format": "geojson",
+    "adapter": "usgs-earthquake-geojson",
+    "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_month.geojson"
+  },
+  "access": {
+    "mode": "remote_client",
+    "notes": "Interim: fetched directly by the browser from earthquake.usgs.gov (CORS allows any origin; checked 2026-12-08). Not stored or validated by a STRATUM pipeline; each feature is validated in the browser against the event schema after conversion. USGS regenerates the feed about every minute."
+  },
+  "source_ids": ["usgs-comcat"],
+  "license_ids": ["usgs-public-domain"],
+  "temporal": {"type": "rolling", "window": "P30D", "notes": "Rolling 30-day window ending at the time of fetch; not tied to the annual timeline."},
+  "display": {"default_visible": false, "default_opacity": 0.9, "z_index": 31},
+  "attribution": "Earthquakes: U.S. Geological Survey (live feed)"
+}

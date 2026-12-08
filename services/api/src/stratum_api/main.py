@@ -73,3 +73,8 @@ def sources() -> dict[str, Any]:
 @app.get("/v1/registry/licenses")
 def licenses() -> dict[str, Any]:
     return _catalog()["licenses"]
+
+
+@app.get("/v1/registry/variables")
+def variables() -> dict[str, Any]:
+    return _catalog()["variables"] or {"variables": []}

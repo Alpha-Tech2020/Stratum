@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.0",
+  "id": "usgs-earthquakes-m6",
+  "title": "Earthquakes M6+ since 1990 (USGS)",
+  "description": "5540 earthquakes of magnitude 6.0 or greater from the USGS ANSS Comprehensive Catalog, 1990-01-01 to 2026-11-30 (UTC origin times), as a bundled snapshot. 1209 epicentres fall inside a Natural Earth country polygon (computed by the pipeline); the rest are offshore or outside any polygon. Partitioned by decade; only the decades in the selected time window are loaded.",
+  "category": "events",
+  "data_class": "observed",
+  "representation": {
+    "type": "vector",
+    "geometry": "point"
+  },
+  "encoding": {
+    "format": "stratum-events",
+    "partitions": [
+      {
+        "key": "1990s",
+        "path": "processed/usgs-earthquakes-m6/1990s.json",
+        "role": "events",
+        "start": "1990-01-01",
+        "end": "1999-12-31",
+        "records": 1530
+      },
+      {
+        "key": "2000s",
+        "path": "processed/usgs-earthquakes-m6/2000s.json",
+        "role": "events",
+        "start": "2000-01-01",
+        "end": "2009-12-31",
+        "records": 1585
+      },
+      {
+        "key": "2010s",
+        "path": "processed/usgs-earthquakes-m6/2010s.json",
+        "role": "events",
+        "start": "2010-01-01",
+        "end": "2019-12-31",
+        "records": 1493
+      },
+      {
+        "key": "2020s",
+        "path": "processed/usgs-earthquakes-m6/2020s.json",
+        "role": "events",
+        "start": "2020-01-01",
+        "end": "2026-11-30",
+        "records": 932
+      }
+    ]
+  },
+  "access": {
+    "mode": "bundled",
+    "notes": "Cached snapshot: retrieved by stratum-pipelines from the USGS FDSN event service and shipped as static files. Not live."
+  },
+  "source_ids": [
+    "usgs-comcat"
+  ],
+  "license_ids": [
+    "usgs-public-domain"
+  ],
+  "temporal": {
+    "type": "period",
+    "start": "1990-01-01",
+    "end": "2026-11-30",
+    "notes": "Events are instants (origin time). Magnitudes and review status can be revised by USGS after this snapshot."
+  },
+  "provenance": {
+    "retrieved_at": "2026-12-08T23:09:17Z",
+    "source_version": "ComCat query snapshot retrieved 2026-12-08",
+    "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=1990-01-01&endtime=2026-12-01&minmagnitude=6.0&eventtype=earthquake&orderby=time-asc&limit=20000",
+    "pipeline": "stratum_pipelines.usgs_earthquakes",
+    "query": {
+      "starttime": "1990-01-01",
+      "endtime_exclusive": "2026-12-01",
+      "minmagnitude": 6.0,
+      "eventtype": "earthquake"
+    },
+    "inputs": [
+      {
+        "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=1990-01-01&endtime=2026-12-01&minmagnitude=6.0&eventtype=earthquake&orderby=time-asc&limit=20000",
+        "sha256": "e9712c2480a34e058e8d078999e4c43ccf309ece6ac138c59b719264870d12b7",
+        "bytes": 4636943,
+        "retrieved_at": "2026-12-08T23:09:17Z"
+      }
+    ],
+    "artefacts": [
+      {
+        "path": "processed/usgs-earthquakes-m6/1990s.json",
+        "sha256": "09558a29767108a41ba1fdf1258b41c8c5ef540540d40a53bf47a62c83f314aa",
+        "bytes": 744498,
+        "role": "events"
+      },
+      {
+        "path": "processed/usgs-earthquakes-m6/2000s.json",
+        "sha256": "1f91490678c59f7d51e5471edb11ae3597bb8153ed4fb040aae58c7b46f74b15",
+        "bytes": 769757,
+        "role": "events"
+      },
+      {
+        "path": "processed/usgs-earthquakes-m6/2010s.json",
+        "sha256": "a89adbe985e32060658ea7b5baae1bea7889230d0d84d12eb0309d1b77a01897",
+        "bytes": 750678,
+        "role": "events"
+      },
+      {
+        "path": "processed/usgs-earthquakes-m6/2020s.json",
+        "sha256": "e287e71a77d7be5dd3810ed65cb5a5e89f7d3924e0151c401b3ae662b944f259",
+        "bytes": 474941,
+        "role": "events"
+      }
+    ]
+  },
+  "display": {
+    "default_visible": false,
+    "default_opacity": 0.9,
+    "z_index": 30
+  },
+  "attribution": "Earthquakes: U.S. Geological Survey, ANSS ComCat"
+}

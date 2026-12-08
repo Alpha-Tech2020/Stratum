@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stratum.local/schema/variables.schema.json",
+  "title": "Variable (indicator) register",
+  "description": "One entry per statistical variable delivered as a series. Labels, units, definitions and methodology live here once instead of in every record. Definitions, methodology and limitations are copied from the source's own metadata; STRATUM-specific fields (topic, display, comparison) are curated.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "variables"
+  ],
+  "properties": {
+    "variables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "short_label",
+          "unit",
+          "topic",
+          "source_id",
+          "source_code",
+          "license_id",
+          "data_class",
+          "periodicity",
+          "definition",
+          "format",
+          "display",
+          "comparison"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.]*$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Indicator name exactly as published by the source."
+          },
+          "short_label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Unit used for display and in series records. Taken from the indicator's published name or unit field."
+          },
+          "topic": {
+            "enum": [
+              "economy",
+              "demographics",
+              "environment"
+            ]
+          },
+          "source_id": {
+            "$ref": "common.schema.json#/$defs/slug"
+          },
+          "source_code": {
+            "type": "string",
+            "description": "The source's own code for the series (e.g. WDI NY.GDP.MKTP.CD)."
+          },
+          "source_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "license_id": {
+            "$ref": "common.schema.json#/$defs/slug"
+          },
+          "data_class": {
+            "$ref": "common.schema.json#/$defs/data_class"
+          },
+          "data_class_rationale": {
+            "type": "string"
+          },
+          "periodicity": {
+            "enum": [
+              "annual"
+            ]
+          },
+          "definition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "methodology": {
+            "type": "string"
+          },
+          "limitations": {
+            "type": "string"
+          },
+          "source_organization": {
+            "type": "string",
+            "description": "Upstream data producer(s) credited by the source."
+          },
+          "aggregation_method": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "STRATUM caveats (e.g. comparability warnings)."
+          },
+          "format": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "currency_usd",
+                  "percent",
+                  "count",
+                  "density",
+                  "mass_mt",
+                  "number"
+                ]
+              },
+              "decimals": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 6
+              }
+            }
+          },
+          "display": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "palette",
+              "scales",
+              "default_scale"
+            ],
+            "properties": {
+              "palette": {
+                "enum": [
+                  "sequential",
+                  "diverging"
+                ]
+              },
+              "scales": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "linear",
+                    "log"
+                  ]
+                }
+              },
+              "default_scale": {
+                "enum": [
+                  "linear",
+                  "log"
+                ]
+              },
+              "center": {
+                "type": "number",
+                "description": "Neutral midpoint of a diverging palette."
+              },
+              "domain": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Fixed domain for bounded quantities (e.g. shares 0-100). Otherwise computed from all years."
+              }
+            }
+          },
+          "comparison": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "difference",
+              "indexable"
+            ],
+            "properties": {
+              "difference": {
+                "enum": [
+                  "absolute_and_percent",
+                  "percentage_points"
+                ],
+                "description": "percentage_points for rates and shares, where a percent difference of a percentage is misleading."
+              },
+              "indexable": {
+                "type": "boolean",
+                "description": "Whether indexing to a base year (=100) is meaningful (levels yes, growth rates no)."
+              }
+            }
+          },
+          "source_unit": {
+            "type": "string",
+            "description": "The source metadata's own 'unit of measure' field, verbatim."
+          }
+        }
+      }
+    }
+  }
+}

@@ -21,3 +21,5 @@ def test_layers_and_registry():
     assert client.get("/v1/catalog/layers/nope").status_code == 404
     lic = client.get("/v1/registry/licenses").json()["licenses"]
     assert all("commercial_use" in x for x in lic)
+    variables = client.get("/v1/registry/variables").json()["variables"]
+    assert any(v["source_code"] == "SP.POP.TOTL" for v in variables)
