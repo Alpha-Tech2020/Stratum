@@ -158,6 +158,15 @@ test("country geopolitics: counts, memberships, voting with definitions, ports a
   await expect(page.getByTestId("infra-inspector")).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId("infra-inspector")).toContainText("does not rank them");
   expect((await S(page)).layers["ne-ports"].visible).toBe(true);
+  // once loaded, ports are searchable, labelled as ports, and the search flies to them
+  const portName = (await page.getByTestId("infra-inspector").getByRole("heading", { level: 2 }).textContent())!;
+  await page.evaluate(() => (window as unknown as Win).__stratum!.engine.home());
+  await page.getByRole("textbox", { name: "Search places" }).fill(portName);
+  const hit = page.getByRole("option").filter({ hasText: "Port" }).first();
+  await expect(hit).toBeVisible();
+  await hit.click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as Win).__stratum!.store.getState().cameraHeight as number), { timeout: 60_000 })
+    .toBeLessThan(5_000_000);
   // and back to the country
   await page.getByTestId("infra-inspector").getByRole("button", { name: "Country profile" }).click();
   await expect(insp.getByRole("heading", { level: 2 })).toHaveText("Ukraine");

@@ -317,6 +317,7 @@ export class GlobeEngine {
     const e = useStratum.getState().entities.get(id);
     const box = (mode === "focus" ? e?.focus_bbox ?? e?.bbox : e?.bbox) as BBox | undefined;
     if (box) flyToBBox(this.viewer, box);
+    else if (e?.label_point) flyToPoint(this.viewer, e.label_point[0], e.label_point[1]); // point entities (ports, chokepoints)
   }
 
   flyToLocation(lon: number, lat: number) {
