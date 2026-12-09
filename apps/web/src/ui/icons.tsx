@@ -29,3 +29,9 @@ export const IconCatalogue = () => (
 export const IconCompare = () => (
   <svg {...base}><path d="M5 20V9M10 20V4M15 20v-8M20 20V7" /></svg>
 );
+export const IconIntel = () => (
+  <svg {...base}><path d="M4 6h10M4 12h16M4 18h12" /><circle cx="18" cy="6" r="2" /></svg>
+);
+export const IconInvestigate = () => (
+  <svg {...base}><path d="M4 20h16" /><path d="M6 17v-5M10 17V8M14 17v-3" /><circle cx="17.5" cy="7.5" r="3" /><path d="m20 10 1.5 1.5" /></svg>
+);

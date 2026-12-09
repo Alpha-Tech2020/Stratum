@@ -92,3 +92,46 @@ describe("Phase 2 partitions against the committed catalogue", () => {
     expect(doc.events.every((e) => (e.attributes?.magnitude as number) >= 6)).toBe(true);
   });
 });
+
+describe("Phase 3 partitions against the committed catalogue", () => {
+  const client = new StaticDataClient("/data", fsFetch);
+  const manifest = async (id: string) => (await client.loadCatalog()).manifests.find((x) => x.id === id)!;
+
+  it("expands and validates a GDELT columnar partition", async () => {
+    const m = await manifest("gdelt-events-7d");
+    const p = m.encoding.partitions![0]!;
+    const events = await client.loadIntelEvents(m, p);
+    expect(events).toHaveLength(p.records!);
+    expect(events.every((e) => e.evidence_status === "reported" && e.data_class === "estimated")).toBe(true);
+    // Country-level records carry no point.
+    expect(events.filter((e) => e.location.precision === "country").every((e) => !e.location.point)).toBe(true);
+    expect(events.every((e) => !("retrieved_at" in e))).toBe(true);
+  });
+
+  it("loads a UCDP month with documented, final records", async () => {
+    const m = await manifest("ucdp-ged-events");
+    const events = await client.loadIntelEvents(m, m.encoding.partitions![0]!);
+    expect(events[0]!.category).toBe("organised-violence");
+    expect(new Set(events.map((e) => e.evidence_status))).toEqual(new Set(["documented"]));
+  });
+
+  it("loads registry crosswalks, counts and one UN voting partition", async () => {
+    const reg = await manifest("stratum-entity-registry");
+    const cw = await client.loadRegistryPartition(reg, reg.encoding.partitions!.find((p) => p.role === "crosswalks")!);
+    expect(cw.crosswalks!.map((c) => c.scheme).sort()).toEqual(["cameo_country", "cow", "fips_10_4", "gleditsch_ward"]);
+    const counts = await manifest("ucdp-ged-counts");
+    const doc = await client.loadEventCounts(counts, counts.encoding.partitions![0]!);
+    expect(doc.resolution).toBe("month");
+    const vote = await manifest("unga-vote-agreement");
+    const fra = vote.encoding.partitions!.find((p) => p.subject_id === "adm0:ne:FRA")!;
+    const rels = await client.loadRelationships(vote, fra);
+    expect(rels.every((r) => r.subject_id === "adm0:ne:FRA" && r.weight! >= 0 && r.weight! <= 1)).toBe(true);
+    expect(vote.encoding.relationship_types![0]!.not_to_be_read_as).toMatch(/not an alliance/);
+  });
+
+  it("rejects a columnar partition from another layer", async () => {
+    const m = await manifest("gdelt-events-7d");
+    const other = await manifest("ucdp-ged-events");
+    await expect(client.loadIntelEvents(other, { ...m.encoding.partitions![0]!, role: "intel-events" })).rejects.toThrow(/does not belong/);
+  });
+});

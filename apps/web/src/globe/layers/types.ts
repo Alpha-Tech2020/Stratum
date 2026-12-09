@@ -45,6 +45,11 @@ export interface AnalysisSync {
   compare: string[];
   selectedEventId: string | null;
   hoveredEventId: string | null;
+  intelWindow: import("../../intel/time").TimeWindow | null;
+  intelFilter: import("../../intel/filter").IntelFilter;
+  intelVersion: number;
+  selectedIntelId: string | null;
+  hoveredIntelId: string | null;
 }
 
 export interface AnalysisRenderer extends LayerRenderer {
@@ -67,4 +72,22 @@ export function isEventRenderer(r: LayerRenderer): r is EventLayerRenderer {
 
 export function isEntityRenderer(r: LayerRenderer): r is EntityLayerRenderer {
   return (r as EntityLayerRenderer).pickable === true;
+}
+
+/** What a pick on an intelligence layer hit. */
+export type IntelPick =
+  | { kind: "event"; event: import("../../data/types").IntelEvent }
+  | { kind: "cluster"; count: number; mixed: boolean; bbox: [number, number, number, number] }
+  | { kind: "country"; countryId: string; count: number };
+
+/** Renderers of intelligence events: pickable records, clusters and country-level counts. */
+export interface IntelLayerRenderer extends LayerRenderer {
+  readonly intelPickable: true;
+  intelFromPick(picked: unknown): IntelPick | null;
+  /** Re-cluster for a new camera height (metres). */
+  onCamera(height: number): void;
+}
+
+export function isIntelRenderer(r: LayerRenderer): r is IntelLayerRenderer {
+  return (r as IntelLayerRenderer).intelPickable === true;
 }

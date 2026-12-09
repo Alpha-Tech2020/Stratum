@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import type { Catalog } from "../data/client";
-import type { GeoEntity, LayerManifest, Observation, ScaleKind, StratumEvent } from "../data/types";
+import type { GeoEntity, IntelEvent, LayerManifest, Observation, ScaleKind, StratumEvent } from "../data/types";
+import { EMPTY_FILTER, type IntelFilter } from "../intel/filter";
+import type { Resolution, TimeWindow } from "../intel/time";
 import { EntitySearchIndex } from "../search/searchIndex";
 import type { EventLayerInfo } from "../globe/layers/EventPointLayerRenderer";
 
@@ -14,7 +16,7 @@ export interface LayerState {
   message?: string;
 }
 
-export type LeftPanel = "layers" | "analysis" | "catalogue" | "sources" | null;
+export type LeftPanel = "layers" | "analysis" | "intel" | "investigate" | "catalogue" | "sources" | null;
 export type RightPanel = "inspector" | "compare";
 
 /** The layer that renders WDI indicators as a choropleth. */
@@ -38,6 +40,33 @@ export interface SeismicFilter {
 export interface SelectedEvent {
   layerId: string;
   event: StratumEvent;
+}
+
+/** An intelligence event selected in the feed, on the globe or in a profile. */
+export interface SelectedIntel {
+  layerId: string;
+  event: IntelEvent;
+}
+
+/** What the pointer is over on an intelligence layer (for the tooltip). */
+export type HoveredIntel =
+  | { kind: "event"; layerId: string; event: IntelEvent }
+  | { kind: "cluster"; layerId: string; count: number; mixed: boolean }
+  | { kind: "country"; layerId: string; countryId: string; count: number };
+
+/**
+ * Event-window state (UTC), independent of the annual indicator cursor `time.year`:
+ * moving through event dates never changes the indicator year and vice versa.
+ */
+export interface IntelTimeState {
+  /** [from, to) in ISO dates; null until an intelligence layer is shown. */
+  window: TimeWindow | null;
+  resolution: Resolution;
+  /** "Latest" mode: the window follows the most recent data of the shown datasets. */
+  followLatest: boolean;
+  playing: boolean;
+  /** Index into PLAYBACK_SPEEDS. */
+  speed: number;
 }
 
 interface StratumState {
@@ -82,6 +111,14 @@ interface StratumState {
   eventInfo: Record<string, EventLayerInfo>;
   /** Pointer position over the globe (mouse/pen only), for tooltips. */
   pointer: { x: number; y: number } | null;
+  intelTime: IntelTimeState;
+  intelFilter: IntelFilter;
+  selectedIntel: SelectedIntel | null;
+  hoveredIntel: HoveredIntel | null;
+  /** Bumped when intelligence partitions arrive or fail (data lives in IntelEventStore). */
+  intelVersion: number;
+  /** Bumped when the entity registry finishes loading (data lives in EntityRegistry). */
+  registryVersion: number;
 
   setCatalog(c: Catalog): void;
   setCatalogError(msg: string): void;
@@ -116,6 +153,16 @@ interface StratumState {
   setHoveredEvent(e: SelectedEvent | null): void;
   setPointer(p: { x: number; y: number } | null): void;
   setEventInfo(layerId: string, info: EventLayerInfo | null): void;
+  setIntelWindow(window: TimeWindow | null, opts?: { followLatest?: boolean; resolution?: Resolution }): void;
+  setIntelResolution(r: Resolution): void;
+  setIntelPlaying(p: boolean): void;
+  setIntelSpeed(i: number): void;
+  setIntelFilter(patch: Partial<IntelFilter>): void;
+  resetIntelFilter(): void;
+  setSelectedIntel(e: SelectedIntel | null): void;
+  setHoveredIntel(h: HoveredIntel | null): void;
+  bumpIntel(): void;
+  bumpRegistry(): void;
 }
 
 export const useStratum = create<StratumState>((set, get) => ({
@@ -148,6 +195,12 @@ export const useStratum = create<StratumState>((set, get) => ({
   hoveredEvent: null,
   eventInfo: {},
   pointer: null,
+  intelTime: { window: null, resolution: "month", followLatest: true, playing: false, speed: 1 },
+  intelFilter: EMPTY_FILTER,
+  selectedIntel: null,
+  hoveredIntel: null,
+  intelVersion: 0,
+  registryVersion: 0,
 
   setCatalog: (catalog) =>
     set({
@@ -164,6 +217,7 @@ export const useStratum = create<StratumState>((set, get) => ({
   setLayer: (id, patch) => {
     const cur = get().layers[id];
     if (!cur) return;
+    if ((Object.keys(patch) as (keyof LayerState)[]).every((k) => cur[k] === patch[k])) return; // unchanged: no update
     set({ layers: { ...get().layers, [id]: { ...cur, ...patch } } });
   },
   addEntities: (layerId, entities, observations) => {
@@ -202,7 +256,7 @@ export const useStratum = create<StratumState>((set, get) => ({
   },
   setHovered: (hoveredId) => get().hoveredId !== hoveredId && set({ hoveredId }),
   setSelected: (selectedId) =>
-    set(selectedId ? { selectedId, selectedEvent: null, rightPanel: "inspector" } : { selectedId }),
+    set(selectedId ? { selectedId, selectedEvent: null, selectedIntel: null, rightPanel: "inspector" } : { selectedId }),
   setCursor: (cursor) => set({ cursor }),
   setCameraHeight: (cameraHeight) => set({ cameraHeight }),
   setApiStatus: (apiStatus) => set({ apiStatus }),
@@ -243,7 +297,7 @@ export const useStratum = create<StratumState>((set, get) => ({
   setCompareBaseYear: (compareBaseYear) => set({ compareBaseYear }),
   setSeismic: (patch) => set({ seismic: { ...get().seismic, ...patch } }),
   setSelectedEvent: (selectedEvent) =>
-    set(selectedEvent ? { selectedEvent, selectedId: null, rightPanel: "inspector" } : { selectedEvent }),
+    set(selectedEvent ? { selectedEvent, selectedId: null, selectedIntel: null, rightPanel: "inspector" } : { selectedEvent }),
   setHoveredEvent: (hoveredEvent) => {
     const cur = get().hoveredEvent;
     if (cur?.event.id !== hoveredEvent?.event.id || cur?.layerId !== hoveredEvent?.layerId) set({ hoveredEvent });
@@ -262,4 +316,28 @@ export const useStratum = create<StratumState>((set, get) => ({
       ...(info === null && hov?.layerId === layerId ? { hoveredEvent: null } : {}),
     });
   },
+  setIntelWindow: (window, opts = {}) =>
+    set({
+      intelTime: {
+        ...get().intelTime,
+        window,
+        ...(opts.resolution ? { resolution: opts.resolution } : {}),
+        followLatest: opts.followLatest ?? false,
+      },
+    }),
+  setIntelResolution: (resolution) => set({ intelTime: { ...get().intelTime, resolution } }),
+  setIntelPlaying: (playing) => set({ intelTime: { ...get().intelTime, playing, ...(playing ? { followLatest: false } : {}) } }),
+  setIntelSpeed: (speed) => set({ intelTime: { ...get().intelTime, speed } }),
+  setIntelFilter: (patch) => set({ intelFilter: { ...get().intelFilter, ...patch } }),
+  resetIntelFilter: () => set({ intelFilter: EMPTY_FILTER }),
+  setSelectedIntel: (selectedIntel) =>
+    set(selectedIntel ? { selectedIntel, selectedId: null, selectedEvent: null, rightPanel: "inspector" } : { selectedIntel }),
+  setHoveredIntel: (hoveredIntel) => {
+    const cur = get().hoveredIntel;
+    const key = (h: HoveredIntel | null) =>
+      !h ? "" : h.kind === "event" ? `e:${h.event.id}` : h.kind === "country" ? `c:${h.layerId}:${h.countryId}` : `k:${h.layerId}:${h.count}`;
+    if (key(cur) !== key(hoveredIntel)) set({ hoveredIntel });
+  },
+  bumpIntel: () => set({ intelVersion: get().intelVersion + 1 }),
+  bumpRegistry: () => set({ registryVersion: get().registryVersion + 1 }),
 }));

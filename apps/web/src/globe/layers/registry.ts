@@ -4,6 +4,9 @@ import type { LayerManifest } from "../../data/types";
 import { ChoroplethLayerRenderer } from "./ChoroplethLayerRenderer";
 import { EntityPolygonLayerRenderer } from "./EntityPolygonLayerRenderer";
 import { EventPointLayerRenderer, type EventLayerInfo } from "./EventPointLayerRenderer";
+import { InfrastructurePointLayerRenderer } from "./InfrastructurePointLayerRenderer";
+import { IntelEventLayerRenderer } from "./IntelEventLayerRenderer";
+import type { IntelEventStore } from "../../intel/eventStore";
 import { RasterLayerRenderer } from "./RasterLayerRenderer";
 import type { AnalysisSync, LayerRenderer } from "./types";
 
@@ -15,6 +18,9 @@ export interface RendererContext {
   polygons(layerId: string, signal?: AbortSignal): Promise<EntityPolygonLayerRenderer>;
   state(): AnalysisSync;
   onEventInfo(layerId: string, info: EventLayerInfo | null): void;
+  intel: Pick<IntelEventStore, "ensure" | "events" | "status">;
+  entityPoint(id: string): [number, number] | undefined;
+  cameraHeight(): number;
 }
 
 type Factory = (m: LayerManifest, ctx: RendererContext, signal: AbortSignal) => Promise<LayerRenderer>;
@@ -46,6 +52,20 @@ const factories: { match: (m: LayerManifest) => boolean; create: Factory }[] = [
       m.representation.geometry === "point" &&
       (m.encoding.format === "stratum-events" || (m.encoding.format === "geojson" && m.encoding.adapter === "usgs-earthquake-geojson")),
     create: async (m, ctx) => new EventPointLayerRenderer(m, { client: ctx.client, state: ctx.state, onInfo: ctx.onEventInfo }),
+  },
+  {
+    match: (m) => m.encoding.format === "stratum-intel-events" && m.representation.geometry === "point",
+    create: async (m, ctx) =>
+      new IntelEventLayerRenderer(m, { store: ctx.intel, state: ctx.state, entityPoint: ctx.entityPoint, cameraHeight: ctx.cameraHeight }),
+  },
+  {
+    match: (m) => m.encoding.format === "stratum-entities" && m.representation.geometry === "point",
+    create: async (m, ctx, signal) => {
+      const data = await ctx.client.loadEntityLayer(m, signal);
+      signal.throwIfAborted();
+      ctx.onEntities(m.id, data);
+      return new InfrastructurePointLayerRenderer(m, data);
+    },
   },
 ];
 

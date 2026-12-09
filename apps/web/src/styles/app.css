@@ -567,3 +567,62 @@ table.kv.src-vars td { display: flex; justify-content: space-between; align-item
   .tl-axis, .tl-track { height: 32px; }
   .tl-span { top: 14px; }
 }
+
+/* ---------- intelligence (Phase 3) ---------- */
+.intel-panel { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow-y: auto; }
+.intel-panel .group { flex: none; }
+.layer-title.static { cursor: default; }
+.layer-status .st-muted { color: var(--muted); }
+.intel-window .seg, .intel-window .tl-controls, .intel-window .note { padding: 0 12px; }
+.intel-window .seg { display: flex; gap: 4px; }
+.intel-step { margin-top: 6px; flex-wrap: wrap; }
+.intel-wlabel { min-width: 96px; text-align: center; color: #e6ebf0; }
+.intel-filters { padding-bottom: 4px; }
+.intel-filters h3 { display: flex; justify-content: space-between; align-items: center; }
+.intel-search {
+  display: block; width: calc(100% - 24px); margin: 0 12px 6px; height: 28px; padding: 0 8px;
+  background: var(--panel-2); color: var(--text); border: 1px solid var(--line-2); border-radius: 0; font: inherit;
+}
+.chip-row { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 12px 6px; }
+.chip-row select {
+  background: var(--panel-2); color: var(--text-2); border: 1px solid var(--line-2); border-radius: 0; font: inherit; font-size: 11px;
+  padding: 2px 4px; max-width: 100%; min-height: 26px;
+}
+.intel-filters .note { padding: 0 12px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 2px 7px; font: inherit; font-size: 11px;
+  background: var(--panel-2); color: var(--text-2); border: 1px solid var(--line-2); border-radius: 0; cursor: pointer;
+}
+.chip .swatch { margin-right: 0; }
+.chip .mono { color: var(--muted); }
+.chip:hover { color: var(--text); border-color: var(--muted); }
+.chip.on { color: var(--text); border-color: var(--accent); background: #0f1d23; }
+.link-btn { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; cursor: pointer; text-align: left; }
+.link-btn:hover { text-decoration: underline; }
+.intel-filters h3 .link-btn { font-size: 10px; text-transform: none; letter-spacing: 0; }
+.intel-feed-wrap { display: flex; flex-direction: column; flex: 1 0 360px; min-height: 360px; border-top: 1px solid var(--line); }
+.feed-head { padding: 7px 12px; color: var(--text-2); font-size: 11px; border-bottom: 1px solid var(--line); }
+.intel-feed { flex: 1; min-height: 0; overflow-y: auto; position: relative; contain: strict; }
+.intel-feed .empty { padding: 16px 12px; color: var(--text-2); margin: 0; }
+.feed-row {
+  position: absolute; left: 0; right: 0; display: grid; grid-template-columns: 3px 1fr; grid-template-rows: auto auto auto;
+  column-gap: 9px; align-content: center; padding: 0 12px 0 0; text-align: left; font: inherit;
+  background: none; color: var(--text); border: 0; border-bottom: 1px solid var(--line); cursor: pointer; overflow: hidden;
+}
+.feed-row:hover { background: var(--panel-2); }
+.feed-row.on { background: #0f1d23; }
+.feed-row .cat-bar { grid-row: 1 / 4; align-self: stretch; margin: 8px 0; }
+.feed-title { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.feed-meta { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.insp-summary { margin: 0; color: var(--text); }
+.dim { color: var(--muted); }
+.small { font-size: 10px; overflow-wrap: anywhere; }
+td.muted { color: var(--muted); font-size: 11px; }
+.ent-list, .src-list, .rel-list, .lim-list { list-style: none; margin: 6px 0 0; padding: 0; }
+.ent-list li, .src-list li, .rel-list li { padding: 3px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.ent-list .mono.dim { font-size: 10px; }
+.lim-list li { padding: 3px 0 3px 10px; color: var(--text-2); font-size: 11px; position: relative; }
+.lim-list li::before { content: "–"; position: absolute; left: 0; color: var(--muted); }
+.rel-head { margin-top: 8px; color: var(--text-2); font-size: 11px; }
+.eyebrow .swatch { margin-right: 2px; }
+.group > .note { padding: 0 12px; }

@@ -5,6 +5,9 @@ import { GlobeView } from "./ui/GlobeView";
 import { AnalysisPanel } from "./ui/AnalysisPanel";
 import { CataloguePanel } from "./ui/CataloguePanel";
 import { Inspector } from "./ui/Inspector";
+import { IntelPanel } from "./ui/IntelPanel";
+import { InvestigatePanel } from "./ui/InvestigatePanel";
+import { useIntelEngine } from "./intel/useIntelEngine";
 import { Legend } from "./ui/Legend";
 import { useTemporalEngine, useTemporalSources } from "./ui/temporal";
 import { Tooltip } from "./ui/Tooltip";
@@ -61,7 +64,9 @@ function useCompactLayout() {
   }, [setCompact]);
 }
 
-const PANEL_TITLE = { layers: "Layers", analysis: "Analysis", catalogue: "Catalogue", sources: "Sources and licences" } as const;
+const PANEL_TITLE = {
+  layers: "Layers", analysis: "Analysis", intel: "Intelligence", investigate: "Investigate", catalogue: "Catalogue", sources: "Sources and licences",
+} as const;
 
 /** Open the timeline the first time a temporal layer becomes active (wide layouts only). */
 function useAutoTimeline() {
@@ -86,10 +91,12 @@ export function App() {
   useCompactLayout();
   useTemporalEngine();
   useAutoTimeline();
+  useIntelEngine();
   const selectedEvent = useStratum((s) => s.selectedEvent);
   const rightPanel = useStratum((s) => s.rightPanel);
   const compareCount = useStratum((s) => s.compare.length);
-  const rightOpen = !!selectedId || !!selectedEvent || (rightPanel === "compare" && compareCount > 0);
+  const selectedIntel = useStratum((s) => s.selectedIntel);
+  const rightOpen = !!selectedId || !!selectedEvent || !!selectedIntel || (rightPanel === "compare" && compareCount > 0);
 
   // In compact layout the inspector sheet and catalogue overlay compete for space:
   // selecting something closes the catalogue overlay.
@@ -102,6 +109,7 @@ export function App() {
       if (e.key === "Escape" && !["INPUT", "TEXTAREA"].includes((e.target as HTMLElement).tagName)) {
         useStratum.getState().setSelected(null);
         useStratum.getState().setSelectedEvent(null);
+        useStratum.getState().setSelectedIntel(null);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -117,7 +125,11 @@ export function App() {
             <h2>{PANEL_TITLE[leftPanel]}</h2>
             <button className="icon-btn" onClick={() => setLeftPanel(null)} aria-label="Collapse panel"><IconClose /></button>
           </header>
-          {leftPanel === "layers" ? <LayerPanel /> : leftPanel === "analysis" ? <AnalysisPanel /> : leftPanel === "catalogue" ? <CataloguePanel /> : <SourcesPanel />}
+          {leftPanel === "layers" ? <LayerPanel />
+            : leftPanel === "analysis" ? <AnalysisPanel />
+              : leftPanel === "intel" ? <IntelPanel />
+                : leftPanel === "investigate" ? <InvestigatePanel />
+                  : leftPanel === "catalogue" ? <CataloguePanel /> : <SourcesPanel />}
         </aside>
       )}
       <main className="stage">
