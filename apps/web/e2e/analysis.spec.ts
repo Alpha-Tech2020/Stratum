@@ -106,8 +106,11 @@ test("country profile: sections, exact-year values, calculated metrics and sourc
   await expect(tabs.getByRole("tab", { name: "Trends" })).toHaveAttribute("aria-selected", "true");
   const chart = insp.getByRole("img", { name: /Population, Japan/ });
   await expect(chart).toBeVisible();
+  // Click on the first year's x position (left plot edge: 56 of the SVG's own width units).
+  await expect.poll(async () => Number(await chart.getAttribute("width"))).toBeGreaterThan(200);
+  const units = Number(await chart.getAttribute("width"));
   const b = (await chart.boundingBox())!;
-  await page.mouse.click(b.x + 57 + 2, b.y + b.height / 2); // left edge of the plot: the first year
+  await page.mouse.click(b.x + (56 * b.width) / units, b.y + b.height / 2);
   await expect.poll(async () => (await store(page)).year).toBe(1990);
   await expect(insp).toContainText(/Value 1990/);
 
@@ -178,10 +181,16 @@ test("seismic: cached snapshot loads by decade and an event can be inspected", a
   await expect.poll(async () => (await store(page)).eventInfo["usgs-earthquakes-m6"]?.partitions ?? []).toContain("2010s");
   expect(dataRequests.filter((p) => p.includes("/usgs-earthquakes-m6/")).length).toBeGreaterThanOrEqual(1);
   await page.evaluate(() => (window as unknown as Win).__stratum!.engine.flyToLocation(142.373, 38.297));
-  await page.waitForTimeout(2600);
+  // wait for the flight to end (camera at its 2,500 km target), not a fixed delay
+  await expect.poll(() => page.evaluate(() => (window as unknown as Win).__stratum!.store.getState().cameraHeight as number), { timeout: 60_000 })
+    .toBeLessThan(2_600_000);
+  await page.waitForTimeout(500);
   const box = (await page.getByTestId("globe").boundingBox())!;
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  await expect.poll(async () => (await store(page)).selectedEvent).toBe("official20110311054624120_30");
+  // the epicentre is at the centre of the view; a slow software renderer may need a second pick
+  await expect.poll(async () => {
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    return (await store(page)).selectedEvent;
+  }, { timeout: 60_000, intervals: [1500, 3000] }).toBe("official20110311054624120_30");
   const insp = page.getByRole("complementary", { name: "Inspector" });
   await expect(insp.getByRole("heading", { level: 2 })).toContainText("M 9.1");
   await expect(insp).toContainText("official20110311054624120_30");

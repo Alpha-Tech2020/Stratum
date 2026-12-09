@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { niceTicks, segments } from "./ticks";
 
 export interface ChartSeries {
@@ -40,9 +40,14 @@ export function LineChart({ years, series, format, cursorYear, onYear, height = 
   const [W, setW] = useState(320);
   const all = useMemo(() => series.flatMap((s) => s.values.filter((v): v is number => v !== null)), [series]);
   const drawn = years.length > 0 && all.length > 0;
-  useEffect(() => {
+  // Measure before the first paint (no frame drawn at the default width and scaled up),
+  // then follow container resizes.
+  useLayoutEffect(() => {
     const el = box.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
+    if (!el) return;
+    const w0 = Math.round(el.getBoundingClientRect().width);
+    if (w0 > 0) setW(w0);
+    if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(([e]) => {
       const w = Math.round(e!.contentRect.width);
       if (w > 0) setW(w);

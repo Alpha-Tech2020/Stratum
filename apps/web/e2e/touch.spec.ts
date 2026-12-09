@@ -127,12 +127,12 @@ test("touch: indicator, profile tabs, chart readout and comparison by tap", asyn
   await sheet.getByRole("tab", { name: "Trends" }).tap();
   const chart = sheet.getByRole("img", { name: /, Kenya$/ });
   await expect(chart).toBeVisible();
-  const cb = (await chart.boundingBox())!;
   if (info.project.name === "ipad-portrait") {
     // compact sheet: the chart draws at its real width, not a scaled-up viewBox
-    expect(cb.width).toBeGreaterThan(500);
-    expect(cb.height).toBeLessThan(200);
+    await expect.poll(async () => (await chart.boundingBox())!.height).toBeLessThan(200);
+    expect((await chart.boundingBox())!.width).toBeGreaterThan(500);
   }
+  const cb = (await chart.boundingBox())!;
   await page.touchscreen.tap(cb.x + cb.width - 20, cb.y + cb.height / 2);
   await expect.poll(async () => (await S()).year).toBeGreaterThanOrEqual(2020);
 
