@@ -10,7 +10,11 @@ rather than stopping at the first:
 * artefact integrity: existence, byte size and SHA-256;
 * entity references: observations, geometry features and ``parent_ids`` must resolve,
   entity kinds and sources must agree with their layer;
-* duplicates: layer, source, licence, entity, feature and observation identities;
+* duplicates: layer, source, licence, variable, entity, feature, observation, series
+  period, partition and event identities;
+* partitioned layers (``stratum-series``, ``stratum-events``): every partition exists, is
+  hash-listed with its role, matches its declared counts and extent; series agree with the
+  variable register and expand to valid observations; events validate and resolve;
 * required metadata: provenance for pipeline-built layers, licence evidence, attribution,
   no per-ingestion timestamps inside bundled canonical records, ``simulated`` data only in
   simulation layers.
@@ -20,6 +24,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -28,6 +33,7 @@ from .validation import schema_errors
 
 MAX_RECORD_PROBLEMS = 20  # per file, so a corrupted dataset yields a readable report
 ENTITY_FORMATS = {"stratum-entities"}
+PARTITIONED_FORMATS = {"stratum-series": "series", "stratum-events": "events"}
 POLYGON_TYPES = {"Polygon", "MultiPolygon"}
 
 
@@ -35,6 +41,7 @@ POLYGON_TYPES = {"Polygon", "MultiPolygon"}
 class CatalogReport:
     sources: dict[str, Any] | None = None
     licenses: dict[str, Any] | None = None
+    variables: dict[str, Any] | None = None
     manifests: list[dict[str, Any]] = field(default_factory=list)
     index: dict[str, Any] | None = None
     problems: list[str] = field(default_factory=list)
@@ -73,6 +80,12 @@ class _Checker:
         self.entities: dict[str, str] = {}  # entity id -> layer id
         self.parent_refs: list[tuple[str, str, str]] = []  # (layer, entity, parent)
         self.observation_refs: list[tuple[str, str, int, str]] = []  # (layer, file, index, entity)
+        self.series_refs: list[tuple[str, str]] = []  # (file, entity)
+        self.event_refs: list[tuple[str, str, str]] = []  # (file, event id, entity)
+        self.override_refs: list[tuple[str, str]] = []  # (manifest, entity)
+        self.variable_by_id: dict[str, dict[str, Any]] = {}
+        self.event_ids: dict[str, str] = {}  # event id -> file
+        self.geometry_layers: list[tuple[str, str]] = []  # (manifest rel, referenced layer)
 
     # -- helpers -------------------------------------------------------------------
     def problem(self, where: str, message: str) -> None:
@@ -126,6 +139,25 @@ class _Checker:
                 self.source_ids.add(src["id"])
                 if self.report.licenses is not None and src["license_id"] not in self.license_by_id:
                     self.problem("registry/sources.json", f"source {src['id']} references unknown licence {src['license_id']}")
+        rel = "registry/variables.json"
+        if not (self.root / rel).is_file():
+            return  # optional until a series layer needs it (checked per layer)
+        variables = self.load_json(rel)
+        if variables is not None and self.schema(variables, "variables.schema.json", rel):
+            self.report.variables = variables
+            for v in variables["variables"]:
+                if v["id"] in self.variable_by_id:
+                    self.problem(rel, f"duplicate variable id {v['id']}")
+                self.variable_by_id[v["id"]] = v
+                if self.report.sources is not None and v["source_id"] not in self.source_ids:
+                    self.problem(rel, f"variable {v['id']} references unknown source {v['source_id']}")
+                if self.report.licenses is not None and v["license_id"] not in self.license_by_id:
+                    self.problem(rel, f"variable {v['id']} references unknown licence {v['license_id']}")
+                if v["data_class"] == "simulated":
+                    self.problem(rel, f"variable {v['id']}: 'simulated' is only valid for simulation outputs")
+                d = v["display"]
+                if d["default_scale"] not in d["scales"]:
+                    self.problem(rel, f"variable {v['id']}: default_scale {d['default_scale']} is not among its scales")
 
     # -- manifests -----------------------------------------------------------------
     def manifests(self) -> None:
@@ -145,6 +177,10 @@ class _Checker:
             self.artefacts(m, rel)
             if m["encoding"]["format"] in ENTITY_FORMATS and m["access"]["mode"] != "remote_client":
                 self.entity_layer(m, rel)
+            if m["encoding"]["format"] in PARTITIONED_FORMATS and m["access"]["mode"] != "remote_client":
+                self.partitioned_layer(m, rel)
+            for o in (m.get("provenance") or {}).get("entity_matching", {}).get("overrides", []):
+                self.override_refs.append((rel, o["entity_id"]))
             self.report.manifests.append(m)
         self.count("layers", len(self.report.manifests))
 
@@ -167,7 +203,7 @@ class _Checker:
         if access["mode"] == "remote_client" and not str(enc.get("url", "")).startswith("https://"):
             self.problem(rel, "remote_client layers must use an https:// url")
         # Pipeline-built layers (bundled files) must say where they came from.
-        built = any(enc.get(k) for k in ("geometry_path", "entities_path", "observations_path"))
+        built = any(enc.get(k) for k in ("geometry_path", "entities_path", "observations_path", "partitions"))
         if built and access["mode"] == "bundled":
             prov = m.get("provenance") or {}
             for key in ("pipeline", "retrieved_at", "source_version", "inputs", "artefacts"):
@@ -181,6 +217,11 @@ class _Checker:
                     self.problem(rel, f"encoding.{key} {p} is not listed in provenance.artefacts")
                 elif p and listed[p] != role:
                     self.problem(rel, f"artefact {p} should have role {role!r}, not {listed[p]!r}")
+            for part in enc.get("partitions", []):
+                if part["path"] not in listed:
+                    self.problem(rel, f"partition {part['key']} path {part['path']} is not listed in provenance.artefacts")
+                elif listed[part["path"]] != part["role"]:
+                    self.problem(rel, f"artefact {part['path']} should have role {part['role']!r}, not {listed[part['path']]!r}")
 
     def artefacts(self, m: dict[str, Any], rel: str) -> None:
         enc = m["encoding"]
@@ -189,6 +230,9 @@ class _Checker:
                 p = enc.get(key)
                 if p and (path := self.safe_rel(p, rel)) is not None and not path.is_file():
                     self.problem(rel, f"encoding.{key} {p} does not exist")
+            for part in enc.get("partitions", []):
+                if (path := self.safe_rel(part["path"], rel)) is not None and not path.is_file():
+                    self.problem(rel, f"partition {part['key']} {part['path']} does not exist")
         seen: set[str] = set()
         for art in (m.get("provenance") or {}).get("artefacts", []):
             if art["path"] in seen:
@@ -341,6 +385,140 @@ class _Checker:
             self.problem(obs_rel, f"{issues - MAX_RECORD_PROBLEMS} more observation problems")
         self.count("observations", len(keys))
 
+    # -- partitioned layers (series, events) -------------------------------------------
+    def partitioned_layer(self, m: dict[str, Any], rel: str) -> None:
+        enc = m["encoding"]
+        expected_role = PARTITIONED_FORMATS[enc["format"]]
+        keys: set[str] = set()
+        for part in enc["partitions"]:
+            if part["key"] in keys:
+                self.problem(rel, f"duplicate partition key {part['key']}")
+            keys.add(part["key"])
+            if part["role"] != expected_role:
+                self.problem(rel, f"partition {part['key']} has role {part['role']!r}; {enc['format']} needs {expected_role!r}")
+                continue
+            if self.safe_rel(part["path"], rel) is None or not (self.root / part["path"]).is_file():
+                continue
+            if expected_role == "series":
+                self.series_partition(m, rel, part)
+            else:
+                self.events_partition(m, rel, part)
+        if enc["format"] == "stratum-series":
+            self.geometry_layers.append((rel, enc["geometry_layer"]))
+            declared = enc["variables"]
+            if len(set(declared)) != len(declared):
+                self.problem(rel, "encoding.variables lists a variable twice")
+            with_part = {p.get("variable") for p in enc["partitions"]}
+            for v in declared:
+                if v not in with_part:
+                    self.problem(rel, f"variable {v} has no partition")
+
+    def series_partition(self, m: dict[str, Any], rel: str, part: dict[str, Any]) -> None:
+        path = part["path"]
+        doc = self.load_json(path)
+        if doc is None or not self.schema(doc, "series.schema.json", path):
+            return
+        found: list[str] = []
+        var_id = doc["variable"]
+        if doc["layer_id"] != m["id"]:
+            found.append(f"layer_id {doc['layer_id']!r} does not match manifest {m['id']!r}")
+        if part.get("variable") != var_id or var_id not in m["encoding"]["variables"]:
+            found.append(f"variable {var_id} does not match partition {part['key']} / encoding.variables")
+        var = self.variable_by_id.get(var_id)
+        if var is None:
+            found.append(f"variable {var_id} is not in registry/variables.json")
+        else:
+            for key in ("unit", "data_class", "source_id"):
+                if doc[key] != var[key]:
+                    found.append(f"{key} {doc[key]!r} differs from the variable register ({var[key]!r})")
+        if doc["source_id"] not in m["source_ids"]:
+            found.append(f"source {doc['source_id']} is not among the layer's source_ids")
+        if doc["data_class"] == "simulated" and m["category"] != "simulation":
+            found.append("'simulated' series in a non-simulation layer")
+        times = doc["times"]
+        if any(b <= a for a, b in zip(times, times[1:])):
+            found.append("times must be strictly increasing (no duplicate periods)")
+        t0, t1 = m["temporal"].get("start", "")[:4], m["temporal"].get("end", "9999")[:4]
+        if times and (times[0] < t0 or times[-1] > t1):
+            found.append(f"times {times[0]}-{times[-1]} fall outside the layer's temporal extent {t0}-{t1}")
+        records = 0
+        for eid, arr in doc["values"].items():
+            if len(arr) != len(times):
+                found.append(f"{eid}: {len(arr)} values for {len(times)} times")
+                continue
+            if any(isinstance(v, float) and not math.isfinite(v) for v in arr):
+                found.append(f"{eid}: non-finite value")
+            present = [(t, v) for t, v in zip(times, arr) if v is not None]
+            if not present:
+                found.append(f"{eid}: row has no observations (omit entities without data)")
+                continue
+            records += len(present)
+            self.series_refs.append((path, eid))
+            # Expanding a cell must yield a valid observation record: the two forms cannot drift.
+            t, v = present[0]
+            obs = {"entity_id": eid, "variable": var_id, "value": v, "unit": doc["unit"],
+                   "time": {"start": f"{t}-01-01", "end": f"{t}-12-31", "precision": "year"},
+                   "data_class": doc["data_class"], "source_id": doc["source_id"]}
+            for err in schema_errors(obs, "observation.schema.json")[:1]:
+                found.append(f"{eid} {t} does not expand to a valid observation: {err}")
+        if part.get("records") is not None and part["records"] != records:
+            found.append(f"partition records {part['records']} != {records} observations in the file")
+        if part.get("entities") is not None and part["entities"] != len(doc["values"]):
+            found.append(f"partition entities {part['entities']} != {len(doc['values'])} in the file")
+        for msg in found[:MAX_RECORD_PROBLEMS]:
+            self.problem(path, msg)
+        self.count("series_observations", records)
+
+    def events_partition(self, m: dict[str, Any], rel: str, part: dict[str, Any]) -> None:
+        path = part["path"]
+        doc = self.load_json(path)
+        if doc is None:
+            return
+        if not isinstance(doc, dict) or not isinstance(doc.get("events"), list):
+            self.problem(path, "expected an events-partition object")
+            return
+        events = doc["events"]
+        shell = {k: v for k, v in doc.items() if k != "events"} | {"events": []}
+        if not self.schema(shell, "events-partition.schema.json", path):
+            return
+        issues = 0
+
+        def issue(msg: str) -> None:
+            nonlocal issues
+            issues += 1
+            if issues <= MAX_RECORD_PROBLEMS:
+                self.problem(path, msg)
+
+        if doc["layer_id"] != m["id"]:
+            issue(f"layer_id {doc['layer_id']!r} does not match manifest {m['id']!r}")
+        if doc["key"] != part["key"]:
+            issue(f"key {doc['key']!r} does not match partition {part['key']!r}")
+        start, end = part.get("start"), part.get("end")
+        for i, ev in enumerate(events):
+            errs = schema_errors(ev, "event.schema.json")
+            if errs:
+                issue(f"[{i}] event.schema.json {errs[0]}")
+                continue
+            if ev["id"] in self.event_ids:
+                issue(f"[{i}] duplicate event id {ev['id']} (also in {self.event_ids[ev['id']]})")
+            self.event_ids[ev["id"]] = path
+            t = ev["time"].get("instant") or ev["time"].get("start")
+            if (start and t[:10] < start[:10]) or (end and t[:10] > end[:10]):
+                issue(f"[{i}] event {ev['id']} at {t} is outside partition {part['key']} ({start} - {end})")
+            if ev["source_id"] not in m["source_ids"]:
+                issue(f"[{i}] source {ev['source_id']} is not among the layer's source_ids")
+            if ev["data_class"] == "simulated" and m["category"] != "simulation":
+                issue(f"[{i}] 'simulated' event in a non-simulation layer")
+            if m["access"]["mode"] == "bundled" and "retrieved_at" in ev.get("attributes", {}):
+                issue(f"[{i}] bundled events must not carry retrieved_at")
+            for eid in ev.get("entity_ids", []):
+                self.event_refs.append((path, ev["id"], eid))
+        if part.get("records") is not None and part["records"] != len(events):
+            issue(f"partition records {part['records']} != {len(events)} events in the file")
+        if issues > MAX_RECORD_PROBLEMS:
+            self.problem(path, f"{issues - MAX_RECORD_PROBLEMS} more event problems")
+        self.count("events", len(events))
+
     # -- cross-layer -----------------------------------------------------------------
     def references(self) -> None:
         unresolved: dict[str, list[str]] = {}
@@ -352,6 +530,28 @@ class _Checker:
         for layer, eid, parent in self.parent_refs:
             if parent not in self.entities:
                 self.problem(f"layer {layer}", f"entity {eid} has unknown parent {parent}")
+        series_unresolved: dict[str, list[str]] = {}
+        for path, eid in self.series_refs:
+            if eid not in self.entities:
+                series_unresolved.setdefault(path, []).append(eid)
+        for path, refs in series_unresolved.items():
+            self.problem(path, f"{len(refs)} series rows reference unknown entities, e.g. {', '.join(refs[:5])}")
+        event_unresolved: dict[str, list[str]] = {}
+        for path, ev, eid in self.event_refs:
+            if eid not in self.entities:
+                event_unresolved.setdefault(path, []).append(f"{ev}->{eid}")
+        for path, refs in event_unresolved.items():
+            self.problem(path, f"{len(refs)} events reference unknown entities, e.g. {', '.join(refs[:5])}")
+        for rel, eid in self.override_refs:
+            if eid not in self.entities:
+                self.problem(rel, f"entity_matching override targets unknown entity {eid}")
+        layers = {m["id"]: m for m in self.report.manifests}
+        for rel, target in self.geometry_layers:
+            g = layers.get(target)
+            if g is None:
+                self.problem(rel, f"geometry_layer {target} is not a layer in the catalogue")
+            elif g["encoding"]["format"] not in ENTITY_FORMATS or g["representation"].get("geometry") != "polygon":
+                self.problem(rel, f"geometry_layer {target} is not a polygon entity layer")
 
     def index(self) -> None:
         rel = "catalog/index.json"

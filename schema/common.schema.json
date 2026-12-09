@@ -129,7 +129,8 @@
             "static",
             "snapshot",
             "period",
-            "series"
+            "series",
+            "rolling"
           ]
         },
         "reference_date": {
@@ -171,6 +172,11 @@
         },
         "notes": {
           "type": "string"
+        },
+        "window": {
+          "type": "string",
+          "pattern": "^P",
+          "description": "ISO 8601 duration of a rolling window ending now (e.g. P30D for a live feed of the past 30 days)."
         }
       },
       "allOf": [
@@ -202,6 +208,20 @@
           "then": {
             "required": [
               "start"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "rolling"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "window"
             ]
           }
         }

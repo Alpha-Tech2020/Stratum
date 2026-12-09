@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { StaticDataClient } from "../data/client";
+import { dataClient } from "../data/runtime";
 import { GlobeEngine, setEngine } from "../globe/GlobeEngine";
 import { useStratum } from "../state/store";
 import { installTestHooks } from "../testHooks";
@@ -8,7 +8,7 @@ export function GlobeView({ creditRef }: { creditRef: React.RefObject<HTMLDivEle
   const container = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!container.current || !creditRef.current) return;
-    const client = new StaticDataClient();
+    const client = dataClient;
     let engine: GlobeEngine;
     try {
       engine = new GlobeEngine(container.current, creditRef.current, client);

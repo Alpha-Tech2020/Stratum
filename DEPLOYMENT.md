@@ -118,7 +118,11 @@ Every later `git push` to `main` redeploys automatically.
   tapped coordinates. Double-tap a country to fly to it, or use **Frame** in the
   inspector.
 - **Search:** tap the search field, type, then tap a result.
-- **Layers, and sources & licences:** use the rail buttons on the left.
+- **Layers, analysis, catalogue, and sources & licences:** use the rail buttons on the left.
+- **Indicators:** in **Analysis**, choose an indicator to colour the countries; step
+  years with the legend arrows or the timeline, or press **Play**.
+- **Country profile and comparison:** tap a country, switch tabs, tap **Compare** on
+  two to four countries, then **Comparison**.
 - **Portrait:** the catalogue slides over the globe and the inspector is a bottom
   sheet. Selecting a country closes the catalogue.
 - **Landscape:** panels dock beside the globe.
@@ -154,12 +158,29 @@ Every later `git push` to `main` redeploys automatically.
   | 5 | Layer controls | Passed |
   | 6 | NASA Blue Marble imagery loads | Passed |
   | 7 | Portrait and landscape layouts | Passed |
+- **Phase 2 device acceptance test by the owner (reported 2026-12-09):** physical iPad
+  Air M3, Vercel preview of PR #2 (Phase 2). The owner reported **14 checks, all
+  passed**. Checks the report named explicitly:
+
+  | Check | Checklist item | Result |
+  |---|---|---|
+  | World Development Indicators layer (choropleth) | 8 | Passed |
+  | Country comparison, including indexed comparison | 10 | Passed |
+  | Live earthquake data (USGS feed) | 12 | Passed |
+  | Portrait and landscape layouts | 6 | Passed |
+
+  The report did not list its other checks or map them to the numbered checklist
+  below, so no other item is recorded here as individually confirmed. Send the full
+  list to record each one.
 - **Verified in the build environment:**
   - Production build, unit tests and all browser tests pass, with browser tests on
     Playwright's default headless Chromium shell (the same browser as CI): desktop, and
     an emulated iPad Air 11″ in portrait and landscape (touch events, 2× pixel ratio,
     iPad user agent).
   - Production bundles contain no test hooks.
+  - Phase 2 (2026-12-08): the same suites, with Phase 2 browser tests (choropleth,
+    profile, comparison, seismic snapshot, live feed available and unavailable,
+    catalogue, touch flows in both iPad orientations). Device results are above.
   - Earlier (Phase 1): `vercel build` (Vercel CLI 68.9.0) succeeded on a fresh clone.
 - **Not individually confirmed** (not part of the reported checks):
   - One-finger rotation and two-finger tilt, double-tap framing, search with the
@@ -171,7 +192,7 @@ Every later `git push` to `main` redeploys automatically.
   The checklist below records what to confirm; report results to update this section.
 
 ### First-launch checklist on iPad
-1. The status bar shows **3 layers** with no red, or **1 unavailable** if Blue Marble
+1. The status bar shows **6 layers** with no red, or **1 unavailable** if Blue Marble
    failed, and **Static mode**.
 2. The globe rotates with one finger, zooms with pinch, and tilts with two fingers.
 3. Tapping a country highlights it and opens the inspector.
@@ -181,3 +202,18 @@ Every later `git push` to `main` redeploys automatically.
    panels (landscape).
 7. After **Add to Home Screen**, the app opens full-screen and nothing is hidden under
    the clock or battery indicator.
+
+Phase 2 additions (items 8, 10 and 12 confirmed on the owner's iPad Air M3, 2026-12-09;
+items 9 and 11 are covered by the owner's "14 checks, all passed" report but were not
+named individually):
+
+8. **Analysis** → *GDP per capita*: countries are coloured, the legend shows the year
+   and coverage; **‹ / ›** and the timeline change the year; **Play** steps smoothly.
+9. Tap a country: the profile sheet shows values with years; tabs switch; tapping a
+   small chart opens **Trends**, and tapping the large chart moves the year.
+10. **Compare** on two to four countries, then **Comparison**: the chart, table and
+    **Indexed** mode work, and the countries are outlined in their colours on the globe.
+11. **Analysis** → *Earthquakes M6+*: points appear; tapping one opens the earthquake
+    inspector with a working **USGS event page** link.
+12. *Earthquakes M4.5+, past 30 days*: shows **Live** with a fetch time (or
+    **Unavailable** with a reason if USGS cannot be reached).

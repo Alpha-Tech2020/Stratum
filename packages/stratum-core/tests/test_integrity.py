@@ -63,7 +63,9 @@ def test_committed_catalogue_passes_every_check():
     report = check_catalog(data_dir())
     assert report.problems == []
     assert report.stats["entities"] == 242
-    assert report.stats["artefacts_verified"] == 3
+    assert report.stats["artefacts_verified"] == 19
+    assert report.stats["series_observations"] > 80_000
+    assert report.stats["events"] > 5_000
 
 
 def test_clean_copy_passes(root):
@@ -288,3 +290,99 @@ def test_validate_catalog_raises_with_all_problems(root):
     with pytest.raises(ValueError) as err:
         validate_catalog(root)
     assert "missing" in str(err.value) and "sources.schema.json" in str(err.value)
+
+
+# -- partitioned layers (series, events) ------------------------------------------------
+WDI_MANIFEST = "catalog/layers/wdi-indicators.manifest.json"
+EQ_MANIFEST = "catalog/layers/usgs-earthquakes-m6.manifest.json"
+
+
+def rehash_layer(root: Path, manifest_rel: str) -> None:
+    m = read(root, manifest_rel)
+    for art in m["provenance"]["artefacts"]:
+        p = root / art["path"]
+        art["sha256"], art["bytes"] = sha256_file(p), p.stat().st_size
+    write(root, manifest_rel, m)
+
+
+def first_series(root: Path) -> str:
+    return read(root, WDI_MANIFEST)["encoding"]["partitions"][0]["path"]
+
+
+def test_series_value_count_mismatch_is_detected(root):
+    rel = first_series(root)
+    doc = read(root, rel)
+    eid = next(iter(doc["values"]))
+    doc["values"][eid] = doc["values"][eid][:-1]
+    write(root, rel, doc)
+    rehash_layer(root, WDI_MANIFEST)
+    assert_problem(root, rel, eid, "values for")
+
+
+def test_series_unknown_entity_is_detected(root):
+    rel = first_series(root)
+    doc = read(root, rel)
+    doc["values"]["adm0:ne:ZZZ"] = doc["values"][next(iter(doc["values"]))]
+    write(root, rel, doc)
+    rehash_layer(root, WDI_MANIFEST)
+    assert_problem(root, rel, "unknown entities", "adm0:ne:ZZZ")
+
+
+def test_series_duplicate_period_and_register_drift_detected(root):
+    rel = first_series(root)
+    doc = read(root, rel)
+    doc["times"][1] = doc["times"][0]
+    doc["unit"] = "made-up unit"
+    write(root, rel, doc)
+    rehash_layer(root, WDI_MANIFEST)
+    assert_problem(root, rel, "strictly increasing")
+    assert_problem(root, rel, "differs from the variable register")
+
+
+def test_series_partition_must_be_hash_listed(root):
+    m = read(root, WDI_MANIFEST)
+    m["provenance"]["artefacts"] = m["provenance"]["artefacts"][1:]
+    write(root, WDI_MANIFEST, m)
+    assert_problem(root, WDI_MANIFEST, "not listed in provenance.artefacts")
+
+
+def test_series_record_count_mismatch_detected(root):
+    m = read(root, WDI_MANIFEST)
+    m["encoding"]["partitions"][0]["records"] += 1
+    write(root, WDI_MANIFEST, m)
+    assert_problem(root, "partition records")
+
+
+def test_unknown_variable_and_geometry_layer_detected(root):
+    reg = read(root, "registry/variables.json")
+    removed = reg["variables"].pop(0)["id"]
+    write(root, "registry/variables.json", reg)
+    m = read(root, WDI_MANIFEST)
+    m["encoding"]["geometry_layer"] = "no-such-layer"
+    write(root, WDI_MANIFEST, m)
+    assert_problem(root, removed, "not in registry/variables.json")
+    assert_problem(root, "geometry_layer no-such-layer")
+
+
+def test_duplicate_and_misplaced_events_detected(root):
+    parts = read(root, EQ_MANIFEST)["encoding"]["partitions"]
+    a, b = read(root, parts[0]["path"]), read(root, parts[1]["path"])
+    b["events"].append(a["events"][0])  # duplicate id, and a 1990s event in the 2000s partition
+    b["events"].append({**a["events"][1], "entity_ids": ["adm0:ne:ZZZ"], "id": "synthetic-test-id"})
+    write(root, parts[1]["path"], b)
+    m = read(root, EQ_MANIFEST)
+    m["encoding"]["partitions"][1]["records"] = len(b["events"])
+    write(root, EQ_MANIFEST, m)
+    rehash_layer(root, EQ_MANIFEST)
+    assert_problem(root, parts[1]["path"], "duplicate event id")
+    assert_problem(root, parts[1]["path"], "outside partition")
+    assert_problem(root, parts[1]["path"], "unknown entities")
+
+
+def test_invalid_event_record_detected(root):
+    rel = read(root, EQ_MANIFEST)["encoding"]["partitions"][0]["path"]
+    doc = read(root, rel)
+    del doc["events"][0]["time"]
+    write(root, rel, doc)
+    rehash_layer(root, EQ_MANIFEST)
+    assert_problem(root, rel, "event.schema.json")

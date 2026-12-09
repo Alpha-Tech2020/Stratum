@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stratum.local/schema/events-partition.schema.json",
+  "title": "Event partition (encoding stratum-events)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["layer_id", "key", "events"],
+  "properties": {
+    "layer_id": {"$ref": "common.schema.json#/$defs/slug"},
+    "key": {"type": "string"},
+    "events": {"type": "array", "items": {"$ref": "event.schema.json"}}
+  }
+}

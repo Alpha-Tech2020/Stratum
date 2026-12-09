@@ -4,22 +4,26 @@ import catalogIndex from "@schema/catalog-index.schema.json";
 import common from "@schema/common.schema.json";
 import entity from "@schema/entity.schema.json";
 import event from "@schema/event.schema.json";
+import eventsPartition from "@schema/events-partition.schema.json";
 import layerManifest from "@schema/layer-manifest.schema.json";
 import licenses from "@schema/licenses.schema.json";
 import observation from "@schema/observation.schema.json";
 import relationship from "@schema/relationship.schema.json";
+import series from "@schema/series.schema.json";
 import simulationOutput from "@schema/simulation-output.schema.json";
 import sources from "@schema/sources.schema.json";
+import variables from "@schema/variables.schema.json";
 
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 addFormats(ajv);
-for (const s of [common, catalogIndex, entity, event, layerManifest, licenses, observation, relationship, simulationOutput, sources]) {
+for (const s of [common, catalogIndex, entity, event, eventsPartition, layerManifest, licenses, observation, relationship, series, simulationOutput, sources, variables]) {
   ajv.addSchema(s as object);
 }
 
 const BASE = "https://stratum.local/schema/";
 export type SchemaName =
-  | "catalog-index" | "layer-manifest" | "licenses" | "sources" | "entity" | "observation" | "event" | "relationship" | "simulation-output";
+  | "catalog-index" | "layer-manifest" | "licenses" | "sources" | "variables" | "entity" | "observation" | "event"
+  | "events-partition" | "series" | "relationship" | "simulation-output";
 
 export class SchemaError extends Error {
   constructor(public readonly schema: SchemaName, public readonly where: string, public readonly details: string[]) {

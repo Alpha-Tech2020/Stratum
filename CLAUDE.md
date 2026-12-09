@@ -35,7 +35,11 @@ change.
 1. Add a source (and licence, if new) to `data/registry/` and verify the licence.
 2. Write a pipeline module in `pipelines/src/stratum_pipelines/` that fetches through
    `fetch_to_cache` (with a pinned sha256), transforms, validates and writes
-   `data/processed/<layer>/` plus its manifest.
+   `data/processed/<layer>/` plus its manifest. API responses are pinned per provider
+   in `pins/<provider>.json` via `Pins` (ADR-020); accept upstream changes only with
+   `--update-pins`. Remote-API code goes in `providers/`; join external codes through
+   `Crosswalk` and record unmatched codes. Indicators go in the variable register
+   (ADR-024); never interpolate, fill or substitute series silently.
 3. Keep `transform` a pure function of the raw input. Never write retrieval times into
    bundled records: they belong in `manifest.provenance` (ADR-013). Register the
    pipeline in `cli.py`, then run `pnpm data:build` and `pnpm test`.

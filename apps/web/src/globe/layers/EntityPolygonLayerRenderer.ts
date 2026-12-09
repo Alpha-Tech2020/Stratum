@@ -19,6 +19,14 @@ import type { EntityLayerRenderer, StatusSink } from "./types";
 
 type Ring = number[][];
 
+/** Thematic colours applied by a choropleth: entity id -> CSS colour; absent = no data. */
+export interface ThematicFill {
+  colors: Map<string, string>;
+  noData: string;
+  noDataAlpha: number;
+  opacity: number;
+}
+
 const FILL_BASE = 0.05;
 const FILL_HOVER = 0.22;
 const FILL_SELECTED = 0.32;
@@ -78,6 +86,10 @@ export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
   private readonly strokeColor: Color;
   private readonly accent = Color.fromCssColorString("#7cc4d8");
   private ready = false;
+  private visible = true;
+  private thematic: { fill: ThematicFill; colors: Map<string, Color>; noData: Color } | null = null;
+  /** Countries in the comparison workspace: entity id -> series colour (border). */
+  private compared = new Map<string, Color>();
 
   /** Source GeoJSON; dropped once the GPU geometry is built. */
   private data?: EntityLayerData;
@@ -164,6 +176,7 @@ export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
       throw e;
     }
     this.ready = true;
+    this.applyShow();
     this.applyAll();
     onStatus(skipped ? "degraded" : "ready", skipped ? `${skipped} polygon parts could not be built` : undefined);
   }
@@ -176,9 +189,53 @@ export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
 
   private colorsFor(eid: string): { fill: Color; stroke: Color } {
     const o = this.opacity;
+    const cmp = this.compared.get(eid);
+    if (this.thematic) {
+      // Thematic mode: the fill carries data, so highlight moves to the border and the
+      // selected country keeps its data colour.
+      const t = this.thematic;
+      const data = t.colors.get(eid);
+      const fill = data ? data.withAlpha(t.fill.opacity) : t.noData.withAlpha(t.fill.noDataAlpha);
+      const stroke =
+        eid === this.selected ? this.accent
+          : eid === this.hovered ? Color.WHITE
+            : cmp ?? this.strokeColor.withAlpha(Math.max(0.35, 0.6 * (this.visible ? o : 0.6)));
+      return { fill: eid === this.hovered && data ? Color.lerp(fill, Color.WHITE.withAlpha(fill.alpha), 0.18, new Color()) : fill, stroke };
+    }
     if (eid === this.selected) return { fill: this.accent.withAlpha(FILL_SELECTED * Math.max(o, 0.4)), stroke: this.accent.withAlpha(Math.max(o, 0.6)) };
     if (eid === this.hovered) return { fill: Color.WHITE.withAlpha(FILL_HOVER * Math.max(o, 0.4)), stroke: Color.WHITE.withAlpha(0.9 * Math.max(o, 0.5)) };
+    if (cmp) return { fill: cmp.withAlpha(0.18 * Math.max(o, 0.5)), stroke: cmp };
     return { fill: this.fillColor.withAlpha(FILL_BASE * o), stroke: this.strokeColor.withAlpha(0.7 * o) };
+  }
+
+  /** Recolour fills from data without rebuilding geometry (null restores the plain style). */
+  setThematic(fill: ThematicFill | null) {
+    this.thematic = fill
+      ? { fill, colors: new Map([...fill.colors].map(([id, c]) => [id, Color.fromCssColorString(c)])), noData: Color.fromCssColorString(fill.noData) }
+      : null;
+    this.applyShow();
+    this.applyAll();
+  }
+
+  get hasThematic(): boolean {
+    return this.thematic !== null;
+  }
+
+  setCompared(colors: Map<string, string>) {
+    const prev = [...this.compared.keys()];
+    this.compared = new Map([...colors].map(([id, c]) => [id, Color.fromCssColorString(c)]));
+    for (const id of new Set([...prev, ...colors.keys()])) this.apply(id);
+    this.viewer?.scene.requestRender();
+  }
+
+  isShown(): boolean {
+    return this.ready && (this.visible || this.thematic !== null);
+  }
+
+  private applyShow() {
+    const show = this.visible || this.thematic !== null;
+    if (this.fill) this.fill.show = show;
+    if (this.borders) this.borders.show = show;
   }
 
   private apply(eid: string | null) {
@@ -208,9 +265,9 @@ export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
   }
 
   setVisible(visible: boolean) {
-    if (this.fill) this.fill.show = visible;
-    if (this.borders) this.borders.show = visible;
-    this.viewer?.scene.requestRender();
+    this.visible = visible;
+    this.applyShow();
+    this.applyAll();
   }
 
   setOpacity(opacity: number) {
@@ -230,5 +287,12 @@ export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
     this.data = undefined;
     this.fillIds.clear();
     this.borderIds.clear();
+    this.thematic = null;
+    this.compared.clear();
+  }
+
+  /** Entity ids with geometry in this layer. */
+  entityIds(): string[] {
+    return [...this.fillIds.keys()];
   }
 }

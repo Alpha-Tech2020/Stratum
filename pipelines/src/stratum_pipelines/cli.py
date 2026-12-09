@@ -1,6 +1,6 @@
 """``stratum-data`` command line.
 
-    stratum-data build [--refresh] [--only NAME]   run pipelines, rebuild the index, then validate
+    stratum-data build [--refresh] [--update-pins] [--only NAME]   run pipelines, rebuild the index, then validate
     stratum-data validate [--data-root PATH]       run every integrity check (exit 1 on any problem)
 
 ``validate`` checks JSON Schema compliance, manifest integrity, artefact sizes and
@@ -17,10 +17,15 @@ from pathlib import Path
 from stratum_core import check_catalog
 from stratum_core.paths import data_dir
 
-from . import natural_earth
+from . import natural_earth, usgs_earthquakes, world_bank_wdi
 from .catalog import write_index
 
-PIPELINES = {"natural-earth": natural_earth.build}
+# Order matters: later pipelines join to entities produced by earlier ones.
+PIPELINES = {
+    "natural-earth": natural_earth.build,
+    "world-bank-wdi": world_bank_wdi.build,
+    "usgs-earthquakes": usgs_earthquakes.build,
+}
 
 
 def _validate(root: Path) -> int:
@@ -32,7 +37,8 @@ def _validate(root: Path) -> int:
         return 1
     s = report.stats
     print(f"catalogue valid: {s.get('layers', 0)} layers, {s.get('entities', 0)} entities, "
-          f"{s.get('observations', 0)} observations, {s.get('artefacts_verified', 0)} artefact hashes verified")
+          f"{s.get('observations', 0)} observations, {s.get('series_observations', 0)} series observations, "
+          f"{s.get('events', 0)} events, {s.get('artefacts_verified', 0)} artefact hashes verified")
     return 0
 
 
@@ -43,6 +49,8 @@ def main(argv: list[str] | None = None) -> int:
     b = sub.add_parser("build")
     b.add_argument("--refresh", action="store_true", help="re-download raw inputs")
     b.add_argument("--only", choices=sorted(PIPELINES))
+    b.add_argument("--update-pins", action="store_true",
+                   help="accept new upstream input hashes (adopt a new release); review the resulting diff")
     sub.add_parser("validate")
     args = parser.parse_args(argv)
     root = (args.data_root or data_dir()).resolve()
@@ -50,7 +58,8 @@ def main(argv: list[str] | None = None) -> int:
         for name, fn in PIPELINES.items():
             if args.only and name != args.only:
                 continue
-            print(json.dumps(fn(root, refresh=args.refresh), indent=2))
+            kwargs = {} if name == "natural-earth" else {"update_pins": args.update_pins}
+            print(json.dumps(fn(root, refresh=args.refresh, **kwargs), indent=2))
         print(f"wrote {write_index(root)}")
     return _validate(root)
 

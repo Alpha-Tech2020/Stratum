@@ -136,12 +136,14 @@ fetch_to_cache(url, pinned sha256) → data/raw/<src>/<ver>/ (+ .meta.json: url,
   subscribes to it and applies changes to renderers.
 - **DataClient** is an interface. `StaticDataClient` reads the committed catalogue and
   honours an `AbortSignal`; an `ApiDataClient` could read the same contract from an
-  optional API (§8.7).
+  optional API (§8.9).
 - **Test hooks** (`src/testHooks.ts`, ADR-016): `window.__stratum` exists only in the dev
   server, unit tests and the e2e build; production builds are checked to exclude it.
-- **UI:** a nav rail, a collapsible left panel (layers / sources & licences), a
-  right-hand inspector that appears on selection, a status bar (cursor, altitude, data
-  status, API status, timeline toggle, attributions) and a timeline drawer.
+- **UI:** a nav rail, a collapsible left panel (layers / analysis / catalogue / sources
+  and licences), a right-hand panel that appears on selection (country profile,
+  earthquake inspector or comparison workspace; a bottom sheet in compact layout), a
+  legend and tooltip over the globe, a status bar (cursor, altitude, data status, API
+  status, timeline toggle, attributions) and the timeline (§8.4).
 
 ## 5. API (`services/api`)
 
@@ -150,7 +152,7 @@ FastAPI exposes `/health` (including the full catalogue integrity check),
 Vite dev and preview servers proxy `/api/*` to it. It is **optional and not deployed**:
 the deployed app runs in static mode. The catalogue is loaded once per process (restart
 to pick up rebuilt data). Any future endpoints must serve the same schemas as the static
-files (§8.7).
+files (§8.9).
 
 ## 6. Deployment
 
@@ -179,130 +181,141 @@ locally and in CI (ADR-017), against the e2e build. They do **not** exercise Web
 Safari behaviour is confirmed only on devices. CI runs on pull requests, pushes to `main`
 and manual dispatch.
 
-## 8. Phase 2 architecture *(proposed, not implemented)*
+## 8. Phase 2 architecture *(implemented, 2026-12-08)*
 
-These designs prepare Phase 2 (Global Data Intelligence) within the static-first
-constraint (ADR-018). They are recorded as ADR-019 (proposed) and will be confirmed or
-amended against the Phase 2 specification. Nothing in this section exists in code yet.
+Phase 2 (Global Data Intelligence) runs entirely from validated static files (ADR-018).
+ADR-019 records the design as accepted and lists where it departs from the earlier
+proposal; ADR-020 to ADR-024 cover the decisions made while building it.
 
-### 8.1 Historical time-series observations
-- **Canonical form stays the `observation` record** (entity, variable, time, value,
-  data class, source). Pipelines, validation and any future API use it.
-- **Variable register** `data/registry/variables.json` (new schema): id, label, unit,
-  value type, description, source id, default data class, and methodology notes. Labels,
-  units and methods then live in one place instead of being repeated in every record.
-- **Delivery form: columnar series files**, one per variable (or per variable and time
-  partition, §8.5), declared by a new encoding `stratum-series`:
+### 8.1 Provider adapters, pins and reproducible builds
+- **Adapters** (`pipelines/src/stratum_pipelines/providers/`) hold everything specific
+  to a remote API: URL builders and parsers for World Bank WDI (`world_bank.py`) and the
+  USGS FDSN event service (`usgs.py`). Dataset modules (`world_bank_wdi.py`,
+  `usgs_earthquakes.py`) call them, then `transform` (pure) and `build` (writes).
+- **Pinned downloads** (`pins.py`, ADR-020): every URL a pipeline fetches has a SHA-256
+  in `pipelines/src/stratum_pipelines/pins/<provider>.json`. A changed response fails
+  the build with `PinMismatch`; `stratum-data build --update-pins` refreshes pins
+  deliberately, and the diff shows which responses changed. Builds from the cache are
+  byte-reproducible.
+- **Entity matching** (`crosswalk.py`): external codes are joined to entity ids through
+  the identifiers of an existing entity layer (WDI ISO3 → `adm0:ne:*`). Ambiguous codes
+  fail the build; overrides (e.g. `XKX` → `adm0:ne:KOS`) must point at existing
+  entities; aggregates are excluded; unmatched codes are written to
+  `manifest.provenance.entity_matching` with a reason, never dropped silently.
+- **Missing data and duplicates** (`series.py`): source nulls stay `null`; entities with
+  no observation are omitted; identical duplicate rows collapse; conflicting duplicates
+  fail the build (`ConflictingDuplicate`).
+- **Timestamps:** observation time lives in each record (`times`, event `time`);
+  publication (`provenance.source_published`, e.g. WDI release date) and retrieval
+  (`provenance.retrieved_at`) live only in the manifest (ADR-013).
 
-  ```json
-  { "variable": "wdi.NY.GDP.MKTP.CD", "unit": "current US$", "data_class": "observed",
-    "times": ["2000", "2001", "…"], "precision": "year",
-    "values": { "adm0:ne:FRA": [1.36e12, null, "…"] } }
-  ```
+### 8.2 Variable register and series files
+- `data/registry/variables.json` (`schema/variables.schema.json`, ADR-024) defines each
+  indicator once: label, display unit and source unit, topic, source code and URL,
+  licence, data class with rationale, definition, methodology and limitations (taken
+  from WDI metadata), display (`palette`, allowed `scales`, `default_scale`, optional
+  `domain`/`center`) and comparison rules (`difference`: absolute and percent, or
+  percentage points; `indexable`).
+- **Series files** (`schema/series.schema.json`, encoding `stratum-series`): one per
+  variable, `{ times: ["1990", …], values: { entity_id: [number | null, …] } }`.
+  `null` is "no observation" and is never filled or interpolated. The integrity check
+  verifies them against the register, the manifest's partition listing (hashes, counts,
+  extents) and the entity layer, and expands them to `observation` records to validate.
+- Data classes per indicator follow WDI's own description: national-accounts and price
+  series are `observed`; modelled ILO unemployment, UN population estimates and
+  derived densities, urbanisation and EDGAR emissions are `estimated`.
 
-  Missing values are `null`, never filled or interpolated. The integrity check expands
-  series to observations to validate them, so the two forms cannot drift.
-- **Revisions and vintages:** sources revise history. The manifest records the
-  `source_version` and `source_published` of the vintage used; a new vintage is a new
-  build, and the previous artefact hashes remain in git history. Values from different
-  sources are never merged into one series.
-- **Inspector:** groups observations by variable, shows the value resolved at the
-  temporal cursor (§8.2) with its own date, data class and source, plus the full series
-  on demand. A value from a different year than the cursor is labelled as such.
+### 8.3 Partitioning and lazy delivery
+- Manifests list partitions in `encoding.partitions` (key, path, role, variable or time
+  range, record and entity counts, first/last observation); each partition's SHA-256 is
+  in the manifest's artefact hashes. There is no separate partition index file.
+- WDI: one partition per indicator (~40–140 kB each, ~1.2 MB for all 12). USGS
+  snapshot: one partition per decade. Nothing historical loads at startup (an e2e test
+  enforces this). The choropleth loads only the selected indicator; a country profile
+  or comparison loads the 12 indicators; the earthquake layer loads only the decades in
+  the time window.
+- `SeriesStore` (`apps/web/src/data/seriesStore.ts`) caches loaded series outside React
+  state, de-duplicates concurrent loads, and bumps a `seriesVersion` counter in the
+  store so components re-render.
 
-### 8.2 Shared temporal cursor
-- **Store state:** `time = { mode: "latest" | "at", cursor: ISO date }`. `latest` (the
-  default) shows each layer's most recent data, so the globe is never blank by default.
-- **Resolution rule ("as of"):** for a cursor `t`, a series yields the observation whose
-  period contains `t`. If none does, it yields the latest observation ending before `t`
-  only within the layer's staleness limit (from `temporal.resolution`, e.g. one period),
-  and the UI labels that value with its actual date. No interpolation, no silent
-  carry-forward, no future values.
-- **Precision-aware comparison:** a year-precision observation matches any cursor within
-  that year.
-- **Renderer contract:** temporal renderers implement `setTime(time)`; the engine
-  forwards cursor changes (throttled to animation frames while scrubbing) and calls
-  `scene.requestRender()`. Event layers filter to a window ending at the cursor.
-- **Timeline UI:** the existing drawer becomes a scrubber bounded by the union of loaded
-  layers' temporal extents, with keyboard and touch input (44 px targets).
+### 8.4 Shared temporal cursor
+- **State:** `time = { year: number | null, playing, speed }`. Annual data only, so the
+  cursor is a whole year; `null` until a temporal layer needs one, when it becomes the
+  selected indicator's latest well-covered year (≥ 60 % of countries).
+- **Sources:** the visible indicator (its observation years) and visible bundled event
+  layers (their period). The timeline steps through the union of those years: previous
+  and next observation, a scrubber of discrete year ticks, and playback at 0.5×–4×
+  (one year per step). The UI says it is annual; nothing is shown as continuous.
+- **Resolution:** the globe and legend show exact-year values only. The profile shows
+  the exact-year value, or, if there is none, the latest earlier observation labelled
+  with its own year. The comparison table uses exact-year values only. There is no
+  interpolation and no unlabelled carry-forward.
+- The legend, timeline, profile charts and comparison charts all read and set the same
+  cursor; clicking or tapping a chart moves it.
+- The live USGS feed has a rolling 30-day window and ignores the annual cursor; it says
+  so in the timeline and the analysis panel.
 
-### 8.3 Choropleth rendering
-- A choropleth layer **references an existing geometry layer** (e.g.
-  `encoding.geometry_layer: "ne-admin0-countries"`) instead of duplicating geometry, and
-  loads only its series file.
-- **Recolour, don't rebuild:** country fills are already per-instance colour attributes
-  on one batched primitive, so a time or variable change only rewrites ~242 colour
-  attributes. No geometry is rebuilt and no memory is allocated per frame.
-- **Classification** is declared in the manifest (`display.classification`: method,
-  breaks, palette) and computed by the pipeline over the whole series, so colours mean
-  the same thing in every year. Palettes are colour-blind safe (sequential or diverging).
-  "No data" is visually distinct from zero.
-- **Highlight coexists with colour:** hover and selection move to the border primitive
-  (outline weight and colour), so a selected country keeps its data colour.
-- **Legend** shows the classes, unit, data class tag, source and resolved date, as the
-  inspector does.
+### 8.5 Choropleth
+- `ChoroplethLayerRenderer` (format `stratum-series`) references the country layer via
+  `encoding.geometry_layer` and never builds geometry. It asks the polygon renderer to
+  apply a `ThematicFill` (per-instance colour attribute updates on the existing batched
+  primitive, ADR-021); changing year, indicator, scale or opacity only rewrites ~242
+  colours. Hover, selection and comparison move to the border primitive.
+- **Scale** (`analysis/scale.ts`): fixed across all years so colours mean the same thing
+  in every year. Domain = 2nd–98th percentile of all observations (or the register's
+  fixed domain for shares, 0–100 %); the legend marks clamped ends (≤/≥). Linear or log
+  (log only for strictly positive quantities). Continuous ramps validated for colour
+  vision deficiency on the dark surface: sequential orange (blue would read as ocean,
+  ADR-022) and a diverging purple–grey–orange for growth and inflation centred on 0.
+- **No data** is a very faint neutral fill plus a legend swatch, distinct from any value.
+- **Legend:** indicator, data class, unit, source, year stepper, ramp with ticks,
+  coverage ("186/213 countries"), the selected country's value and the scale switch.
+  The tooltip shows the hovered country's exact-year value or "no observation".
 
-### 8.4 Point-event rendering
-- **Batched primitives:** a `PointPrimitiveCollection` per layer (GPU-instanced, one
-  draw call), not Cesium `Entity` objects, which cost far more memory per point. Picks
-  resolve to event ids, as polygon picks resolve to entity ids.
-- **Time filtering** toggles per-point `show` for the cursor window rather than
-  rebuilding the collection. Collections are rebuilt only when a new time partition
-  loads.
-- **Scale:** symbol size and colour come from manifest-declared attributes (e.g.
-  magnitude); sizes are in screen pixels with a cap, so dense regions stay legible.
-  Clustering is added only if a layer exceeds ~10⁵ visible points (Cesium's clustering
-  works only for `Entity` objects, so it would be a custom grid aggregation).
-- **Event to entity links** (which country an event falls in) are computed in the
-  pipeline with Shapely's STRtree and stored in `event.entity_ids`, not computed in the
-  browser.
-- **Live feeds without a backend:** a pipeline snapshot (bundled, reproducible) is the
-  default. A browser-fetched live feed is allowed only as a flagged interim
-  `remote_client` layer whose CORS and terms are verified first.
+### 8.6 Country profile and comparison
+- **Profile** (`ui/CountryProfile.tsx`): tabs for Overview (key indicators, identity,
+  classification, Natural Earth attributes), Economy, Demographics, Environment, Trends
+  and Sources. Each indicator block shows the value, its year, unit, data class,
+  coverage (observations, span, gaps) and a sparkline. Calculated metrics are tagged
+  "Calc." / "Calculated": change since the previous observation (percentage points for
+  rates), CAGR between first and last observation (levels only) and CO2e per person
+  (same-year pair only). Trends draws the full series with the cursor and gap breaks.
+- **Comparison** (`ui/CompareWorkspace.tsx`): 2–4 countries, each with a stable colour
+  slot (colour follows the country, ADR-023) used in charts and as its globe outline.
+  Values at the cursor year (or, labelled, the latest common year) with differences
+  against the first country; percent differences only where meaningful
+  (`analysis/compare.ts`). Indexed mode (base = 100) only for indexable level
+  variables, with the base year chosen from the years all countries have. A coverage
+  note lists common years and countries with no data. A matrix shows all 12 indicators;
+  values from an earlier year are greyed and carry their year.
+- **Charts** (`ui/charts/LineChart.tsx`): SVG at the container's pixel width, one y-axis,
+  lines broken at missing years (single observations drawn as points), pointer/touch
+  readout, tap to set the cursor.
 
-### 8.5 Dataset partitioning
-- **Budget:** the default-visible set keeps today's startup cost. Each optional
-  partition targets ≤ ~2 MB compressed for iPad memory and mobile networks.
-- **Partition keys:** by variable (series), by time (e.g. events per month), by parent
-  entity (e.g. Admin-1 per country, loaded on demand) and by level of detail (coarser
-  geometry at global zoom).
-- **Partition index:** a manifest declares `encoding.partitions` pointing to an index
-  file that lists each partition's key, path, byte size, SHA-256 and extent (time range
-  or bbox). The client fetches only partitions that intersect the view and cursor.
-  `LayerManager` extends to partitions: de-duplicated, cancellable, released when out of
-  view. The integrity check verifies every partition hash.
-- **Repository and hosting limits:** processed data is committed (ADR-007). Before any
-  dataset makes `data/processed` exceed tens of megabytes, review git size and Vercel's
-  deployment limits (not yet checked against current plan terms). Vercel compresses
-  JSON in transit; coordinates are rounded to 1e-4°, and quantised or TopoJSON geometry
-  is an option if size demands it.
+### 8.7 Point events
+- `EventPointLayerRenderer` uses one `PointPrimitiveCollection` per layer. Size follows
+  magnitude (4–22 px), colour follows the USGS depth class (< 70, 70–300, > 300 km).
+  Magnitude and time filters toggle `show` per point; points are added only when a
+  decade partition loads. Picks resolve to event ids, and events win over countries.
+- **Cached snapshot** (`usgs-earthquakes-m6`, M ≥ 6.0 since 1990, bundled) and **live
+  feed** (`usgs-earthquakes-live`, M ≥ 4.5 past 30 days, browser fetch from the CORS-open
+  USGS summary feed, interim under ADR-006). Each layer reports its mode, counts and
+  freshness; an unreachable feed shows **Unavailable** with the reason and a retry
+  (ADR-023). Feed features are validated against `event.schema.json` after conversion;
+  invalid ones are counted and skipped.
+- Event-to-country links are computed in the pipeline (Shapely STRtree point-in-polygon)
+  and stored in `entity_ids`.
 
-### 8.6 Efficient geographic entity lookup
-- **Entity registry module** outside the reactive store: `Map<id, entity>`, per-kind
-  indexes and an identifier crosswalk (`iso3166_1_alpha3`, `iso3166_1_alpha2`,
-  `wikidata`, … → entity id). The store keeps only a version counter, so adding a layer
-  no longer copies every map (it does today).
-- **Pipelines join external datasets through the same crosswalk** (e.g. World Bank ISO3
-  codes to `adm0:ne:*`). Ambiguous codes fail the build; unmatched codes are counted in
-  the build report and manifest, never silently dropped. Aggregate codes (e.g. "World",
-  income groups) are kept out of entity joins unless modelled as `grouping` entities.
-- **Search index** built incrementally per layer; a prefix index once entities exceed
-  ~10⁴ (Admin-1 for every country is ~4–5 × 10³).
-- **Spatial lookup:** GPU picking for interaction; a client bbox grid index (or a small
-  permissively licensed R-tree, if justified) for "entities in view"; point-in-polygon in
-  pipelines only.
+### 8.8 Catalogue
+The catalogue panel searches indicators and layers by name, code, source, topic and
+definition. Each entry shows the definition, units, methodology, limitations, coverage
+(years, countries, observations), source organisation, licence and its verification
+status, freshness (release and retrieval dates) and current availability ("Show on
+globe").
 
-### 8.7 Static delivery with an optional backend
-- `DataClient` is the seam. `StaticDataClient` serves everything from `/data`. A future
-  `ApiDataClient` implements the same interface and schemas. It would be selected only
-  when `VITE_STRATUM_API_URL` is set *and* `/health` is ok, falling back to static files
-  for bundled layers.
-- Layers with `access.mode = "api"` report **Unavailable: requires backend** in static
-  mode instead of failing silently.
-- **Refreshing data without a server:** a scheduled GitHub Actions workflow runs the
-  pipelines, runs the integrity check and opens a **pull request** with the refreshed
-  artefacts (never a direct push to `main`). Merging redeploys Vercel. GitHub Actions
-  minutes are limited on private repositories, so schedules must be modest (check
-  GitHub's current quota when the repository becomes private).
-- If a backend is ever added (FastAPI, optionally PostGIS), it loads the same validated
-  artefacts the pipelines produce; pipelines remain the single producer of data.
+### 8.9 Not done in Phase 2 (deliberately)
+- Entities remain in the reactive store; the separate entity registry (old §8.6
+  proposal) stays in the backlog because 242 entities do not need it yet.
+- No scheduled data refresh: a refresh workflow needs the owner's approval. Refreshing is
+  `pnpm data:build` with `--update-pins` and a reviewed pull request.
+- No backend. `DataClient` remains the seam for an optional `ApiDataClient`.

@@ -1,0 +1,462 @@
+{
+  "schema_version": "1.0",
+  "id": "wdi-indicators",
+  "title": "World Development Indicators",
+  "description": "12 World Bank WDI indicators for 1990-2025, joined to Natural Earth countries (215 economies matched; 2 economies with data could not be matched and are listed in provenance). Shown as a choropleth that recolours the country layer; each indicator is a separately loaded partition. Values are annual observations as published by WDI: missing years stay missing (no interpolation). Data class is set per indicator (observed or estimated).",
+  "category": "economy",
+  "data_class": "observed",
+  "representation": {
+    "type": "timeseries",
+    "geometry": "polygon"
+  },
+  "encoding": {
+    "format": "stratum-series",
+    "geometry_layer": "ne-admin0-countries",
+    "variables": [
+      "wdi.ny.gdp.mktp.cd",
+      "wdi.ny.gdp.pcap.cd",
+      "wdi.ny.gdp.mktp.kd.zg",
+      "wdi.fp.cpi.totl.zg",
+      "wdi.sl.uem.totl.zs",
+      "wdi.ne.trd.gnfs.zs",
+      "wdi.sp.pop.totl",
+      "wdi.sp.pop.grow",
+      "wdi.en.pop.dnst",
+      "wdi.sp.urb.totl.in.zs",
+      "wdi.en.ghg.co2.mt.ce.ar5",
+      "wdi.eg.fec.rnew.zs"
+    ],
+    "partitions": [
+      {
+        "key": "wdi.ny.gdp.mktp.cd",
+        "path": "processed/wdi-indicators/wdi.ny.gdp.mktp.cd.json",
+        "role": "series",
+        "variable": "wdi.ny.gdp.mktp.cd",
+        "start": "1990-01-01",
+        "end": "2025-12-31",
+        "records": 7376,
+        "entities": 213,
+        "first_observation": "1990",
+        "last_observation": "2025"
+      },
+      {
+        "key": "wdi.ny.gdp.pcap.cd",
+        "path": "processed/wdi-indicators/wdi.ny.gdp.pcap.cd.json",
+        "role": "series",
+        "variable": "wdi.ny.gdp.pcap.cd",
+        "start": "1990-01-01",
+        "end": "2025-12-31",
+        "records": 7376,
+        "entities": 213,
+        "first_observation": "1990",
+        "last_observation": "2025"
+      },
+      {
+        "key": "wdi.ny.gdp.mktp.kd.zg",
+        "path": "processed/wdi-indicators/wdi.ny.gdp.mktp.kd.zg.json",
+        "role": "series",
+        "variable": "wdi.ny.gdp.mktp.kd.zg",
+        "start": "1990-01-01",
+        "end": "2025-12-31",
+        "records": 7282,
+        "entities": 213,
+        "first_observation": "1990",
+        "last_observation": "2025"
+      },
+      {
+        "key": "wdi.fp.cpi.totl.zg",
+        "path": "processed/wdi-indicators/wdi.fp.cpi.totl.zg.json",
+        "role": "series",
+        "variable": "wdi.fp.cpi.totl.zg",
+        "start": "1990-01-01",
+        "end": "2025-12-31",
+        "records": 6193,
+        "entities": 193,
+        "first_observation": "1990",
+        "last_observation": "2025"
+      },
+      {
+        "key": "wdi.sl.uem.totl.zs",
+        "path": "processed/wdi-indicators/wdi.sl.uem.totl.zs.json",
+        "role": "series",
+        "variable": "wdi.sl.uem.totl.zs",
+        "start": "1990-01-01",
+        "end": "2025-12-31",
+        "records": 6496,
+        "entities": 186,
+        "first_observation": "1991",
+        "last_observation": "2025"
+      },
+      {
+        "key": "wdi.ne.trd.gnfs.zs",
+        "path": "processed/wdi-indicators/wdi.ne.trd.gnfs.zs.json",
+        "role": "series",
+        "variable": "wdi.ne.trd.gnfs.zs",
+        "start": "1990-01-01",
+        "end": "2025-12-31",
+        "records": 6134,
+        "entities": 193,
+        "first_observation": "1990",
+        "last_observation": "2025"
+      },
+      {
+        "key": "wdi.sp.pop.totl",
+        "path": "processed/wdi-indicators/wdi.sp.pop.totl.json",
+        "role": "series",
+        "variable": "wdi.sp.pop.totl",
+        "start": "1990-01-01",
+        "end": "2025-12-31",
+        "records": 7740,
+        "entities": 215,
+        "first_observation": "1990",
+        "last_observation": "2025"
+      },
+      {
+        "key": "wdi.sp.pop.grow",
+        "path": "processed/wdi-indicators/wdi.sp.pop.grow.json",
+        "role": "series",
+        "variable": "wdi.sp.pop.grow",
+        "start": "1990-01-01",
+        "end": "2025-12-31",
+        "records": 7737,
+        "entities": 215,
+        "first_observation": "1990",
+        "last_observation": "2025"
+      },
+      {
+        "key": "wdi.en.pop.dnst",
+        "path": "processed/wdi-indicators/wdi.en.pop.dnst.json",
+        "role": "series",
+        "variable": "wdi.en.pop.dnst",
+        "start": "1990-01-01",
+        "end": "2025-12-31",
+        "records": 7276,
+        "entities": 214,
+        "first_observation": "1990",
+        "last_observation": "2024"
+      },
+      {
+        "key": "wdi.sp.urb.totl.in.zs",
+        "path": "processed/wdi-indicators/wdi.sp.urb.totl.in.zs.json",
+        "role": "series",
+        "variable": "wdi.sp.urb.totl.in.zs",
+        "start": "1990-01-01",
+        "end": "2025-12-31",
+        "records": 7740,
+        "entities": 215,
+        "first_observation": "1990",
+        "last_observation": "2025"
+      },
+      {
+        "key": "wdi.en.ghg.co2.mt.ce.ar5",
+        "path": "processed/wdi-indicators/wdi.en.ghg.co2.mt.ce.ar5.json",
+        "role": "series",
+        "variable": "wdi.en.ghg.co2.mt.ce.ar5",
+        "start": "1990-01-01",
+        "end": "2025-12-31",
+        "records": 7070,
+        "entities": 202,
+        "first_observation": "1990",
+        "last_observation": "2024"
+      },
+      {
+        "key": "wdi.eg.fec.rnew.zs",
+        "path": "processed/wdi-indicators/wdi.eg.fec.rnew.zs.json",
+        "role": "series",
+        "variable": "wdi.eg.fec.rnew.zs",
+        "start": "1990-01-01",
+        "end": "2025-12-31",
+        "records": 6714,
+        "entities": 211,
+        "first_observation": "1990",
+        "last_observation": "2022"
+      }
+    ]
+  },
+  "access": {
+    "mode": "bundled",
+    "notes": "Processed by stratum-pipelines from the World Bank Indicators API and shipped as static files; each indicator loads only when needed."
+  },
+  "entity_kind": "adm0",
+  "source_ids": [
+    "world-bank-wdi"
+  ],
+  "license_ids": [
+    "world-bank-cc-by-4-0"
+  ],
+  "temporal": {
+    "type": "series",
+    "start": "1990-01-01",
+    "end": "2025-12-31",
+    "resolution": "P1Y",
+    "notes": "Annual observations (calendar or national fiscal year, per WDI). Recent years are incomplete for many economies and are revised in later WDI releases."
+  },
+  "provenance": {
+    "retrieved_at": "2026-12-08T23:08:36Z",
+    "source_published": "2026-11-11",
+    "source_version": "WDI release 2026-11-11",
+    "source_url": "https://api.worldbank.org/v2/sources/2",
+    "pipeline": "stratum_pipelines.world_bank_wdi",
+    "query": {
+      "start_year": 1990,
+      "end_year": 2025,
+      "api": "World Bank Indicators API v2"
+    },
+    "entity_matching": {
+      "method": "World Bank economy code = iso3166_1_alpha3 of ne-admin0-countries entities, plus documented overrides",
+      "matched": 215,
+      "excluded_aggregates": 79,
+      "overrides": [
+        {
+          "code": "XKX",
+          "entity_id": "adm0:ne:KOS",
+          "reason": "World Bank code XKX (Kosovo has no ISO 3166-1 code); Natural Earth ADM0_A3 KOS."
+        }
+      ],
+      "unmatched": [
+        {
+          "code": "CHI",
+          "name": "Channel Islands",
+          "reason": "Channel Islands is a World Bank aggregate of Jersey and Guernsey, which Natural Earth maps separately; values are not split between them."
+        },
+        {
+          "code": "GIB",
+          "name": "Gibraltar",
+          "reason": "Gibraltar has no unit in Natural Earth 1:50m Admin-0."
+        }
+      ]
+    },
+    "inputs": [
+      {
+        "url": "https://api.worldbank.org/v2/country?format=json&per_page=400",
+        "sha256": "c9acf3932785191a649cbc04c3056af4cf64a236e5c3b49d49be25ddb0440bce",
+        "bytes": 113954,
+        "retrieved_at": "2026-12-08T23:08:10Z"
+      },
+      {
+        "url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.CD?format=json&date=1990:2025&per_page=20000&source=2",
+        "sha256": "6b79ad0c0e3b35ab9dc0fbf79cd631204f999259f9028f0e21d67b92fa46790e",
+        "bytes": 2025971,
+        "retrieved_at": "2026-12-08T23:08:11Z"
+      },
+      {
+        "url": "https://api.worldbank.org/v2/sources/2/series/NY.GDP.MKTP.CD/metadata?format=json",
+        "sha256": "9654175273a367641961d2ece60b10cf746566b48587d0929a35c4dd13f4ec76",
+        "bytes": 6081,
+        "retrieved_at": "2026-12-08T23:08:12Z"
+      },
+      {
+        "url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.PCAP.CD?format=json&date=1990:2025&per_page=20000&source=2",
+        "sha256": "18980d98358cad4b63d5aad2d4c7a6e87c6afaeff9a7a6fbc82bcc8b6896e55b",
+        "bytes": 2135239,
+        "retrieved_at": "2026-12-08T23:08:15Z"
+      },
+      {
+        "url": "https://api.worldbank.org/v2/sources/2/series/NY.GDP.PCAP.CD/metadata?format=json",
+        "sha256": "efd637981e8e7cf5382cbd913c447fc544535e54a089e8859e23ea93b6c0173f",
+        "bytes": 4854,
+        "retrieved_at": "2026-12-08T23:08:15Z"
+      },
+      {
+        "url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.KD.ZG?format=json&date=1990:2025&per_page=20000&source=2",
+        "sha256": "e7f51b6b937edb915e19c0d11b0e4e7d8061faecf4aef044e57373079b250780",
+        "bytes": 2097990,
+        "retrieved_at": "2026-12-08T23:08:18Z"
+      },
+      {
+        "url": "https://api.worldbank.org/v2/sources/2/series/NY.GDP.MKTP.KD.ZG/metadata?format=json",
+        "sha256": "87c14cc7487c7407f5e78c3985caee07581c40e1ba3591a20e9f6f9fcdd2f5a6",
+        "bytes": 8230,
+        "retrieved_at": "2026-12-08T23:08:18Z"
+      },
+      {
+        "url": "https://api.worldbank.org/v2/country/all/indicator/FP.CPI.TOTL.ZG?format=json&date=1990:2025&per_page=20000&source=2",
+        "sha256": "5bff9d963ff71649629520eea2cdf771a8433a942850bd842080623889c19da4",
+        "bytes": 2208137,
+        "retrieved_at": "2026-12-08T23:08:20Z"
+      },
+      {
+        "url": "https://api.worldbank.org/v2/sources/2/series/FP.CPI.TOTL.ZG/metadata?format=json",
+        "sha256": "32934d850d21ee8d2bf8cc1225851faddfbbd0afd11b4c007cc8a22fcde114b6",
+        "bytes": 2418,
+        "retrieved_at": "2026-12-08T23:08:20Z"
+      },
+      {
+        "url": "https://api.worldbank.org/v2/country/all/indicator/SL.UEM.TOTL.ZS?format=json&date=1990:2025&per_page=20000&source=2",
+        "sha256": "a202db9ec6af5fb8bf88472f326ef67bbe5826cde093c80d57aa7f4b4cb007cb",
+        "bytes": 2426641,
+        "retrieved_at": "2026-12-08T23:08:21Z"
+      },
+      {
+        "url": "https://api.worldbank.org/v2/sources/2/series/SL.UEM.TOTL.ZS/metadata?format=json",
+        "sha256": "5c70955373acd70a9945730fd0a0ff19e5846dcec5a5d1778e4100c7590afa1b",
+        "bytes": 7174,
+        "retrieved_at": "2026-12-08T23:08:21Z"
+      },
+      {
+        "url": "https://api.worldbank.org/v2/country/all/indicator/NE.TRD.GNFS.ZS?format=json&date=1990:2025&per_page=20000&source=2",
+        "sha256": "6feeec44babe5bd982779cdf4387917a6c9ef1d79622e79bce75f4590fbb6d6b",
+        "bytes": 2001383,
+        "retrieved_at": "2026-12-08T23:08:23Z"
+      },
+      {
+        "url": "https://api.worldbank.org/v2/sources/2/series/NE.TRD.GNFS.ZS/metadata?format=json",
+        "sha256": "f3665ae07a9293a00981d93f9bede37512a31a057847e72843bff71dfdb69b31",
+        "bytes": 4485,
+        "retrieved_at": "2026-12-08T23:08:23Z"
+      },
+      {
+        "url": "https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?format=json&date=1990:2025&per_page=20000&source=2",
+        "sha256": "ab0b0a8c2927cbd883b6dfd192e03eba502c238e454b96e4878ed2a1bdff5354",
+        "bytes": 1925696,
+        "retrieved_at": "2026-12-08T23:08:23Z"
+      },
+      {
+        "url": "https://api.worldbank.org/v2/sources/2/series/SP.POP.TOTL/metadata?format=json",
+        "sha256": "f2b3d8d1ca680cba56b75e2086e50b39bda001077d983b8b2774a169a7fd0a4d",
+        "bytes": 6145,
+        "retrieved_at": "2026-12-08T23:08:23Z"
+      },
+      {
+        "url": "https://api.worldbank.org/v2/country/all/indicator/SP.POP.GROW?format=json&date=1990:2025&per_page=20000&source=2",
+        "sha256": "71f250c98c3dddb638e4cd0f742d6eeaa980e412ad099a0c4026f025d1238cad",
+        "bytes": 2116761,
+        "retrieved_at": "2026-12-08T23:08:24Z"
+      },
+      {
+        "url": "https://api.worldbank.org/v2/sources/2/series/SP.POP.GROW/metadata?format=json",
+        "sha256": "f947a96936f89c753e32982a16e1bd64fbb271d0b7792991a52382fe45104d53",
+        "bytes": 3114,
+        "retrieved_at": "2026-12-08T23:08:25Z"
+      },
+      {
+        "url": "https://api.worldbank.org/v2/country/all/indicator/EN.POP.DNST?format=json&date=1990:2025&per_page=20000&source=2",
+        "sha256": "a6d776da467b552c6c45830005bc120ee981ea9e1472a7ebff208876e44287b9",
+        "bytes": 2321593,
+        "retrieved_at": "2026-12-08T23:08:28Z"
+      },
+      {
+        "url": "https://api.worldbank.org/v2/sources/2/series/EN.POP.DNST/metadata?format=json",
+        "sha256": "304322f0380ea7e9d935879a4db1ce60c6cdf365d07a11b7aa00141da8e30d9d",
+        "bytes": 6245,
+        "retrieved_at": "2026-12-08T23:08:28Z"
+      },
+      {
+        "url": "https://api.worldbank.org/v2/country/all/indicator/SP.URB.TOTL.IN.ZS?format=json&date=1990:2025&per_page=20000&source=2",
+        "sha256": "a6382640616851f26491e4e223d8bc7938ab439d25fd6d60766b00036b1656d1",
+        "bytes": 2278858,
+        "retrieved_at": "2026-12-08T23:08:31Z"
+      },
+      {
+        "url": "https://api.worldbank.org/v2/sources/2/series/SP.URB.TOTL.IN.ZS/metadata?format=json",
+        "sha256": "d9f9952c5bc9eb2706e9f14ca0c190bf0db3752140713c09f90052b7295a0587",
+        "bytes": 3349,
+        "retrieved_at": "2026-12-08T23:08:31Z"
+      },
+      {
+        "url": "https://api.worldbank.org/v2/country/all/indicator/EN.GHG.CO2.MT.CE.AR5?format=json&date=1990:2025&per_page=20000&source=2",
+        "sha256": "1c62ee43a724ea1f36dac9645add04afea956eaa77fde3192558b3ab19704a94",
+        "bytes": 2464553,
+        "retrieved_at": "2026-12-08T23:08:34Z"
+      },
+      {
+        "url": "https://api.worldbank.org/v2/sources/2/series/EN.GHG.CO2.MT.CE.AR5/metadata?format=json",
+        "sha256": "93131ac75f842f2862afbee40e4c9bce3e5821efbb65b08fd07753cca66ddde7",
+        "bytes": 5929,
+        "retrieved_at": "2026-12-08T23:08:34Z"
+      },
+      {
+        "url": "https://api.worldbank.org/v2/country/all/indicator/EG.FEC.RNEW.ZS?format=json&date=1990:2025&per_page=20000&source=2",
+        "sha256": "b67e062f8d9960f9ae20790f0e9969820701bee5317f82bdd9fd48e10a204274",
+        "bytes": 2403795,
+        "retrieved_at": "2026-12-08T23:08:35Z"
+      },
+      {
+        "url": "https://api.worldbank.org/v2/sources/2/series/EG.FEC.RNEW.ZS/metadata?format=json",
+        "sha256": "c68a613fcff42510355307b8c6684a9dd87dd505ac91314d63aa65a9ee23366d",
+        "bytes": 1464,
+        "retrieved_at": "2026-12-08T23:08:36Z"
+      }
+    ],
+    "artefacts": [
+      {
+        "path": "processed/wdi-indicators/wdi.ny.gdp.mktp.cd.json",
+        "sha256": "4573a994f596a5d0f6dcf3de73f5bdd5131a19af7e8a3fe2b13ceebc4a755776",
+        "bytes": 125874,
+        "role": "series"
+      },
+      {
+        "path": "processed/wdi-indicators/wdi.ny.gdp.pcap.cd.json",
+        "sha256": "61889100da1acc16afc3fe284ed22aa8068627ffce8abce94915afd65114c334",
+        "bytes": 129735,
+        "role": "series"
+      },
+      {
+        "path": "processed/wdi-indicators/wdi.ny.gdp.mktp.kd.zg.json",
+        "sha256": "76ade3a69211fd234dc56cf98511cc14128d835f760c1de30b697dee526932de",
+        "bytes": 130647,
+        "role": "series"
+      },
+      {
+        "path": "processed/wdi-indicators/wdi.fp.cpi.totl.zg.json",
+        "sha256": "ecc91e84011e8a346ceeef3960cce9102e48f5c3ac579d0a360b71642a947a9c",
+        "bytes": 113036,
+        "role": "series"
+      },
+      {
+        "path": "processed/wdi-indicators/wdi.sl.uem.totl.zs.json",
+        "sha256": "9ad43e8e86343b3eacc7e57a1a6beeb0ddf0bd57bb15a2f56b8458de59bcfec3",
+        "bytes": 43207,
+        "role": "series"
+      },
+      {
+        "path": "processed/wdi-indicators/wdi.ne.trd.gnfs.zs.json",
+        "sha256": "197dca56f880a331714d748c4d2ca98fb63aeccf59d849b2a982a5a93cb3636b",
+        "bytes": 110703,
+        "role": "series"
+      },
+      {
+        "path": "processed/wdi-indicators/wdi.sp.pop.totl.json",
+        "sha256": "11d7a937e18f91ed4ee430acf7db5b034823dbb74869954eda1856ae43c22cb2",
+        "bytes": 66243,
+        "role": "series"
+      },
+      {
+        "path": "processed/wdi-indicators/wdi.sp.pop.grow.json",
+        "sha256": "0126acacb527b556b67d8868d9b4815e1bd96dbfa37a50de1f05362731f8b047",
+        "bytes": 139037,
+        "role": "series"
+      },
+      {
+        "path": "processed/wdi-indicators/wdi.en.pop.dnst.json",
+        "sha256": "dc58f8154965b78da066f7f48c01acd68a82e99f1ff9f5ad3582b9e12e7fbf2e",
+        "bytes": 125769,
+        "role": "series"
+      },
+      {
+        "path": "processed/wdi-indicators/wdi.sp.urb.totl.in.zs.json",
+        "sha256": "cb161ce790ed0826bae77931ba6428f92da656cfed71b7e8922d958cb3dfb3a4",
+        "bytes": 130001,
+        "role": "series"
+      },
+      {
+        "path": "processed/wdi-indicators/wdi.en.ghg.co2.mt.ce.ar5.json",
+        "sha256": "58f0cc800d570e9805c3c3edb92cac7fabf760af59969abcc82419a1e49f3c8d",
+        "bytes": 57939,
+        "role": "series"
+      },
+      {
+        "path": "processed/wdi-indicators/wdi.eg.fec.rnew.zs.json",
+        "sha256": "ded948f1c6da7aa9aa9fdf4ae1c8d0120ce1ec2c4286d1219ec721ded632d4db",
+        "bytes": 37249,
+        "role": "series"
+      }
+    ]
+  },
+  "display": {
+    "default_visible": false,
+    "default_opacity": 0.85,
+    "z_index": 20
+  },
+  "attribution": "The World Bank: World Development Indicators (CC BY 4.0); data producers named per indicator"
+}

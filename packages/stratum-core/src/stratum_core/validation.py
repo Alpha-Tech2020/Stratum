@@ -60,5 +60,6 @@ def validate_catalog(root: Path | None = None, *, check_index: bool = True) -> d
     report = check_catalog(root or data_dir(), check_index=check_index)
     if report.problems:
         raise SchemaValidationError("catalog", report.problems)
-    return {"sources": report.sources, "licenses": report.licenses, "manifests": report.manifests,
+    return {"sources": report.sources, "licenses": report.licenses, "variables": report.variables,
+            "manifests": report.manifests,
             "stats": report.stats}

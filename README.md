@@ -4,8 +4,10 @@ A geospatial intelligence, global-systems analysis and scenario-simulation platf
 3D globe is the primary analytical workspace. Every dataset carries source, licence,
 retrieval time and an explicit data class (observed, estimated, reference or simulated).
 
-**Status: Phase 1.1 (foundation hardening).** Interactive ion-free globe, Natural Earth
-country entities, search, inspection, lazily loaded layers, a validated and reproducible
+**Status: Phase 2 (Global Data Intelligence) complete.** Interactive ion-free globe,
+Natural Earth country entities, World Bank indicators (1990–2025) as choropleths with a
+shared annual timeline, country profiles, 2–4 country comparison, USGS earthquakes
+(cached snapshot and live feed), a searchable catalogue, a validated and reproducible
 data catalogue, and a minimal optional API. Deployed as a static site on Vercel; the
 owner's acceptance test on a physical iPad Air M3 passed (see DEPLOYMENT.md). Static-first: no backend is needed. See
 [ROADMAP.md](ROADMAP.md).
@@ -31,8 +33,11 @@ pnpm dev:web          # http://localhost:5173
 pnpm dev:api          # optional, http://127.0.0.1:8000 (status bar shows "API online")
 ```
 
-The processed country data is committed, so the app runs without network access to
-data providers. To rebuild it from upstream (downloads ~3 MB from GitHub):
+The processed data is committed, so the app runs without network access to data
+providers. To rebuild it from upstream (Natural Earth from GitHub, the World Bank
+Indicators API and the USGS FDSN event service; every response is hash-pinned, and
+`uv run stratum-data build --update-pins` is the deliberate way to accept changed
+upstream data):
 
 ```bash
 pnpm data:build       # fetch -> raw cache -> transform -> processed + manifests + index -> validate
@@ -53,7 +58,7 @@ pnpm build            # typecheck + production build (apps/web/dist) + no-test-h
 pnpm test:e2e         # e2e build (apps/web/dist-e2e) + Playwright browser tests
 ```
 
-Browser test projects: `desktop` (smoke and layer lifecycle), plus `ipad-portrait` and
+Browser test projects: `desktop` (smoke, layer lifecycle and Phase 2 analysis), plus `ipad-portrait` and
 `ipad-landscape`, which use Chromium with touch emulation. These test touch handling and
 layout, **not** Safari. They run against a separate e2e build that includes the
 `window.__stratum` test hook; production builds never do.
@@ -71,22 +76,28 @@ an e2e build. Tests use software WebGL (SwiftShader), so no GPU is needed.
 - **Inspect:** hover to highlight a country, click to select, double-click to fly to it, `Esc` to clear.
 - **Search:** press `/`, type a name, alternative name or ISO code (`BR`, `JPN`), then `Enter`.
 - **Layers:** use the left panel to toggle layers, set opacity, or expand a row for source, licence, publication and retrieval dates, time coverage and access mode. Layers that are off by default are not downloaded until you turn them on ("Not loaded"); hiding imagery frees its memory. A layer that fails shows **Retry**.
-- **Sources & licences:** the second rail button opens the source register and the licence register.
-- **Timeline:** the status-bar button shows each dataset's reference dates. There are no time-series layers yet.
+- **Analysis:** choose a World Bank indicator to colour countries (linear or log scale, opacity), and turn on earthquake layers with magnitude and time filters. The legend shows the year, unit, data class, source and coverage; countries without an observation for that year are shown as "no data".
+- **Timeline:** one annual cursor shared by the globe, legend, profile and comparison. Step between observation years or play at 0.5×–4×. Values are never interpolated.
+- **Country profile:** select a country for Overview, Economy, Demographics, Environment, Trends and Sources. Calculated figures (changes, growth rates, per-person values) are tagged as calculated.
+- **Comparison:** **Compare** on two to four countries, then **Comparison** for side-by-side values, differences, multi-series or indexed charts; the countries are outlined on the globe.
+- **Catalogue:** search indicators and layers for definitions, units, coverage, licences and freshness.
+- **Sources & licences:** the source register and the licence register.
 
 ## Repository layout
 
 ```
 apps/web/                 React + TypeScript + Vite + CesiumJS client
   src/globe/              GlobeEngine (imperative Cesium core) + layer renderers
-  src/data/               schema validation (Ajv) + DataClient
+  src/data/               schema validation (Ajv) + DataClient + SeriesStore
+  src/analysis/           series access, colour scales, comparison arithmetic, time steps
+  src/events/             USGS live-feed adapter + event filters
   src/ui/                 rail, panels, inspector, search, status bar, timeline
   e2e/                    Playwright browser tests
 services/api/             FastAPI service (stratum_api)
 pipelines/                ingestion pipelines + `stratum-data` CLI (stratum_pipelines)
 packages/stratum-core/    shared Python: schema validation, entity IDs, paths
 schema/                   JSON Schemas — the single source of truth for the data model
-data/registry/            source register + licence register
+data/registry/            source, licence and variable (indicator) registers
 data/catalog/             layer manifests + generated index.json
 data/processed/           pipeline outputs (committed)
 data/raw/                 upstream downloads (git-ignored, hash-pinned)

@@ -22,7 +22,9 @@ describe("StaticDataClient against the committed catalogue", () => {
 
   it("loads and validates the catalogue", async () => {
     const cat = await client.loadCatalog();
-    expect(cat.manifests.map((m) => m.id).sort()).toEqual(["nasa-blue-marble", "natural-earth-ii", "ne-admin0-countries"]);
+    expect(cat.manifests.map((m) => m.id).sort()).toEqual([
+      "nasa-blue-marble", "natural-earth-ii", "ne-admin0-countries", "usgs-earthquakes-live", "usgs-earthquakes-m6", "wdi-indicators",
+    ]);
     expect(cat.licenses.every((l) => l.verification.status)).toBe(true);
   });
 
@@ -60,5 +62,31 @@ describe("schema validation", () => {
     expect(() =>
       validateAs("entity", { id: "France", kind: "adm0", name: "France", identifiers: {}, source_id: "x" }, "test"),
     ).toThrow(SchemaError);
+  });
+});
+
+describe("Phase 2 partitions against the committed catalogue", () => {
+  const client = new StaticDataClient("/data", fsFetch);
+
+  it("loads a WDI series partition lazily and reads real observations", async () => {
+    const { SeriesStore } = await import("./seriesStore");
+    const cat = await client.loadCatalog();
+    const store = new SeriesStore(client, () => cat);
+    expect(store.size).toBe(0); // nothing loaded up front
+    const s = await store.load("wdi.sp.pop.totl");
+    expect(store.size).toBe(1);
+    expect(s.variable.source_code).toBe("SP.POP.TOTL");
+    expect(s.years[0]).toBe(1990);
+    expect(s.value("adm0:ne:FRA", 2020)).toBeGreaterThan(60_000_000);
+    expect(await store.load("wdi.sp.pop.totl")).toBe(s); // cached
+    await expect(store.load("wdi.nope")).rejects.toThrow(/no series partition/);
+  });
+
+  it("loads one earthquake decade partition", async () => {
+    const cat = await client.loadCatalog();
+    const m = cat.manifests.find((x) => x.id === "usgs-earthquakes-m6")!;
+    const doc = await client.loadEvents(m, m.encoding.partitions![2]!);
+    expect(doc.key).toBe("2010s");
+    expect(doc.events.every((e) => (e.attributes?.magnitude as number) >= 6)).toBe(true);
   });
 });

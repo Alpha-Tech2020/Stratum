@@ -1,0 +1,461 @@
+{
+  "variables": [
+    {
+      "id": "wdi.eg.fec.rnew.zs",
+      "label": "Renewable energy consumption (% of total final energy consumption)",
+      "short_label": "Renewable energy",
+      "unit": "% of total final energy consumption",
+      "source_unit": "% (share) of final energy consumption",
+      "topic": "environment",
+      "source_id": "world-bank-wdi",
+      "source_code": "EG.FEC.RNEW.ZS",
+      "source_url": "https://data.worldbank.org/indicator/EG.FEC.RNEW.ZS",
+      "license_id": "world-bank-cc-by-4-0",
+      "data_class": "observed",
+      "data_class_rationale": "Share computed from IEA and UN energy balances (compiled energy statistics).",
+      "periodicity": "annual",
+      "definition": "Renewable energy consumption is the share of renewable energy in total final energy consumption.",
+      "methodology": "Methodology: The numerator includes the direct consumption of renewable energy sources plus the final consumption of gross electricity and heat estimated to have come from renewable sources, while the denominator is the total final energy consumption of all energy products.\nStatistical concept(s):",
+      "source_organization": "IEA Energy Statistics Data Browser, International Energy Agency (IEA), uri: https://www.iea.org/data-and-statistics/data-tools/energy-statistics-data-browser, publisher: International Energy Agency (IEA), date accessed: 2025-03-25",
+      "aggregation_method": "Weighted average",
+      "notes": [
+        "Includes traditional biomass (fuelwood, charcoal), so high shares in low-income countries reflect biomass use rather than modern renewables."
+      ],
+      "format": {
+        "kind": "percent",
+        "decimals": 1
+      },
+      "display": {
+        "palette": "sequential",
+        "scales": [
+          "linear"
+        ],
+        "default_scale": "linear",
+        "domain": [
+          0,
+          100
+        ]
+      },
+      "comparison": {
+        "difference": "percentage_points",
+        "indexable": false
+      }
+    },
+    {
+      "id": "wdi.en.ghg.co2.mt.ce.ar5",
+      "label": "Carbon dioxide (CO2) emissions (total) excluding LULUCF (Mt CO2e)",
+      "short_label": "CO2 emissions",
+      "unit": "Mt CO2e",
+      "source_unit": "Mt CO2eq",
+      "topic": "environment",
+      "source_id": "world-bank-wdi",
+      "source_code": "EN.GHG.CO2.MT.CE.AR5",
+      "source_url": "https://data.worldbank.org/indicator/EN.GHG.CO2.MT.CE.AR5",
+      "license_id": "world-bank-cc-by-4-0",
+      "data_class": "estimated",
+      "data_class_rationale": "EDGAR emission inventory: modelled from activity data and emission factors.",
+      "periodicity": "annual",
+      "definition": "A measure of annual emissions of carbon dioxide (CO2), one of the six Kyoto greenhouse gases (GHG), from the agriculture, energy, waste, and industrial sectors, excluding LULUCF. The measure is standardized to carbon dioxide equivalent values using the Global Warming Potential (GWP) factors of IPCC's 5th Assessment Report (AR5).",
+      "methodology": "Methodology: EDGAR compiles data from multiple authoritative sources, including: International Energy Agency (IEA) – Energy consumption data, United Nations Framework Convention on Climate Change (UNFCCC) – National GHG inventories, Food and Agriculture Organization (FAO) – Agricultural emissions, World Bank & National Statistics Offices – Socioeconomic and industrial data, Scientific Literature & IPCC Guidelines – Emission factors and methodologies. \n\n\n\n\n\n\nEDGAR follows the IPCC (Intergovernmental Panel on Climate Change) Guidelines for National Greenhouse Gas Inventories to estimate emissions. The core equation is:\n\n\n\n\n\n\n?? =??×????\n\n\n\n\n\n\nWhere:\n\n\n\n\n\n\nE = Total emissions (kg, tons, or CO2-equivalent)\n\n\n\n\n\n\nA = Activity data (e.g., fuel consumption, production levels)\n\n\n\n\n\n\nEF = Emission factor (kg of pollutant per unit of activity)\n\n\n\n\n\n\n\n\n\n\n\n\n\nDepending on the pollutant, different tiers of complexity are used:\n\n\n\n\n\n\nTier 1 – Default IPCC emission factors (simple estimation)\n\n\n\n\n\n\nTier 2 – Country/region-specific emission factors\n\n\n\n\n\n\nTier 3 – Detailed process-based models (highest accuracy)",
+      "limitations": "Global GHG emissions are currently not directly measurable, but approaches for their estimation exist, and numerous sources exist to supply data for this indicator. Reputable scientific organizations produce these data for use for research, policy analysis, climate negotiations, and broader public communications. The estimated accuracy from fossil fuel combustion and industrial processes are quite high, as quantities of fossil fuels and other emissive materials (such as cement and steel) produced are well known. For these sectors, emissions estimates are roughly accurate to within 10% when aggregated to the global level and between 4% and 35% at the country level (Crippa et al., 2023). For non- combustion and non- industrial process emissions, the accuracy is lower. Agricultural emissions, for example, depend upon many factors including the type of crops grown and livestock raised, specific agricultural practices, and other climate and non-climate factors. For these emissions, the accuracy is lower—around 30% for CH4 and fluorinated gases (HFCs, PFCs, and SF6).",
+      "source_organization": "EDGAR (Emissions Database for Global Atmospheric Research) Community GHG Database, Joint Research Centre (JRC) - European Commission, uri: https://edgar.jrc.ec.europa.eu/dataset_ghg2024, publisher: JRC European Commission, date published: 2024;\nInternational Energy Agency (IEA), uri: https://edgar.jrc.ec.europa.eu/dataset_ghg2024, publisher: International Energy Agency (IEA), date published: 2024",
+      "aggregation_method": "Sum",
+      "notes": [
+        "Excludes land use, land-use change and forestry (LULUCF).",
+        "Replaces the archived WDI series EN.ATM.CO2E.KT (kt, Climate Watch); the two are not interchangeable."
+      ],
+      "format": {
+        "kind": "mass_mt",
+        "decimals": 2
+      },
+      "display": {
+        "palette": "sequential",
+        "scales": [
+          "log",
+          "linear"
+        ],
+        "default_scale": "log"
+      },
+      "comparison": {
+        "difference": "absolute_and_percent",
+        "indexable": true
+      }
+    },
+    {
+      "id": "wdi.en.pop.dnst",
+      "label": "Population density (people per sq. km of land area)",
+      "short_label": "Population density",
+      "unit": "people per km² of land area",
+      "source_unit": "people per square kilometer of land area",
+      "topic": "demographics",
+      "source_id": "world-bank-wdi",
+      "source_code": "EN.POP.DNST",
+      "source_url": "https://data.worldbank.org/indicator/EN.POP.DNST",
+      "license_id": "world-bank-cc-by-4-0",
+      "data_class": "estimated",
+      "data_class_rationale": "Mid-year population estimate divided by FAO land area.",
+      "periodicity": "annual",
+      "definition": "Population density is midyear population divided by land area in square kilometers. Population is based on the de facto definition of population, which counts all residents regardless of legal status or citizenship--except for refugees not permanently settled in the country of asylum, who are generally considered part of the population of their country of origin. Land area is a country's total area, excluding area under inland water bodies, national claims to continental shelf, and exclusive economic zones. In most cases the definition of inland water bodies includes major rivers and lakes.",
+      "methodology": "Methodology: Population density is midyear population divided by land area in square kilometers. This ratio can be calculated for any territorial unit for any point in time, depending on the source of the population data. Population estimates are prepared by World Bank staff from variety of sources. They are based on the de facto definition of population and include all residents regardless of legal status or citizenship, within the physical boundaries of a country and under the jurisdiction of that country's political control. Refugees not permanently settled in the country of asylum are considered part of the population of their country of origin. Population numbers are either current census data or historical census data extrapolated through demographic methods. The count also excludes visitors from overseas.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nPopulation density is calculated by dividing midyear population by land area in a country. Population is based on the de facto definition of population, which counts all residents regardless of legal status or citizenship - except for refugees not permanently settled in the country of asylum, who are generally considered part of the population of their country of origin. Land area is a country's total area, excluding area under inland water bodies, national claims to continental shelf, and exclusive economic zones. In most cases the definition of inland water bodies includes major rivers and lakes.",
+      "limitations": "Current population estimates for developing countries that lack recent census data and pre- and post-census estimates for countries with census data are provided by the United Nations Population Division and other agencies. The cohort component method - a standard method for estimating and projecting population - requires fertility, mortality, and net migration data, often collected from sample surveys, which can be small or limited in coverage. Population estimates are from demographic modeling and so are susceptible to biases and errors from shortcomings in the model and in the data. Because the five-year age group is the cohort unit and five-year period data are used, interpolations to obtain annual data or single age structure may not reflect actual events or age composition.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nThe quality and reliability of official demographic data are also affected by public trust in the government, government commitment to full and accurate enumeration, confidentiality and protection against misuse of census data, and census agencies' independence from political influence. Moreover, comparability of population indicators is limited by differences in the concepts, definitions, collection procedures, and estimation methods used by national statistical agencies and other organizations that collect the data.",
+      "source_organization": "FAO population estimates, Food and Agriculture Organization of the United Nations (FAO), publisher: Food and Agriculture Organization of the United Nations (FAO);\nWorld Bank population estimates, World Bank (WB), publisher: World Bank (WB)",
+      "aggregation_method": "Weighted average",
+      "format": {
+        "kind": "density",
+        "decimals": 1
+      },
+      "display": {
+        "palette": "sequential",
+        "scales": [
+          "log",
+          "linear"
+        ],
+        "default_scale": "log"
+      },
+      "comparison": {
+        "difference": "absolute_and_percent",
+        "indexable": true
+      }
+    },
+    {
+      "id": "wdi.fp.cpi.totl.zg",
+      "label": "Inflation, consumer prices (annual % growth)",
+      "short_label": "Inflation (CPI)",
+      "unit": "% per year",
+      "source_unit": "%",
+      "topic": "economy",
+      "source_id": "world-bank-wdi",
+      "source_code": "FP.CPI.TOTL.ZG",
+      "source_url": "https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG",
+      "license_id": "world-bank-cc-by-4-0",
+      "data_class": "observed",
+      "data_class_rationale": "Official statistics compiled from national and international sources, as published.",
+      "periodicity": "annual",
+      "definition": "Inflation as measured by the consumer price index reflects the annual percentage change in the cost to the average consumer of acquiring a basket of goods and services that may be fixed or changed at specified intervals, such as yearly.",
+      "methodology": "Methodology: Consumer Prices Indices are compiled in accordance with international standards: Consumer Price Index Manual, 2020 or 2004 version. Specific information on how countries compile their CPI statistics can be found on the IMF website: https://dsbb.imf.org/\nStatistical concept(s): The conceptual basis of a consumer price index series is to measure the rate at which prices of consumption goods and services are changing from one period to another.",
+      "source_organization": "International Financial Statistics database, International Monetary Fund (IMF)",
+      "aggregation_method": "Median",
+      "notes": [
+        "Extreme values (hyperinflation) exceed the colour scale; the legend marks clamped ends."
+      ],
+      "format": {
+        "kind": "percent",
+        "decimals": 1
+      },
+      "display": {
+        "palette": "diverging",
+        "scales": [
+          "linear"
+        ],
+        "default_scale": "linear",
+        "center": 0
+      },
+      "comparison": {
+        "difference": "percentage_points",
+        "indexable": false
+      }
+    },
+    {
+      "id": "wdi.ne.trd.gnfs.zs",
+      "label": "Trade (% of GDP)",
+      "short_label": "Trade (% of GDP)",
+      "unit": "% of GDP",
+      "source_unit": "%",
+      "topic": "economy",
+      "source_id": "world-bank-wdi",
+      "source_code": "NE.TRD.GNFS.ZS",
+      "source_url": "https://data.worldbank.org/indicator/NE.TRD.GNFS.ZS",
+      "license_id": "world-bank-cc-by-4-0",
+      "data_class": "observed",
+      "data_class_rationale": "Official statistics compiled from national and international sources, as published.",
+      "periodicity": "annual",
+      "definition": "Trade is the sum of exports and imports of goods and services. This indicator is expressed as a percentage of Gross Domestic Product (GDP) which is the total income earned through the production of goods and services in an economic territory during an accounting period.",
+      "methodology": "Methodology: National accounts are compiled in accordance with international standards: System of National Accounts, 2008 or 1993 versions. Specific information on how countries compile their national accounts can be found on the IMF website: https://dsbb.imf.org/\nStatistical concept(s): The conceptual elements of the SNA (System of National Accounts) measure what takes place in the economy, between which agents, and for what purpose. At the heart of the SNA is the production of goods and services. These may be used for consumption in the period to which the accounts relate or may be accumulated for use in a later period. In simple terms, the amount of value added generated by production represents GDP. The income corresponding to GDP is distributed to the various agents or groups of agents as income and it is the process of distributing and redistributing income that allows one agent to consume the goods and services produced by another agent or to acquire goods and services for later consumption. The way in which the SNA captures this pattern of economic flows is to identify the activities concerned by recognizing the institutional units in the economy and by specifying the structure of accounts capturing the transactions relevant to one stage or another of the process by which goods and services are produced and ultimately consumed.",
+      "source_organization": "Country official statistics, National Statistical Organizations and/or Central Banks;\nNational Accounts data files, Organisation for Economic Co-operation and Development (OECD);\nStaff estimates, World Bank (WB)",
+      "aggregation_method": "Weighted average",
+      "notes": [
+        "Exports plus imports of goods and services; can exceed 100% for re-export hubs."
+      ],
+      "format": {
+        "kind": "percent",
+        "decimals": 1
+      },
+      "display": {
+        "palette": "sequential",
+        "scales": [
+          "linear",
+          "log"
+        ],
+        "default_scale": "linear"
+      },
+      "comparison": {
+        "difference": "percentage_points",
+        "indexable": false
+      }
+    },
+    {
+      "id": "wdi.ny.gdp.mktp.cd",
+      "label": "GDP (current US$)",
+      "short_label": "GDP",
+      "unit": "current US$",
+      "source_unit": "current US$",
+      "topic": "economy",
+      "source_id": "world-bank-wdi",
+      "source_code": "NY.GDP.MKTP.CD",
+      "source_url": "https://data.worldbank.org/indicator/NY.GDP.MKTP.CD",
+      "license_id": "world-bank-cc-by-4-0",
+      "data_class": "observed",
+      "data_class_rationale": "Official statistics compiled from national and international sources, as published.",
+      "periodicity": "annual",
+      "definition": "Gross domestic product is the total income earned through the production of goods and services in an economic territory during an accounting period. It can be measured in three different ways: using either the expenditure approach, the income approach, or the production approach. This indicator is expressed in current prices, meaning no adjustment has been made to account for price changes over time. This indicator is expressed in United States dollars.",
+      "methodology": "Methodology: National accounts are compiled in accordance with international standards: System of National Accounts, 2008 or 1993 versions. Specific information on how countries compile their national accounts can be found on the IMF website: https://dsbb.imf.org/\nStatistical concept(s): The conceptual elements of the SNA (System of National Accounts) measure what takes place in the economy, between which agents, and for what purpose. At the heart of the SNA is the production of goods and services. These may be used for consumption in the period to which the accounts relate or may be accumulated for use in a later period. In simple terms, the amount of value added generated by production represents GDP. The income corresponding to GDP is distributed to the various agents or groups of agents as income and it is the process of distributing and redistributing income that allows one agent to consume the goods and services produced by another agent or to acquire goods and services for later consumption. The way in which the SNA captures this pattern of economic flows is to identify the activities concerned by recognizing the institutional units in the economy and by specifying the structure of accounts capturing the transactions relevant to one stage or another of the process by which goods and services are produced and ultimately consumed.",
+      "limitations": "Gross domestic product (GDP), though widely tracked, may not always be the most relevant summary of aggregated economic performance for all economies, especially when production occurs at the expense of consuming capital stock.\n\n\n\n\n\n\n\n\n\nWhile GDP estimates based on the production approach are generally more reliable than estimates compiled from the income or expenditure side, different countries use different definitions, methods, and reporting standards. World Bank staff review the quality of national accounts data and sometimes make adjustments to improve consistency with international guidelines. Nevertheless, significant discrepancies remain between international standards and actual practice. Many statistical offices, especially those in developing countries, face severe limitations in the resources, time, training, and budgets required to produce reliable and comprehensive series of national accounts statistics.\n\n\n\n\n\n\n\n\n\nAmong the difficulties faced by compilers of national accounts is the extent of unreported economic activity in the informal or secondary economy. In developing countries a large share of agricultural output is either not exchanged (because it is consumed within the household) or not exchanged for money.",
+      "source_organization": "Country official statistics, National Statistical Organizations and/or Central Banks;\nNational Accounts data files, Organisation for Economic Co-operation and Development (OECD);\nStaff estimates, World Bank (WB)",
+      "aggregation_method": "Gap-filled total",
+      "notes": [
+        "Current US dollars: converted with official annual exchange rates (alternative factors for some economies), so changes mix real growth, inflation and exchange-rate movements."
+      ],
+      "format": {
+        "kind": "currency_usd"
+      },
+      "display": {
+        "palette": "sequential",
+        "scales": [
+          "log",
+          "linear"
+        ],
+        "default_scale": "log"
+      },
+      "comparison": {
+        "difference": "absolute_and_percent",
+        "indexable": true
+      }
+    },
+    {
+      "id": "wdi.ny.gdp.mktp.kd.zg",
+      "label": "GDP (annual % growth)",
+      "short_label": "Real GDP growth",
+      "unit": "% per year",
+      "source_unit": "%",
+      "topic": "economy",
+      "source_id": "world-bank-wdi",
+      "source_code": "NY.GDP.MKTP.KD.ZG",
+      "source_url": "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG",
+      "license_id": "world-bank-cc-by-4-0",
+      "data_class": "observed",
+      "data_class_rationale": "Official statistics compiled from national and international sources, as published.",
+      "periodicity": "annual",
+      "definition": "Gross domestic product is the total income earned through the production of goods and services in an economic territory during an accounting period. It can be measured in three different ways: using either the expenditure approach, the income approach, or the production approach. This indicator denotes the percentage change over each previous year of the constant price (base year 2015) series in United States dollars.",
+      "methodology": "Methodology: National accounts are compiled in accordance with international standards: System of National Accounts, 2008 or 1993 versions. Specific information on how countries compile their national accounts can be found on the IMF website: https://dsbb.imf.org/\nStatistical concept(s): The conceptual elements of the SNA (System of National Accounts) measure what takes place in the economy, between which agents, and for what purpose. At the heart of the SNA is the production of goods and services. These may be used for consumption in the period to which the accounts relate or may be accumulated for use in a later period. In simple terms, the amount of value added generated by production represents GDP. The income corresponding to GDP is distributed to the various agents or groups of agents as income and it is the process of distributing and redistributing income that allows one agent to consume the goods and services produced by another agent or to acquire goods and services for later consumption. The way in which the SNA captures this pattern of economic flows is to identify the activities concerned by recognizing the institutional units in the economy and by specifying the structure of accounts capturing the transactions relevant to one stage or another of the process by which goods and services are produced and ultimately consumed.",
+      "limitations": "Each industry's contribution to growth in the economy's output is measured by growth in the industry's value added. In principle, value added in constant prices can be estimated by measuring the quantity of goods and services produced in a period, valuing them at an agreed set of base year prices, and subtracting the cost of intermediate inputs, also in constant prices. This double-deflation method requires detailed information on the structure of prices of inputs and outputs.\n\n\n\n\n\n\n\n\n\nIn many industries, however, value added is extrapolated from the base year using single volume indexes of outputs or, less commonly, inputs. Particularly in the services industries, including most of government, value added in constant prices is often imputed from labor inputs, such as real wages or number of employees. In the absence of well defined measures of output, measuring the growth of services remains difficult.\n\n\n\n\n\n\n\n\n\nMoreover, technical progress can lead to improvements in production processes and in the quality of goods and services that, if not properly accounted for, can distort measures of value added and thus of growth. When inputs are used to estimate output, as for nonmarket services, unmeasured technical progress leads to underestimates of the volume of output. Similarly, unmeasured improvements in quality lead to underestimates of the value of output and value added. The result can be underestimates of growth and productivity improvement and overestimates of inflation.\n\n\n\n\n\n\n\n\n\nInformal economic activities pose a particular measurement problem, especially in developing countries, where much economic activity is unrecorded. A complete picture of the economy requires estimating household outputs produced for home use, sales in informal markets, barter exchanges, and illicit or deliberately unreported activities. The consistency and completeness of such estimates depend on the skill and methods of the compiling statisticians.\n\n\n\n\n\n\n\n\n\nRebasing of national accounts can alter the measured growth rate of an economy and lead to breaks in series that affect the consistency of data over time. When countries rebase their national accounts, they update the weights assigned to various components to better reflect current patterns of production or uses of output. The new base year should represent normal operation of the economy - it should be a year without major shocks or distortions. Some developing countries have not rebased their national accounts for many years. Using an old base year can be misleading because implicit price and volume weights become progressively less relevant and useful.\n\n\n\n\n\n\n\n\n\nTo obtain comparable series of constant price data for computing aggregates, the World Bank rescales GDP and value added by industrial origin to a common reference year. Because rescaling changes the implicit weights used in forming regional and income group aggregates, aggregate growth rates are not comparable with those from earlier editions with different base years. Rescaling may result in a discrepancy between the rescaled GDP and the sum of the rescaled components. To avoid distortions in the growth rates, the discrepancy is left unallocated. As a result, the weighted average of the growth rates of the components generally does not equal the GDP growth rate.",
+      "source_organization": "Country official statistics, National Statistical Organizations and/or Central Banks;\nNational Accounts data files, Organisation for Economic Co-operation and Development (OECD);\nStaff estimates, World Bank (WB)",
+      "aggregation_method": "Weighted average",
+      "notes": [
+        "Annual growth of GDP at constant local-currency prices."
+      ],
+      "format": {
+        "kind": "percent",
+        "decimals": 1
+      },
+      "display": {
+        "palette": "diverging",
+        "scales": [
+          "linear"
+        ],
+        "default_scale": "linear",
+        "center": 0
+      },
+      "comparison": {
+        "difference": "percentage_points",
+        "indexable": false
+      }
+    },
+    {
+      "id": "wdi.ny.gdp.pcap.cd",
+      "label": "GDP per capita (current US$)",
+      "short_label": "GDP per capita",
+      "unit": "current US$ per person",
+      "source_unit": "current US$",
+      "topic": "economy",
+      "source_id": "world-bank-wdi",
+      "source_code": "NY.GDP.PCAP.CD",
+      "source_url": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD",
+      "license_id": "world-bank-cc-by-4-0",
+      "data_class": "observed",
+      "data_class_rationale": "Official statistics compiled from national and international sources, as published. The denominator is mid-year population (UN World Population Prospects estimates).",
+      "periodicity": "annual",
+      "definition": "Gross domestic product is the total income earned through the production of goods and services in an economic territory during an accounting period. It can be measured in three different ways: using either the expenditure approach, the income approach, or the production approach. The core indicator has been divided by the general population to achieve a per capita estimate.This indicator is expressed in current prices, meaning no adjustment has been made to account for price changes over time. This indicator is expressed in United States dollars.",
+      "methodology": "Methodology: National accounts are compiled in accordance with international standards: System of National Accounts, 2008 or 1993 versions. Specific information on how countries compile their national accounts can be found on the IMF website: https://dsbb.imf.org/ Per capita estimates are divided by the total population.\nStatistical concept(s): The conceptual elements of the SNA (System of National Accounts) measure what takes place in the economy, between which agents, and for what purpose. At the heart of the SNA is the production of goods and services. These may be used for consumption in the period to which the accounts relate or may be accumulated for use in a later period. In simple terms, the amount of value added generated by production represents GDP. The income corresponding to GDP is distributed to the various agents or groups of agents as income and it is the process of distributing and redistributing income that allows one agent to consume the goods and services produced by another agent or to acquire goods and services for later consumption. The way in which the SNA captures this pattern of economic flows is to identify the activities concerned by recognizing the institutional units in the economy and by specifying the structure of accounts capturing the transactions relevant to one stage or another of the process by which goods and services are produced and ultimately consumed.",
+      "source_organization": "Country official statistics, National Statistical Organizations and/or Central Banks;\nNational Accounts data files, Organisation for Economic Co-operation and Development (OECD);\nStaff estimates, World Bank (WB)",
+      "aggregation_method": "Weighted average",
+      "notes": [
+        "Not adjusted for price-level differences between countries (not PPP)."
+      ],
+      "format": {
+        "kind": "currency_usd"
+      },
+      "display": {
+        "palette": "sequential",
+        "scales": [
+          "log",
+          "linear"
+        ],
+        "default_scale": "log"
+      },
+      "comparison": {
+        "difference": "absolute_and_percent",
+        "indexable": true
+      }
+    },
+    {
+      "id": "wdi.sl.uem.totl.zs",
+      "label": "Unemployment, total (% of total labor force) (modeled ILO estimate)",
+      "short_label": "Unemployment",
+      "unit": "% of total labour force",
+      "source_unit": "% of total labor force",
+      "topic": "economy",
+      "source_id": "world-bank-wdi",
+      "source_code": "SL.UEM.TOTL.ZS",
+      "source_url": "https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS",
+      "license_id": "world-bank-cc-by-4-0",
+      "data_class": "estimated",
+      "data_class_rationale": "ILO modelled estimates: imputed where national data are missing (WDI: imputed observations are subject to high uncertainty).",
+      "periodicity": "annual",
+      "definition": "Unemployment refers to the share of the labor force that is without work but available for and seeking employment.",
+      "methodology": "Methodology: The unemployment rate is calculated by expressing the number of unemployed persons as a percentage of the total number of persons in the labor force. The labor force (formerly known as the economically active population) is the sum of the number of persons employed and the number of persons unemployed. \n\n\n\n\n\n\n\nThe series is part of the \"ILO modeled estimates database,\" including nationally reported observations and imputed data for countries with missing data, primarily to capture regional and global trends with consistent country coverage. Country-reported microdata is based mainly on nationally representative labor force surveys, with other sources (e.g., household surveys and population censuses) considering differences in the data source, the scope of coverage, methodology, and other country-specific factors. Country analysis requires caution where limited nationally reported data are available. A series of models are also applied to impute missing observations and make projections. However, imputed observations are not based on national data, are subject to high uncertainty, and should not be used for country comparisons or rankings. For more information: https://ilostat.ilo.org/resources/concepts-and-definitions/ilo-modelled-estimates/\nStatistical concept(s): The unemployed comprise all persons of working age who were: a) without work during the reference period, i.e. were not in paid employment or self-employment; b) currently available for work, i.e. were available for paid employment or self-employment during the reference period; and c) seeking work, i.e. had taken specific steps in a specified recent period to seek paid employment or self-employment. Future starters, that is, persons who did not look for work but have a future labor market stake (made arrangements for a future job start) are also counted as unemployed, as are participants in skills training or retraining schemes within employment promotion programs, who on that basis, were “not in employment”, not “currently available” and did not “seek employment” because they had a job offer to start within a short subsequent period generally not greater than three months. The unemployed also include persons “not in employment” who carried out activities to migrate abroad in order to work for pay or profit but who were still waiting for the opportunity to leave.\n\n\n\n\n\n\n\nEmployment comprises all persons of working age who during a specified brief period, such as one week or one day, were in the following categories: a) paid employment (whether at work or with a job but not at work); or b) self-employment (whether at work or with an enterprise but not at work).\n\n\n\nThe working-age population is the population above the legal working age, but for statistical purposes it comprises all persons above a specified minimum age threshold for which an inquiry on economic activity is made. To promote international comparability, the working-age population is often defined as all persons aged 15 and older, but this may vary from country to country based on national laws and practices (some countries also apply an upper age limit).",
+      "limitations": "While the unemployment rate may be considered the most informative labour market indicator, reflecting the general performance of the labour market and the economy as a whole, it should not be interpreted as a measure of economic hardship or of well-being. When based on the internationally-recommended standards, the unemployment rate simply reflects the proportion of the labour force that does not have a job but is available and actively looking for work. It says nothing about the economic resources of unemployed workers or their family members. Its use should, therefore, be limited to serving as a measurement of the utilization of labour and an indication of the failure to find work. Other measures, including income-related indicators, would be needed to evaluate economic hardship. An additional criticism of the aggregate unemployment measure is that it masks information on the composition of the jobless population and therefore misses out on the particularities of the education level, ethnic origin, socio-economic background, work experience, etc. of the unemployed. Moreover, the unemployment rate says nothing about the type of unemployment – whether it is cyclical and short-term or structural and long-term – which is a critical issue for policy makers in the development of their policy responses, especially given that structural unemployment cannot be addressed by boosting market demand only.",
+      "source_organization": "ILO Modelled Estimates database (ILOEST), International Labour Organization (ILO), uri: https://ilostat.ilo.org/data/bulk/, publisher: ILOSTAT, type: external database, date accessed: January 17, 2026",
+      "aggregation_method": "Weighted average",
+      "notes": [
+        "Modelled ILO estimate, not national survey figures; national estimates can differ."
+      ],
+      "format": {
+        "kind": "percent",
+        "decimals": 1
+      },
+      "display": {
+        "palette": "sequential",
+        "scales": [
+          "linear"
+        ],
+        "default_scale": "linear"
+      },
+      "comparison": {
+        "difference": "percentage_points",
+        "indexable": false
+      }
+    },
+    {
+      "id": "wdi.sp.pop.grow",
+      "label": "Population growth (annual %)",
+      "short_label": "Population growth",
+      "unit": "% per year",
+      "source_unit": "Percentage",
+      "topic": "demographics",
+      "source_id": "world-bank-wdi",
+      "source_code": "SP.POP.GROW",
+      "source_url": "https://data.worldbank.org/indicator/SP.POP.GROW",
+      "license_id": "world-bank-cc-by-4-0",
+      "data_class": "estimated",
+      "data_class_rationale": "Derived by the World Bank from UN World Population Prospects estimates.",
+      "periodicity": "annual",
+      "definition": "Annual population growth rate for year t is the exponential rate of growth of midyear population from year t-1 to t, expressed as a percentage. Population is based on the de facto definition of population, which counts all residents regardless of legal status or citizenship.",
+      "methodology": "Methodology: The growth rate is computed using the exponential growth formula:\n\n\n\nr = ln(pn/p0)/n, \n\n\n\nwhere r is the exponential rate of growth, ln() is the natural logarithm, pn is the end period population, p0 is the beginning period population, and n is the number of years in between. Note that this is not the geometric growth rate used to compute compound growth over discrete periods.\n\n\n\nFor information on total population from which the growth rates are calculated, see total population (SP.POP.TOTL).\nStatistical concept(s): Total population growth rates are calculated on the assumption that rate of growth is constant between two points in time.",
+      "source_organization": "World Population Prospects, United Nations (UN), note: Derived from total population, publisher: UN Population Division;\nStatistical databases and publications from national statistical offices, National Statistical Offices (NSOs), note: Derived from total population;\nDemographic Statistics, Eurostat (ESTAT), note: Derived from total population;\nPopulation and Vital Statistics Report (various years), United Nations (UN), note: Derived from total population, publisher: UN Statistical Division",
+      "aggregation_method": "Weighted average",
+      "format": {
+        "kind": "percent",
+        "decimals": 2
+      },
+      "display": {
+        "palette": "diverging",
+        "scales": [
+          "linear"
+        ],
+        "default_scale": "linear",
+        "center": 0
+      },
+      "comparison": {
+        "difference": "percentage_points",
+        "indexable": false
+      }
+    },
+    {
+      "id": "wdi.sp.pop.totl",
+      "label": "Population, total",
+      "short_label": "Population",
+      "unit": "persons",
+      "source_unit": "Unit",
+      "topic": "demographics",
+      "source_id": "world-bank-wdi",
+      "source_code": "SP.POP.TOTL",
+      "source_url": "https://data.worldbank.org/indicator/SP.POP.TOTL",
+      "license_id": "world-bank-cc-by-4-0",
+      "data_class": "estimated",
+      "data_class_rationale": "UN World Population Prospects estimates (de facto mid-year population).",
+      "periodicity": "annual",
+      "definition": "Total population is based on the de facto definition of population, which counts all residents regardless of legal status or citizenship. The values shown are midyear estimates.",
+      "methodology": "Methodology: Population estimates are usually based on national population censuses, and estimates of fertility, mortality and migration.\n\n\n\nErrors and undercounting in census occur even in high-income countries.  In developing countries errors may be substantial because of limits in the transport, communications, and other resources required to conduct and analyze a full census.\n\n\n\nThe quality and reliability of official demographic data are also affected by public trust in the government, government commitment to full and accurate enumeration, confidentiality and protection against misuse of census data, and census agencies' independence from political influence. Moreover, comparability of population indicators is limited by differences in the concepts, definitions, collection procedures, and estimation methods used by national statistical agencies and other organizations that collect the data.\n\n\n\nThe currentness of a census and the availability of complementary data from surveys or registration systems are objective ways to judge demographic data quality. Some European countries' registration systems offer complete information on population in the absence of a census.\n\n\n\nThe United Nations Statistics Division monitors the completeness of vital registration systems. Some developing countries have made progress over the last 60 years, but others still have deficiencies in civil registration systems.\n\n\n\nInternational migration is the only other factor besides birth and death rates that directly determines a country's population change. Estimating migration is difficult. At any time many people are located outside their home country as tourists, workers, or refugees or for other reasons. Standards for the duration and purpose of international moves that qualify as migration vary, and estimates require information on flows into and out of countries that is difficult to collect.\n\n\n\nOne of the major data sources of this indicator is UN Population Division's World Population Prospects, which use the cohort component method to produce population estimates and projections.\n\n\n\nPopulation projections, starting from a base year are projected forward using assumptions of mortality, fertility, and migration by age and sex through 2050, based on the UN Population Division's World Population Prospects database medium variant.\nStatistical concept(s): Estimates of total population describe the size of total population. Population estimates are dependent on the demographic components of change that are fertility, mortality and migration. As the size of population continues to change throughout the time even within a year, a reference time in the year that the estimate refers to is needed, such as mid-year, end-year or beginning of year. The values shown are midyear estimates.",
+      "limitations": "Current population estimates for developing countries that lack (i) reliable recent census data, and (ii) pre- and post-census estimates for countries with census data, are provided by the United Nations Population Division and other agencies. \n\n\n\nThe cohort component method - a standard method for estimating and projecting population - requires fertility, mortality, and net migration data, often collected from sample surveys, which can be small or limited in coverage. Population estimates are from demographic modeling and so are susceptible to biases and errors from shortcomings in both the model and the data.\n\n\n\nBecause future trends cannot be known with certainty, population projections have a wide range of uncertainty.",
+      "source_organization": "World Population Prospects, United Nations (UN), uri: https://population.un.org/wpp/, publisher: UN Population Division;\nStatistical databases and publications from national statistical offices, National Statistical Offices (NSOs), uri: https://unstats.un.org/home/nso_sites/, publisher: National Statistical Offices;\nEurostat: Demographic Statistics, Eurostat (ESTAT), uri: https://ec.europa.eu/eurostat/data/database?node_code=earn_ses_monthly, publisher: Eurostat;\nPopulation and Vital Statistics Report (various years), United Nations (UN), uri: https://unstats.un.org, publisher: UN Statistics Division",
+      "aggregation_method": "Sum",
+      "format": {
+        "kind": "count"
+      },
+      "display": {
+        "palette": "sequential",
+        "scales": [
+          "log",
+          "linear"
+        ],
+        "default_scale": "log"
+      },
+      "comparison": {
+        "difference": "absolute_and_percent",
+        "indexable": true
+      }
+    },
+    {
+      "id": "wdi.sp.urb.totl.in.zs",
+      "label": "Urban population (% of total population)",
+      "short_label": "Urban population",
+      "unit": "% of total population",
+      "source_unit": "Percentage",
+      "topic": "demographics",
+      "source_id": "world-bank-wdi",
+      "source_code": "SP.URB.TOTL.IN.ZS",
+      "source_url": "https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS",
+      "license_id": "world-bank-cc-by-4-0",
+      "data_class": "estimated",
+      "data_class_rationale": "UN World Urbanization Prospects estimates based on national definitions of 'urban'.",
+      "periodicity": "annual",
+      "definition": "Urban population refers to people living in urban areas as defined by national statistical offices. The data are collected and smoothed by United Nations Population Division.",
+      "methodology": "Methodology: Percentages urban are the numbers of persons residing in an area defined as ''urban'' per 100 total population.\nStatistical concept(s): Urban population refers to people living in urban areas as defined by national statistical offices. Particular caution should be used in interpreting the figures for percentage urban for different countries. Countries differ in the way they classify population as \"urban\" or \"rural.\" The population of a city or metropolitan area depends on the boundaries chosen.",
+      "limitations": "Aggregation of urban and rural population may not add up to total population because of different country coverage.\n\nMost countries use an urban classification related to the size or characteristics of settlements. Some define urban areas based on the presence of certain infrastructure and services. And other countries designate urban areas based on administrative arrangements. Because of national differences in the characteristics that distinguish urban from rural areas, the distinction between urban and rural population is not amenable to a single definition that would be applicable to all countries.\n\nEstimates of the world's urban population would change significantly if China, India, and a few other populous nations were to change their definition of urban centers.\n\nBecause the estimates of city and metropolitan area are based on national definitions of what constitutes a city or metropolitan area, cross-country comparisons should be made with caution.",
+      "source_organization": "World Urbanization Prospects, United Nations (UN), uri: https://population.un.org/wup/, note: United Nations Population Division's World Urbanization Prospects, National definitions, publisher: UN Population Division",
+      "aggregation_method": "Weighted average",
+      "notes": [
+        "National definitions of 'urban' differ, which limits comparison between countries."
+      ],
+      "format": {
+        "kind": "percent",
+        "decimals": 1
+      },
+      "display": {
+        "palette": "sequential",
+        "scales": [
+          "linear"
+        ],
+        "default_scale": "linear",
+        "domain": [
+          0,
+          100
+        ]
+      },
+      "comparison": {
+        "difference": "percentage_points",
+        "indexable": false
+      }
+    }
+  ]
+}

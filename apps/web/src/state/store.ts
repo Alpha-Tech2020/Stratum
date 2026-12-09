@@ -1,7 +1,8 @@
 import { create } from "zustand";
 import type { Catalog } from "../data/client";
-import type { GeoEntity, LayerManifest, Observation } from "../data/types";
+import type { GeoEntity, LayerManifest, Observation, ScaleKind, StratumEvent } from "../data/types";
 import { EntitySearchIndex } from "../search/searchIndex";
+import type { EventLayerInfo } from "../globe/layers/EventPointLayerRenderer";
 
 /** `idle` = not loaded (nothing fetched or held); layers load when shown. */
 export type LayerStatus = "idle" | "loading" | "ready" | "degraded" | "error";
@@ -13,7 +14,31 @@ export interface LayerState {
   message?: string;
 }
 
-export type LeftPanel = "layers" | "sources" | null;
+export type LeftPanel = "layers" | "analysis" | "catalogue" | "sources" | null;
+export type RightPanel = "inspector" | "compare";
+
+/** The layer that renders WDI indicators as a choropleth. */
+export const INDICATOR_LAYER = "wdi-indicators";
+export const MAX_COMPARE = 4;
+
+export interface TimeState {
+  /** Shared temporal cursor: a whole year (annual observations), or null until a temporal layer sets it. */
+  year: number | null;
+  playing: boolean;
+  /** Index into PLAYBACK_SPEEDS. */
+  speed: number;
+}
+
+export interface SeismicFilter {
+  minMagnitude: number;
+  /** "year": events in the timeline year; "all": the layer's whole period. */
+  window: "year" | "all";
+}
+
+export interface SelectedEvent {
+  layerId: string;
+  event: StratumEvent;
+}
 
 interface StratumState {
   catalogStatus: "loading" | "ready" | "error";
@@ -35,8 +60,28 @@ interface StratumState {
   compact: boolean;
 
   leftPanel: LeftPanel;
+  rightPanel: RightPanel;
   timelineOpen: boolean;
   searchFocusNonce: number;
+
+  /** Selected indicator (variable id) shown by the choropleth, and its scale. */
+  indicator: string | null;
+  scale: ScaleKind | null;
+  time: TimeState;
+  /** Bumped when a lazily loaded series arrives (the data itself lives in SeriesStore). */
+  seriesVersion: number;
+  /** Countries in the comparison workspace (2-4 for a comparison). */
+  compare: string[];
+  /** Colour slot per compared country, kept while it stays in the comparison (colour follows the country). */
+  compareSlots: Record<string, number>;
+  compareBaseYear: number | null;
+  seismic: SeismicFilter;
+  selectedEvent: SelectedEvent | null;
+  hoveredEvent: SelectedEvent | null;
+  /** Counts and freshness of loaded event layers. */
+  eventInfo: Record<string, EventLayerInfo>;
+  /** Pointer position over the globe (mouse/pen only), for tooltips. */
+  pointer: { x: number; y: number } | null;
 
   setCatalog(c: Catalog): void;
   setCatalogError(msg: string): void;
@@ -53,7 +98,24 @@ interface StratumState {
   setCompact(c: boolean): void;
   setLeftPanel(p: LeftPanel): void;
   toggleTimeline(): void;
+  setTimelineOpen(open: boolean): void;
   focusSearch(): void;
+  setRightPanel(p: RightPanel): void;
+  setIndicator(id: string | null): void;
+  setScale(s: ScaleKind | null): void;
+  setYear(y: number | null): void;
+  setPlaying(p: boolean): void;
+  setSpeed(i: number): void;
+  bumpSeries(): void;
+  toggleCompare(id: string): void;
+  removeCompare(id: string): void;
+  clearCompare(): void;
+  setCompareBaseYear(y: number | null): void;
+  setSeismic(patch: Partial<SeismicFilter>): void;
+  setSelectedEvent(e: SelectedEvent | null): void;
+  setHoveredEvent(e: SelectedEvent | null): void;
+  setPointer(p: { x: number; y: number } | null): void;
+  setEventInfo(layerId: string, info: EventLayerInfo | null): void;
 }
 
 export const useStratum = create<StratumState>((set, get) => ({
@@ -71,8 +133,21 @@ export const useStratum = create<StratumState>((set, get) => ({
   renderError: null,
   compact: false,
   leftPanel: "layers",
+  rightPanel: "inspector",
   timelineOpen: false,
   searchFocusNonce: 0,
+  indicator: null,
+  scale: null,
+  time: { year: null, playing: false, speed: 1 },
+  seriesVersion: 0,
+  compare: [],
+  compareSlots: {},
+  compareBaseYear: null,
+  seismic: { minMagnitude: 4.5, window: "year" },
+  selectedEvent: null,
+  hoveredEvent: null,
+  eventInfo: {},
+  pointer: null,
 
   setCatalog: (catalog) =>
     set({
@@ -121,10 +196,13 @@ export const useStratum = create<StratumState>((set, get) => ({
       searchIndex: new EntitySearchIndex([...map.values()]),
       hoveredId: hoveredId && map.has(hoveredId) ? hoveredId : null,
       selectedId: selectedId && map.has(selectedId) ? selectedId : null,
+      compare: get().compare.filter((id) => map.has(id)),
+      compareSlots: Object.fromEntries(Object.entries(get().compareSlots).filter(([id]) => map.has(id))),
     });
   },
   setHovered: (hoveredId) => get().hoveredId !== hoveredId && set({ hoveredId }),
-  setSelected: (selectedId) => set({ selectedId }),
+  setSelected: (selectedId) =>
+    set(selectedId ? { selectedId, selectedEvent: null, rightPanel: "inspector" } : { selectedId }),
   setCursor: (cursor) => set({ cursor }),
   setCameraHeight: (cameraHeight) => set({ cameraHeight }),
   setApiStatus: (apiStatus) => set({ apiStatus }),
@@ -132,5 +210,56 @@ export const useStratum = create<StratumState>((set, get) => ({
   setCompact: (compact) => set({ compact }),
   setLeftPanel: (leftPanel) => set({ leftPanel }),
   toggleTimeline: () => set({ timelineOpen: !get().timelineOpen }),
+  setTimelineOpen: (timelineOpen) => set({ timelineOpen }),
   focusSearch: () => set({ searchFocusNonce: get().searchFocusNonce + 1 }),
+  setRightPanel: (rightPanel) => set({ rightPanel }),
+  setIndicator: (indicator) => {
+    const layer = get().layers[INDICATOR_LAYER];
+    // Choosing an indicator shows the choropleth; choosing none hides it. The scale resets
+    // to the new indicator's default.
+    set({ indicator, scale: null });
+    if (layer && layer.visible !== (indicator !== null)) get().setLayer(INDICATOR_LAYER, { visible: indicator !== null });
+  },
+  setScale: (scale) => set({ scale }),
+  setYear: (year) => get().time.year !== year && set({ time: { ...get().time, year } }),
+  setPlaying: (playing) => set({ time: { ...get().time, playing } }),
+  setSpeed: (speed) => set({ time: { ...get().time, speed } }),
+  bumpSeries: () => set({ seriesVersion: get().seriesVersion + 1 }),
+  toggleCompare: (id) => {
+    const cur = get().compare;
+    if (cur.includes(id)) return get().removeCompare(id);
+    if (cur.length >= MAX_COMPARE) return;
+    const used = new Set(Object.values(get().compareSlots));
+    let slot = 0;
+    while (used.has(slot)) slot++;
+    set({ compare: [...cur, id], compareSlots: { ...get().compareSlots, [id]: slot } });
+  },
+  removeCompare: (id) => {
+    const slots = { ...get().compareSlots };
+    delete slots[id];
+    set({ compare: get().compare.filter((x) => x !== id), compareSlots: slots });
+  },
+  clearCompare: () => set({ compare: [], compareSlots: {}, rightPanel: "inspector" }),
+  setCompareBaseYear: (compareBaseYear) => set({ compareBaseYear }),
+  setSeismic: (patch) => set({ seismic: { ...get().seismic, ...patch } }),
+  setSelectedEvent: (selectedEvent) =>
+    set(selectedEvent ? { selectedEvent, selectedId: null, rightPanel: "inspector" } : { selectedEvent }),
+  setHoveredEvent: (hoveredEvent) => {
+    const cur = get().hoveredEvent;
+    if (cur?.event.id !== hoveredEvent?.event.id || cur?.layerId !== hoveredEvent?.layerId) set({ hoveredEvent });
+  },
+  setPointer: (pointer) => set({ pointer }),
+  setEventInfo: (layerId, info) => {
+    const next = { ...get().eventInfo };
+    if (info) next[layerId] = info;
+    else delete next[layerId];
+    // A released layer's selected/hovered events no longer exist on the globe.
+    const sel = get().selectedEvent;
+    const hov = get().hoveredEvent;
+    set({
+      eventInfo: next,
+      ...(info === null && sel?.layerId === layerId ? { selectedEvent: null } : {}),
+      ...(info === null && hov?.layerId === layerId ? { hoveredEvent: null } : {}),
+    });
+  },
 }));

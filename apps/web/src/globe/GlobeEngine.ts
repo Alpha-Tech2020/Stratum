@@ -10,13 +10,16 @@ import {
   Viewer,
 } from "cesium";
 import "cesium/Build/Cesium/Widgets/widgets.css";
+import { COMPARE_COLORS } from "../analysis/scale";
 import type { DataClient } from "../data/client";
+import { seriesStore } from "../data/runtime";
 import type { BBox, LayerManifest } from "../data/types";
-import { useStratum } from "../state/store";
-import { flyHome, flyToBBox, HOME } from "./camera";
+import { useStratum, type SelectedEvent } from "../state/store";
+import { flyHome, flyToBBox, HOME, flyToPoint } from "./camera";
 import { LayerManager } from "./layers/LayerManager";
 import { createRenderer } from "./layers/registry";
-import { isEntityRenderer } from "./layers/types";
+import { EntityPolygonLayerRenderer } from "./layers/EntityPolygonLayerRenderer";
+import { isAnalysisRenderer, isEntityRenderer, isEventRenderer, type AnalysisSync } from "./layers/types";
 import { CanvasInput } from "./pointerInput";
 
 // STRATUM runs without Cesium ion. Clear the default token so nothing is requested from ion.
@@ -79,6 +82,8 @@ export class GlobeEngine {
       // must not erase the coordinates of the tap it just made.
       onHoverLeave: () => {
         useStratum.getState().setHovered(null);
+        useStratum.getState().setHoveredEvent(null);
+        useStratum.getState().setPointer(null);
         useStratum.getState().setCursor(null);
       },
       // GPU memory pressure (common on mobile Safari) can drop the WebGL context. Report
@@ -118,12 +123,19 @@ export class GlobeEngine {
           {
             client: this.client,
             onEntities: (layerId, data) => store().addEntities(layerId, data.entities, data.observations),
+            series: seriesStore,
+            polygons: (layerId, signal) => this.polygonRenderer(layerId, signal),
+            state: () => analysisState(),
+            onEventInfo: (layerId, info) => store().setEventInfo(layerId, info),
           },
           signal,
         ),
       attach: async (r, onStatus, signal) => {
         await r.attach(this.viewer, onStatus, signal);
-        if (isEntityRenderer(r)) r.setHighlight(store().hoveredId, store().selectedId);
+        if (isEntityRenderer(r)) {
+          r.setHighlight(store().hoveredId, store().selectedId);
+          if (r instanceof EntityPolygonLayerRenderer) r.setCompared(compareColors());
+        }
       },
       report: (id, status, message) => store().setLayer(id, { status, message }),
       current: (id) => store().layers[id],
@@ -150,7 +162,22 @@ export class GlobeEngine {
         }
         if (s.hoveredId !== prev.hoveredId || s.selectedId !== prev.selectedId) {
           for (const [, r] of this.layers.loaded()) if (isEntityRenderer(r)) r.setHighlight(s.hoveredId, s.selectedId);
-          scene.canvas.style.cursor = s.hoveredId ? "pointer" : "";
+        }
+        if (s.hoveredId !== prev.hoveredId || s.hoveredEvent !== prev.hoveredEvent) {
+          scene.canvas.style.cursor = s.hoveredId || s.hoveredEvent ? "pointer" : "";
+        }
+        if (s.compare !== prev.compare) {
+          const colors = compareColors();
+          for (const [, r] of this.layers.loaded()) if (r instanceof EntityPolygonLayerRenderer) r.setCompared(colors);
+        }
+        if (
+          s.indicator !== prev.indicator || s.scale !== prev.scale || s.time.year !== prev.time.year ||
+          s.seriesVersion !== prev.seriesVersion || s.seismic !== prev.seismic || s.compare !== prev.compare ||
+          s.selectedEvent !== prev.selectedEvent || s.hoveredEvent !== prev.hoveredEvent
+        ) {
+          const a = analysisState();
+          for (const [, r] of this.layers.loaded()) if (isAnalysisRenderer(r)) r.sync(a);
+          scene.requestRender();
         }
       }),
     );
@@ -169,17 +196,35 @@ export class GlobeEngine {
     return this.layers.ensure(id);
   }
 
-  private pickEntity(pos: Cartesian2): string | null {
+  /** Load (if needed) a polygon layer, e.g. the geometry a choropleth recolours. */
+  private async polygonRenderer(layerId: string, signal?: AbortSignal): Promise<EntityPolygonLayerRenderer> {
+    await this.layers.ensure(layerId);
+    signal?.throwIfAborted();
+    for (const [id, r] of this.layers.loaded()) if (id === layerId && r instanceof EntityPolygonLayerRenderer) return r;
+    throw new Error(`geometry layer ${layerId} is not available`);
+  }
+
+  private pick(pos: Cartesian2): { entity: string | null; event: SelectedEvent | null } {
     const picked = this.viewer.scene.pick(pos);
-    if (!picked) return null;
+    if (!picked) return { entity: null, event: null };
     const visible = useStratum.getState().layers;
     for (const [id, r] of this.layers.loaded()) {
-      if (isEntityRenderer(r) && visible[id]?.visible) {
-        const eid = r.entityIdFromPick(picked);
-        if (eid) return eid;
+      if (isEventRenderer(r) && visible[id]?.visible) {
+        const ev = r.eventFromPick(picked);
+        if (ev) return { entity: null, event: { layerId: id, event: ev } };
       }
     }
-    return null;
+    for (const [, r] of this.layers.loaded()) {
+      if (isEntityRenderer(r) && r.isShown()) {
+        const eid = r.entityIdFromPick(picked);
+        if (eid) return { entity: eid, event: null };
+      }
+    }
+    return { entity: null, event: null };
+  }
+
+  private pickEntity(pos: Cartesian2): string | null {
+    return this.pick(pos).entity;
   }
 
   private processMove() {
@@ -194,7 +239,10 @@ export class GlobeEngine {
       const c = Cartographic.fromCartesian(cart);
       store.setCursor({ lon: CMath.toDegrees(c.longitude), lat: CMath.toDegrees(c.latitude) });
     } else store.setCursor(null);
-    store.setHovered(cart ? this.pickEntity(pos) : null);
+    const hit = cart ? this.pick(pos) : { entity: null, event: null };
+    store.setHoveredEvent(hit.event);
+    store.setHovered(hit.event ? null : hit.entity);
+    store.setPointer(hit.entity || hit.event ? { x: pos.x, y: pos.y } : null);
   }
 
   private cursorAt(pos: Cartesian2) {
@@ -205,8 +253,14 @@ export class GlobeEngine {
   }
 
   private handleClick(pos: Cartesian2) {
-    const id = this.pickEntity(pos);
+    const hit = this.pick(pos);
     const store = useStratum.getState();
+    if (hit.event) {
+      if (this.input.isTouch) store.setCursor(this.cursorAt(pos));
+      store.setSelectedEvent(hit.event);
+      return;
+    }
+    const id = hit.entity;
     if (this.input.isTouch) {
       // On touch, the status bar shows the tapped location, and a double tap on the
       // same entity frames it (mirrors double-click on desktop).
@@ -229,6 +283,10 @@ export class GlobeEngine {
     if (box) flyToBBox(this.viewer, box);
   }
 
+  flyToLocation(lon: number, lat: number) {
+    flyToPoint(this.viewer, lon, lat);
+  }
+
   home() {
     flyHome(this.viewer);
   }
@@ -242,6 +300,21 @@ export class GlobeEngine {
     this.handler.destroy();
     if (!this.viewer.isDestroyed()) this.viewer.destroy();
   }
+}
+
+/** Snapshot of the state analysis renderers follow. */
+function analysisState(): AnalysisSync {
+  const s = useStratum.getState();
+  return {
+    indicator: s.indicator, scale: s.scale, year: s.time.year, seriesVersion: s.seriesVersion, seismic: s.seismic,
+    compare: s.compare, selectedEventId: s.selectedEvent?.event.id ?? null, hoveredEventId: s.hoveredEvent?.event.id ?? null,
+  };
+}
+
+/** Border colours of countries in the comparison workspace (by their stable slot). */
+function compareColors(): Map<string, string> {
+  const { compare, compareSlots } = useStratum.getState();
+  return new Map(compare.map((id) => [id, COMPARE_COLORS[compareSlots[id] ?? 0]!]));
 }
 
 let engine: GlobeEngine | null = null;

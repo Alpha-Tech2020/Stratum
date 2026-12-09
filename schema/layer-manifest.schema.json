@@ -106,7 +106,9 @@
             "xyz",
             "wmts",
             "geojson",
-            "stratum-entities"
+            "stratum-entities",
+            "stratum-series",
+            "stratum-events"
           ]
         },
         "url": {
@@ -152,6 +154,81 @@
         },
         "observations_path": {
           "type": "string"
+        },
+        "adapter": {
+          "enum": [
+            "usgs-earthquake-geojson"
+          ],
+          "description": "Client-side adapter that converts a remote feed into STRATUM records (remote_client layers)."
+        },
+        "geometry_layer": {
+          "$ref": "common.schema.json#/$defs/slug",
+          "description": "Layer whose entity geometry a choropleth recolours (geometry is not duplicated)."
+        },
+        "variables": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.]*$"
+          }
+        },
+        "partitions": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Independently loadable parts of the layer. Clients fetch only the partitions they need (by variable or time range). Each path must be listed in provenance.artefacts with the same role, so every partition is hash-checked.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "path",
+              "role"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string"
+              },
+              "role": {
+                "enum": [
+                  "series",
+                  "events"
+                ]
+              },
+              "variable": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_.]*$"
+              },
+              "start": {
+                "$ref": "common.schema.json#/$defs/date_or_datetime"
+              },
+              "end": {
+                "$ref": "common.schema.json#/$defs/date_or_datetime"
+              },
+              "records": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Observations (non-null cells) or events in the partition."
+              },
+              "entities": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Entities with at least one observation."
+              },
+              "first_observation": {
+                "type": "string",
+                "description": "Earliest time with any observation."
+              },
+              "last_observation": {
+                "type": "string",
+                "description": "Latest time with any observation."
+              }
+            }
+          }
         }
       }
     },
@@ -292,6 +369,86 @@
               }
             }
           }
+        },
+        "entity_matching": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "method",
+            "matched",
+            "unmatched"
+          ],
+          "description": "How source codes were joined to STRATUM entities. Unmatched codes are listed, never silently dropped.",
+          "properties": {
+            "method": {
+              "type": "string"
+            },
+            "matched": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "excluded_aggregates": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "overrides": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "code",
+                  "entity_id",
+                  "reason"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "entity_id": {
+                    "$ref": "common.schema.json#/$defs/entity_id"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "unmatched": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "code",
+                  "name",
+                  "reason"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "query": {
+          "type": "object",
+          "description": "Parameters of the upstream query that produced the inputs (e.g. date range, minimum magnitude).",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
         }
       }
     },
@@ -399,6 +556,55 @@
           "encoding": {
             "required": [
               "url"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "encoding": {
+            "properties": {
+              "format": {
+                "enum": [
+                  "stratum-series",
+                  "stratum-events"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "encoding": {
+            "required": [
+              "partitions"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "encoding": {
+            "properties": {
+              "format": {
+                "const": "stratum-series"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "encoding": {
+            "required": [
+              "partitions",
+              "variables",
+              "geometry_layer"
             ]
           }
         }
