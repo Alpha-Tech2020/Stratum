@@ -1,5 +1,5 @@
 import {
-  Cartesian2, Cartesian3, Color, HorizontalOrigin, LabelCollection, LabelStyle, NearFarScalar, PointPrimitiveCollection,
+  Cartesian2, Cartesian3, Color, DistanceDisplayCondition, HorizontalOrigin, LabelCollection, LabelStyle, PointPrimitiveCollection,
   VerticalOrigin, type PointPrimitive, type Viewer,
 } from "cesium";
 import type { EntityLayerData } from "../../data/client";
@@ -47,7 +47,7 @@ export class InfrastructurePointLayerRenderer implements EntityLayerRenderer {
           position: pos, text: e.name, font: "11px ui-sans-serif, system-ui, sans-serif", fillColor: Color.fromCssColorString("#e6ebf0"),
           outlineColor: Color.fromCssColorString("#05070a"), outlineWidth: 3, style: LabelStyle.FILL_AND_OUTLINE,
           horizontalOrigin: HorizontalOrigin.LEFT, verticalOrigin: VerticalOrigin.CENTER, pixelOffset: new Cartesian2(10, 0),
-          translucencyByDistance: new NearFarScalar(2e6, 1, 2.5e7, 0.6), id: e.id,
+          distanceDisplayCondition: new DistanceDisplayCondition(0, 1.1e7), id: e.id, // names collide when zoomed out; hover still shows them
         });
       }
     }
