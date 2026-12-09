@@ -207,3 +207,22 @@ def test_chokepoint_periods_and_no_country_assignment():
     coords[0]["label"] = "Somewhere else"
     with pytest.raises(ValueError, match="review the curated list"):
         infrastructure.transform_chokepoints(eia_page(), coords)
+
+
+def test_fips_crosswalk_overrides_only_blank_codes():
+    from stratum_pipelines.entity_registry import fips_crosswalk
+
+    def f(a3: str, name: str, fips: str) -> dict:
+        return {"properties": {"ADM0_A3": a3, "NAME": name, "FIPS_10": fips}}
+
+    raw = {"features": [f("NOR", "Norway", "-99"), f("PSX", "Palestine", "-99"), f("FRA", "France", "FR"),
+                        f("SOL", "Somaliland", "-99"), f("CUW", "Curaçao", "NT"), f("SXM", "Sint Maarten", "NT")]}
+    known = {f"adm0:ne:{x}" for x in ("NOR", "PSX", "FRA", "SOL", "CUW", "SXM")}
+    cw = fips_crosswalk(raw, known)
+    assert cw["mappings"]["NO"] == "adm0:ne:NOR"
+    assert cw["mappings"]["WE"] == cw["mappings"]["GZ"] == "adm0:ne:PSX"
+    assert cw["mappings"]["FR"] == "adm0:ne:FRA"
+    # a unit with no FIPS code of its own stays unmatched; shared codes stay ambiguous
+    assert [u["code"] for u in cw["unmatched"]] == ["SOL"]
+    assert [a["code"] for a in cw["ambiguous"]] == ["NT"]
+    assert "reviewed" in cw["method"]

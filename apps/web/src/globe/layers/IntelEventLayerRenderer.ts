@@ -63,6 +63,8 @@ export class IntelEventLayerRenderer implements AnalysisRenderer, IntelLayerRend
   private last?: AnalysisSync;
   private onStatus?: StatusSink;
   private statusKey = "";
+  /** What the last draw put on the globe (diagnostics and tests). */
+  summary = { points: 0, rings: 0, clusters: 0, countryMarkers: 0, countryRecords: 0, unplaced: 0, records: 0 };
   private destroyed = false;
   private height = Number.NaN;
   private cell = -1;
@@ -114,7 +116,8 @@ export class IntelEventLayerRenderer implements AnalysisRenderer, IntelLayerRend
       st.loading > 0 ? ["loading"]
         : st.failed.length ? ["degraded", `${st.failed.length} partition(s) failed: ${st.failed[0]!.error}`]
           : st.outOfCoverage && ext ? ["ready", `No data in this window (covers ${ext.from} – ${this.manifest.temporal.end})`]
-            : ["ready"];
+            : this.summary.unplaced > 0 ? ["ready", `${this.summary.unplaced} record(s) with no mappable location are listed in the feed only`]
+              : ["ready"];
     const key = next.join("|");
     if (key === this.statusKey) return;
     this.statusKey = key;
@@ -141,12 +144,17 @@ export class IntelEventLayerRenderer implements AnalysisRenderer, IntelLayerRend
       return;
     }
     const a = this.opacity;
+    const sum = { points: 0, rings: 0, clusters: 0, countryMarkers: 0, countryRecords: 0, unplaced: 0, records: events.length };
+    this.summary = sum;
     const byCountry = new Map<string, number>();
     const located: { lon: number; lat: number; idx: number }[] = [];
     events.forEach((e, i) => {
+      const cid = e.location.country_id;
       if (e.location.precision === "country") {
-        if (e.location.country_id) byCountry.set(e.location.country_id, (byCountry.get(e.location.country_id) ?? 0) + 1);
+        if (cid && this.deps.entityPoint(cid)) byCountry.set(cid, (byCountry.get(cid) ?? 0) + 1);
+        else sum.unplaced++;
       } else if (e.location.point) located.push({ lon: e.location.point[0], lat: e.location.point[1], idx: i });
+      else sum.unplaced++;
     });
     const selected = new Set([s.selectedIntelId, s.hoveredIntelId].filter(Boolean));
     for (const c of clusterPoints(located, this.cell)) {
@@ -155,6 +163,7 @@ export class IntelEventLayerRenderer implements AnalysisRenderer, IntelLayerRend
         continue;
       }
       const n = c.members.length;
+      sum.clusters++;
       const pos = Cartesian3.fromDegrees(c.lon, c.lat, LIFT);
       const id: PickId = { k: "c", members: c.members, bbox: c.bbox };
       this.ids.add(id);
@@ -171,8 +180,9 @@ export class IntelEventLayerRenderer implements AnalysisRenderer, IntelLayerRend
       for (const m of c.members) if (selected.has(events[m]!.id)) this.addEvent(events[m]!, m, a, true);
     }
     for (const [countryId, count] of byCountry) {
-      const p = this.deps.entityPoint(countryId);
-      if (!p) continue;
+      const p = this.deps.entityPoint(countryId)!;
+      sum.countryMarkers++;
+      sum.countryRecords += count;
       this.labels.add({
         position: Cartesian3.fromDegrees(p[0], p[1], LIFT), text: `${count}`, font: "11px ui-monospace, Menlo, monospace",
         fillColor: NEUTRAL.withAlpha(a), showBackground: true, backgroundColor: DARK.withAlpha(0.8 * a),
@@ -182,12 +192,15 @@ export class IntelEventLayerRenderer implements AnalysisRenderer, IntelLayerRend
         id: this.track({ k: "n", countryId, count }),
       });
     }
+    this.reportStatus();
     this.viewer?.scene.requestRender();
   }
 
   private addEvent(e: IntelEvent, i: number, a: number, highlighted: boolean) {
     const color = Color.fromCssColorString(categoryColor(e.category));
     const area = AREA_PRECISIONS.has(e.location.precision);
+    if (area) this.summary.rings++;
+    else this.summary.points++;
     const id = this.track({ k: "e", i });
     this.points!.add({
       position: Cartesian3.fromDegrees(e.location.point![0], e.location.point![1], LIFT),

@@ -349,3 +349,54 @@ records whose schema is a flat object (`properties`, `required`,
 damaged records). The integrity tests damage a copy of the catalogue that leaves out the
 three largest layers; the committed catalogue is still checked in full.
 **Consequences.** `stratum-data validate` takes ~16 s for the full catalogue.
+
+## ADR-031 Event window independent of the annual cursor (2026-12-09)
+**Context.** Phase 2 has one annual cursor (`time.year`) shared by indicators, profiles
+and comparison. Event data is daily and comes in datasets with very different spans
+(seven days of GDELT, ten months of UCDP candidates, two years of GED).
+**Decision.** A second, explicit time state `intelTime`: a half-open UTC window
+`[from, to)` at day, ISO week (Monday start), month or year resolution, with a *latest*
+mode that follows the most recent data of the shown datasets, stepping, and playback
+that stops at the end of coverage. Records match a window when their occurrence
+interval (from `occurred` and its precision: a month-precision date covers the month)
+overlaps it. The annual cursor is untouched; the two are never silently linked.
+Partitions are loaded per window by `IntelEventStore` (outside React state): moving
+the window aborts loads that are no longer wanted and keeps at most four other
+partitions per dataset (LRU).
+**Consequences.** Events never pretend to be annual observations, and one month of
+UCDP is one ~200 KB request. A window outside a dataset's coverage says so instead of
+showing an empty map.
+
+## ADR-032 Event display: categories, clusters and country-level counts; no scores (2026-12-09)
+**Decision.** One globe renderer for every `stratum-intel-events` layer. Colour is the
+STRATUM category (no ordering by severity, conflict not brighter or larger). Exact,
+near and settlement locations are filled points; district, province, approximate and
+international locations are hollow rings (the point is representative). Country-level
+records are never drawn as points: they appear as a count label per country, and
+clicking it opens the feed filtered to that country. Records with no placeable location
+are listed in the feed only and counted in the layer status. Nearby points merge into
+neutral count clusters on a screen-scale grid (cell size follows camera height); a
+cluster's size is a record count. The feed is chronological (newest first) and
+virtualised (fixed 62 px rows, only visible rows in the DOM). Filters (category,
+evidence status, location country, linked entity, text) are shared by the globe, feed
+and workspace. Counts are always labelled as records, never as risk, severity or
+stability, and no numerical confidence or score is computed anywhere.
+**Consequences.** Uncertain locations cannot be mistaken for precise ones, and a
+year of records stays responsive. Clusters hide individual categories when zoomed out
+(the tooltip says when a cluster is mixed).
+
+## ADR-033 Profiles and investigation read reference datasets lazily (2026-12-09)
+**Decision.** The country Geopolitics tab and the Investigate workspace read the
+bundled reference datasets (UCDP monthly counts, memberships, one country's voting
+partition, ports) through small cached loaders (`intel/reference.ts`) on first use,
+with retry after failure; nothing is fetched at startup. The Investigate workspace
+uses the existing comparison set (up to four countries) rather than a second
+selection, so Compare and Investigate always agree. World Bank indicators appear there
+as *context* with an explicit "context, not causation" note; datasets with different
+scope (UCDP, GDELT) are shown side by side but never summed or ranked against each
+other. Infrastructure is selectable and inspectable as entities (ports, chokepoints)
+with no invented capacity or ranking.
+**Consequences.** Opening a profile costs at most ~80 KB of extra data. The FIPS 10-4
+crosswalk adds reviewed codes where Natural Earth leaves FIPS blank (Norway, Israel,
+Palestine, South Sudan), following the WDI `XKX` precedent (ADR-025); units with no FIPS
+code of their own stay unmatched.

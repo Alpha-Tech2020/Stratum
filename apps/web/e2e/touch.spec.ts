@@ -154,3 +154,35 @@ test("touch: indicator, profile tabs, chart readout and comparison by tap", asyn
   await page.waitForTimeout(800);
   await page.screenshot({ path: `e2e/.results/${info.project.name}-compare.png` });
 });
+
+test("touch: intelligence feed, event inspector and geopolitics tab by tap", async ({ page }, info) => {
+  test.setTimeout(240_000);
+  await ready(page);
+  const S = () => page.evaluate(() => {
+    const s = (window as unknown as Win).__stratum!.store.getState();
+    return { leftPanel: s.leftPanel, selectedIntel: s.selectedIntel?.event.id ?? null, status: s.layers["ucdp-candidate-events"]?.status, selectedId: s.selectedId };
+  });
+  await page.getByTestId("rail-intel").tap();
+  const panel = page.getByTestId("intel-panel");
+  await panel.locator('[data-layer-id="ucdp-candidate-events"] input').tap();
+  await expect.poll(async () => (await S()).status).toBe("ready");
+  // controls are touch-sized
+  for (const name of ["Previous window", "Latest"]) {
+    const b = (await panel.getByRole("button", { name }).boundingBox())!;
+    expect(b.height).toBeGreaterThanOrEqual(30);
+  }
+  const row = page.locator(".feed-row").first();
+  await expect(row).toBeVisible();
+  expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await row.tap();
+  await expect.poll(async () => (await S()).selectedIntel).toMatch(/^ucdp-candidate:/);
+  const insp = page.getByTestId("intel-inspector");
+  await expect(insp).toBeVisible();
+  // compact: selecting closes the overlay panel so the sheet and globe are usable
+  if (info.project.name === "ipad-portrait") await expect.poll(async () => (await S()).leftPanel).toBeNull();
+  await insp.getByRole("button", { name: "Country profile" }).tap();
+  await expect.poll(async () => (await S()).selectedId).toMatch(/^adm0:ne:/);
+  const sheet = page.getByRole("complementary", { name: "Inspector" });
+  await sheet.getByRole("tab", { name: "Geopolitics" }).tap();
+  await expect(sheet.getByTestId("geo-counts")).toContainText(/UCDP GED/);
+});

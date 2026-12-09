@@ -116,3 +116,21 @@ describe("EntityRegistry", () => {
     expect(reg.search("x govt").map((e) => e.id)).toEqual(["actor:ucdp:3"]);
   });
 });
+
+describe("yearlyCounts", () => {
+  it("sums monthly counts by year and category, keeping zero years", async () => {
+    const { yearlyCounts } = await import("./reference");
+    const doc = {
+      layer_id: "x", key: "monthly", resolution: "month" as const,
+      times: ["2020-01", "2020-02", "2021-01", "2022-12"],
+      categories: [{ id: "a", label: "A" }, { id: "b", label: "B" }],
+      counts: { "adm0:ne:AAA": [[0, 0, 2], [1, 0, 3], [1, 1, 1], [3, 1, 4]] as [number, number, number][] },
+      data_class: "observed" as const, source_id: "s", definition: "d",
+    };
+    const y = yearlyCounts(doc, "adm0:ne:AAA");
+    expect(y.years).toEqual([2020, 2021, 2022]);
+    expect(y.byCat).toEqual([[5, 0, 0], [1, 0, 4]]);
+    expect(y.total).toEqual([6, 0, 4]);
+    expect(yearlyCounts(doc, "adm0:ne:ZZZ").total).toEqual([0, 0, 0]);
+  });
+});

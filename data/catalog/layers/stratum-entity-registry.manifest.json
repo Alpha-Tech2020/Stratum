@@ -15,7 +15,7 @@
         "key": "crosswalks",
         "path": "processed/stratum-entity-registry/crosswalks.json",
         "role": "crosswalks",
-        "records": 769
+        "records": 774
       },
       {
         "key": "actors",
@@ -125,8 +125,8 @@
     "artefacts": [
       {
         "path": "processed/stratum-entity-registry/crosswalks.json",
-        "sha256": "f0d6e397b89835d1d09f4788f8542b5ad99833e96d772da26b3aae2a4230878f",
-        "bytes": 23825,
+        "sha256": "de7775dc2345b73331f2ee7838d0f79f1ad71f30792cbd81cc2e680db441bdf8",
+        "bytes": 23662,
         "role": "crosswalks"
       },
       {

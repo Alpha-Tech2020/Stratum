@@ -4,7 +4,11 @@ A geospatial intelligence, global-systems analysis and scenario-simulation platf
 3D globe is the primary analytical workspace. Every dataset carries source, licence,
 retrieval time and an explicit data class (observed, estimated, reference or simulated).
 
-**Status: Phase 2 (Global Data Intelligence) complete.** Interactive ion-free globe,
+**Status: Phase 3 (Geopolitical Intelligence) implemented, in review.** Conflict and
+reported events (UCDP, GDELT) on a daily event window, an intelligence feed and event
+inspector, country geopolitics (event counts, memberships, UN voting agreement), ports
+and oil chokepoints, and an investigation workspace, all from static bundled data.
+Phase 2 (Global Data Intelligence): interactive ion-free globe,
 Natural Earth country entities, World Bank indicators (1990–2025) as choropleths with a
 shared annual timeline, country profiles, 2–4 country comparison, USGS earthquakes
 (cached snapshot and live feed), a searchable catalogue, a validated and reproducible
@@ -58,7 +62,7 @@ pnpm build            # typecheck + production build (apps/web/dist) + no-test-h
 pnpm test:e2e         # e2e build (apps/web/dist-e2e) + Playwright browser tests
 ```
 
-Browser test projects: `desktop` (smoke, layer lifecycle and Phase 2 analysis), plus `ipad-portrait` and
+Browser test projects: `desktop` (smoke, layer lifecycle, Phase 2 analysis and Phase 3 intelligence), plus `ipad-portrait` and
 `ipad-landscape`, which use Chromium with touch emulation. These test touch handling and
 layout, **not** Safari. They run against a separate e2e build that includes the
 `window.__stratum` test hook; production builds never do.
@@ -80,6 +84,9 @@ an e2e build. Tests use software WebGL (SwiftShader), so no GPU is needed.
 - **Timeline:** one annual cursor shared by the globe, legend, profile and comparison. Step between observation years or play at 0.5×–4×. Values are never interpolated.
 - **Country profile:** select a country for Overview, Economy, Demographics, Environment, Trends and Sources. Calculated figures (changes, growth rates, per-person values) are tagged as calculated.
 - **Comparison:** **Compare** on two to four countries, then **Comparison** for side-by-side values, differences, multi-series or indexed charts; the countries are outlined on the globe.
+- **Intelligence:** show an event dataset (UCDP GED, UCDP 2026 preliminary, GDELT reported events), pick a day, week, month or year window (UTC; **Latest** follows the newest data) and filter by category, evidence status, country, linked entity or text. The feed lists records newest first; a record opens the inspector with its dates and their precision, location precision, entities, sources, merged duplicates and related records. On the globe, filled points are precise locations, hollow rings are areas, numbered circles are clusters, and boxed numbers are records known only to the country.
+- **Geopolitics (country profile):** UCDP event counts per year (records, not severity), records in the current window, organisation memberships, UN General Assembly voting agreement by session (not an alliance), ports and source coverage.
+- **Investigate:** for up to four countries, UCDP counts over time with a table, records per dataset in the event window, and a World Bank indicator as context (not causation).
 - **Catalogue:** search indicators and layers for definitions, units, coverage, licences and freshness.
 - **Sources & licences:** the source register and the licence register.
 

@@ -4207,44 +4207,44 @@
     "artefacts": [
       {
         "path": "processed/gdelt-events-7d/2026-12-02.json",
-        "sha256": "b739743977785701d13fdacc1375694bd36c3091a8518ceb466c957cb6ab5905",
-        "bytes": 131590,
+        "sha256": "f0d33098e4dac16a6602419d7c0026182f522bc04e1011ae14bc3f4f25ae6b7f",
+        "bytes": 131897,
         "role": "intel-events"
       },
       {
         "path": "processed/gdelt-events-7d/2026-12-03.json",
-        "sha256": "27ec6cf5d40ceb7aa0e3ae3f15dd26997cb9c1fad287cf8ac776b4cf5ee27654",
-        "bytes": 135548,
+        "sha256": "0da631fdc28fab3a1320f581b0c19cc4fb3dc9ce7bfeb9add1b808e59fd4feec",
+        "bytes": 135882,
         "role": "intel-events"
       },
       {
         "path": "processed/gdelt-events-7d/2026-12-04.json",
-        "sha256": "55676fc6f89d1c0e014557df174d7dc1428355f81c8e51ac572eecbefa962949",
-        "bytes": 135088,
+        "sha256": "e8bd6fac27db9c47db351ce6e9de20c8f5b165e7e0b40ce1b2c18e32f5f9b263",
+        "bytes": 135093,
         "role": "intel-events"
       },
       {
         "path": "processed/gdelt-events-7d/2026-12-05.json",
-        "sha256": "01fd33f8f8ad3a0732706f889df8af414530325df7afdceda880782857eae6b3",
-        "bytes": 104975,
+        "sha256": "3c1334a8e7653db95ce6bfbf2f467b9f7e62c4614acadb542fd6f5518f62be83",
+        "bytes": 105125,
         "role": "intel-events"
       },
       {
         "path": "processed/gdelt-events-7d/2026-12-06.json",
-        "sha256": "689662df737c9efe2feef43766f64f51e6b536a266c159e8d2ac788ba6b98a4c",
-        "bytes": 69859,
+        "sha256": "7308843de69335b20dafeb337f415c4d45fd32fea9422f91765d727de7097ac1",
+        "bytes": 69049,
         "role": "intel-events"
       },
       {
         "path": "processed/gdelt-events-7d/2026-12-07.json",
-        "sha256": "d4b909af03450cabe7472f2f6a7379ecd0e7f3074e27b1b84d3af9474f646570",
-        "bytes": 104514,
+        "sha256": "38abed0e10cbbc367e988401d058fcf262c2ff1ab19600fe8a3324093c44ba4d",
+        "bytes": 104617,
         "role": "intel-events"
       },
       {
         "path": "processed/gdelt-events-7d/2026-12-08.json",
-        "sha256": "dcd0bb0746c0c8f5e4bf5fb4cc73e8c0f01a2a70d35116a51ad4f23f32c4a5d1",
-        "bytes": 144237,
+        "sha256": "ad04e3debe561637b948a4f44f2469389529c640c121738c1894b6b3c4f7bc4a",
+        "bytes": 144346,
         "role": "intel-events"
       }
     ]

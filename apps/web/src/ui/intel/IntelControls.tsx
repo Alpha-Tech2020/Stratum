@@ -59,6 +59,7 @@ export function IntelDatasets() {
 
 function DatasetStatus({ m }: { m: LayerManifest }) {
   const window = useStratum((s) => s.intelTime.window);
+  const message = useStratum((s) => (s.layers[m.id]?.status === "ready" ? s.layers[m.id]?.message : undefined));
   const st = intelStore.status(m);
   if (st.outOfCoverage) return <span className="st-muted"> · no data in this window</span>;
   if (st.failed.length)
@@ -69,7 +70,7 @@ function DatasetStatus({ m }: { m: LayerManifest }) {
       </span>
     );
   if (st.loading) return <span className="st-loading"> · loading {st.loading} of {st.wanted}</span>;
-  return null;
+  return message ? <span className="st-muted"> · {message}</span> : null;
 }
 
 /** Event window: resolution, step, latest, play. Independent of the annual indicator year. */

@@ -35,7 +35,8 @@ function LayerRow({ m }: { m: LayerManifest }) {
       : ls.status === "error" ? "Unavailable"
         : ls.status === "degraded" ? "Partial"
           : ls.status === "idle" && !ls.visible ? "Not loaded"
-            : null;
+            : ls.status === "ready" && ls.visible && ls.message ? "Shown"
+              : null;
   return (
     <li className={`layer ${ls.visible ? "" : "off"}`} data-layer-id={m.id}>
       <div className="layer-head">

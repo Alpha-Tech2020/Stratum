@@ -57,6 +57,17 @@ def _clean(v: Any) -> str | None:
     return None if s in ("", "-99", "-099") else s
 
 
+# Reviewed FIPS 10-4 codes for units whose Natural Earth FIPS_10 is blank (-99). Only
+# codes defined in FIPS 10-4 (and its successor, the NGA GEC list) for the same territory
+# are added; a unit with no FIPS code of its own (e.g. Somaliland, N. Cyprus) stays unmatched.
+FIPS_OVERRIDES: dict[str, list[str]] = {
+    "NOR": ["NO"],        # Norway
+    "ISR": ["IS"],        # Israel
+    "PSX": ["WE", "GZ"],  # West Bank, Gaza Strip: two FIPS codes, one Natural Earth unit (Palestine)
+    "SDS": ["OD"],        # South Sudan (code added in 2011)
+}
+
+
 def fips_crosswalk(raw_ne: dict[str, Any], known: set[str]) -> dict[str, Any]:
     by_code: dict[str, list[str]] = defaultdict(list)
     names: dict[str, str] = {}
@@ -66,6 +77,11 @@ def fips_crosswalk(raw_ne: dict[str, Any], known: set[str]) -> dict[str, Any]:
         eid = f"adm0:ne:{p['ADM0_A3']}"
         code = _clean(p.get("FIPS_10"))
         if eid not in known:
+            continue
+        if code is None and p["ADM0_A3"] in FIPS_OVERRIDES:
+            for c in FIPS_OVERRIDES[p["ADM0_A3"]]:
+                by_code[c].append(eid)
+                names[c] = p["NAME"]
             continue
         if code is None:
             unmatched.append({"code": p["ADM0_A3"], "name": p["NAME"], "reason": "Natural Earth gives no FIPS 10-4 code for this unit"})
@@ -81,7 +97,8 @@ def fips_crosswalk(raw_ne: dict[str, Any], known: set[str]) -> dict[str, Any]:
                               "reason": "Natural Earth assigns this FIPS code to more than one unit"})
     return {"scheme": "fips_10_4", "label": "FIPS 10-4 country code (used by GDELT for event locations)",
             "source_id": "natural-earth-vector",
-            "method": "Natural Earth v5.1.2 FIPS_10 column of each Admin-0 unit. Codes assigned to several units are ambiguous.",
+            "method": ("Natural Earth v5.1.2 FIPS_10 column of each Admin-0 unit, plus reviewed FIPS 10-4 codes where Natural Earth "
+                       "leaves it blank (NO Norway, IS Israel, WE/GZ Palestine, OD South Sudan). Codes assigned to several units are ambiguous."),
             "mappings": mappings, "ambiguous": ambiguous, "unmatched": sorted(unmatched, key=lambda u: u["code"])}
 
 

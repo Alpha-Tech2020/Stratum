@@ -19,6 +19,7 @@ import { flyHome, flyToBBox, HOME, flyToPoint } from "./camera";
 import { LayerManager } from "./layers/LayerManager";
 import { createRenderer } from "./layers/registry";
 import { EntityPolygonLayerRenderer } from "./layers/EntityPolygonLayerRenderer";
+import { IntelEventLayerRenderer } from "./layers/IntelEventLayerRenderer";
 import { isAnalysisRenderer, isEntityRenderer, isEventRenderer, isIntelRenderer, type AnalysisSync, type IntelPick } from "./layers/types";
 import { CanvasInput } from "./pointerInput";
 
@@ -206,6 +207,12 @@ export class GlobeEngine {
   }
 
   /** Load (if needed) a polygon layer, e.g. the geometry a choropleth recolours. */
+  /** Summary of an intelligence layer's last draw (tests and diagnostics), or null if not loaded. */
+  intelSummary(layerId: string): IntelEventLayerRenderer["summary"] | null {
+    for (const [id, r] of this.layers.loaded()) if (id === layerId && r instanceof IntelEventLayerRenderer) return { ...r.summary };
+    return null;
+  }
+
   private async polygonRenderer(layerId: string, signal?: AbortSignal): Promise<EntityPolygonLayerRenderer> {
     await this.layers.ensure(layerId);
     signal?.throwIfAborted();

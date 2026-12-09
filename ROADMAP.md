@@ -69,10 +69,24 @@ Static-first (ADR-018); design in ARCHITECTURE.md §8, ADR-019 to ADR-024.
 - Tile proxy and cache for remote imagery
 - Would need a hosting decision (and approval if paid) before any work
 
-## Phase 3: Geopolitical Intelligence Engine
-- Disputed areas and boundary lines (Natural Earth point-of-view variants), memberships (relationships), conflict events (UCDP)
-- Country dossiers assembled from observations, events and relationships, every item cited
-- Comparison of two entities; regional aggregation
+## Phase 3: Geopolitical Intelligence ✅ (2026-12-09, PR pending review)
+Design in ARCHITECTURE.md §9, ADR-025 to ADR-033.
+- [x] Entity registry with crosswalks (FIPS 10-4, Gleditsch–Ward, CAMEO, Correlates of War); ambiguous and unmatched codes recorded, never guessed
+- [x] Intelligence event schema (`intel-event/1.0`) with evidence and revision status, explicit time and location precision; columnar partitions
+- [x] UCDP GED 26.1 (2024–2025, 55,836 events), UCDP Candidate 2026 (19,027, preliminary), GDELT 2.0 seven-day snapshot (2,652 reported events)
+- [x] UCDP monthly counts 1989–2025; UNGA voting agreement (sessions 70–79); Wikidata memberships of 19 organisations
+- [x] Ports (Natural Earth, 1,081) and oil chokepoints (EIA, 8, estimated volumes)
+- [x] Event window (day/week/month/year, latest, playback) independent of the annual cursor; lazy windowed partitions
+- [x] Event globe layer: categories, clusters, area rings, country-level counts (never points)
+- [x] Intelligence panel: datasets, filters with counts, virtualised feed; event inspector with sources, duplicates vs related records, limitations
+- [x] Country Geopolitics tab; infrastructure inspector; Investigate workspace (counts over time, dataset records, WDI context)
+- Tests: see the PR (pytest, vitest, Playwright desktop and both iPad projects)
+
+**Open items:**
+- Owner's device check of the Phase 3 checklist (DEPLOYMENT.md, items 13–20).
+- UNGA absence handling unverified against raw votes (UNGA-DM unreachable from the build environment).
+- GDELT is a snapshot; a scheduled refresh needs the owner's approval.
+- Not started: disputed-boundary variants, regional aggregation.
 
 ## Phase 4: Economic Engine
 - Bilateral trade flows (relationships, time-bounded), network renderer (arcs), concentration metrics
@@ -91,7 +105,7 @@ Static-first (ADR-018); design in ARCHITECTURE.md §8, ADR-019 to ADR-024.
 
 ## Cross-cutting backlog
 - Generate TS types from schemas (remove hand-mirroring)
-- Move entities out of the reactive store into an entity registry (ARCHITECTURE.md §8.9)
+- Move country entities out of the reactive store into the entity registry (ARCHITECTURE.md §9.4)
 - Sub-annual time series: generalise the year cursor to periods (ADR-019)
 - Code-split Cesium (initial JS bundle is ~4.6 MB, ~1.25 MB gzip)
 - Accessibility pass (keyboard globe navigation, screen-reader summaries of selection)
