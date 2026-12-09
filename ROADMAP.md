@@ -43,7 +43,7 @@ Each phase keeps the globe as the workspace.
 - ~~Verify Blue Marble tiles in a normal network environment~~: confirmed on device, 2026-12-08.
 - Scale smoke test on a real GPU.
 
-## Phase 2: Global Data Intelligence ✅ (2026-12-08; pull request open, not merged)
+## Phase 2: Global Data Intelligence ✅ (2026-12-09, PR #2)
 Static-first (ADR-018); design in ARCHITECTURE.md §8, ADR-019 to ADR-024.
 - [x] Provider adapters (World Bank, USGS), hash-pinned responses with explicit `--update-pins`, identifier crosswalk with overrides and recorded unmatched codes
 - [x] Variable register (`data/registry/variables.json`) and columnar series partitions; event partitions by decade; integrity check covers both
@@ -55,12 +55,13 @@ Static-first (ADR-018); design in ARCHITECTURE.md §8, ADR-019 to ADR-024.
 - [x] USGS earthquakes: cached M6+ snapshot (5,540 events) and live M4.5+ 30-day feed; magnitude and time filters; event inspector; live/cached/unavailable states
 - [x] Searchable catalogue: definitions, units, coverage, sources, licences, freshness, limitations
 - [x] Lazy loading: no historical data at startup (tested)
-- Tests: pytest 76, vitest 65, Playwright 27 (desktop 17, iPad portrait 5, iPad landscape 5)
+- Tests: pytest 76, vitest 65, Playwright 27 (desktop 17, iPad portrait 5, iPad landscape 5); CI green on PR #2
 
 **Open items:**
-- USGS licence page unverified (automated access refused); confirm in a browser.
-- Not yet tested by the owner on the iPad (see DEPLOYMENT.md checklist items 8–12).
-- Scheduled data refresh not set up (needs approval).
+- USGS licence page unverified (automated access refused); kept `unverified` by the owner's decision pending manual verification.
+- [x] Owner's device acceptance test on the iPad Air M3 (PR #2 preview, reported 2026-12-09): 14 checks passed, including the WDI layer, indexed comparison, live earthquakes and both orientations (DEPLOYMENT.md)
+- Scheduled data refresh deferred (owner's decision, 2026-12-09).
+- Owner-approved: the replacement CO2 series `EN.GHG.CO2.MT.CE.AR5` with its methodological disclosure; the CHI and GIB exclusions; the four-minute limit on the portrait touch test (all assertions kept).
 - Candidates not started: geoBoundaries Admin-1, open terrain, higher-resolution imagery.
 
 ### Optional, not required: backend

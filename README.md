@@ -4,7 +4,7 @@ A geospatial intelligence, global-systems analysis and scenario-simulation platf
 3D globe is the primary analytical workspace. Every dataset carries source, licence,
 retrieval time and an explicit data class (observed, estimated, reference or simulated).
 
-**Status: Phase 2 (Global Data Intelligence), in review.** Interactive ion-free globe,
+**Status: Phase 2 (Global Data Intelligence) complete.** Interactive ion-free globe,
 Natural Earth country entities, World Bank indicators (1990–2025) as choropleths with a
 shared annual timeline, country profiles, 2–4 country comparison, USGS earthquakes
 (cached snapshot and live feed), a searchable catalogue, a validated and reproducible
