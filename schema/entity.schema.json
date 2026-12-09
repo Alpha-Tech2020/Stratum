@@ -75,6 +75,21 @@
     "focus_bbox": {
       "$ref": "common.schema.json#/$defs/bbox",
       "description": "Extent of the principal part, for camera framing."
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Other names the entity is known by in sources (not used for automatic merging)."
+    },
+    "location_precision": {
+      "$ref": "common.schema.json#/$defs/geo_precision",
+      "description": "Precision of label_point when it locates a point entity (infrastructure, settlement)."
+    },
+    "attributes": {
+      "type": "object",
+      "description": "Source-provided descriptive attributes, keyed by source field name. Never derived rankings."
     }
   }
 }

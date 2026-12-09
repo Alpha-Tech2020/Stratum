@@ -2,7 +2,6 @@
 
 import json
 
-from stratum_core import validate_catalog
 from stratum_core.paths import data_dir
 from stratum_pipelines.catalog import build_index
 from stratum_pipelines.fetch import sha256_file
@@ -74,8 +73,7 @@ def test_processed_layer_integrity():
 
 
 def test_catalog_index_up_to_date():
-    root = data_dir()
-    validate_catalog(root)
+    root = data_dir()  # build_index runs every check except index freshness itself
     assert json.loads((root / "catalog/index.json").read_text()) == build_index(root)
 
 

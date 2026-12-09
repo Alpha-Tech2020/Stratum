@@ -1,0 +1,158 @@
+{
+  "schema_version": "1.0",
+  "id": "stratum-entity-registry",
+  "title": "Entity registry (actors, organisations, settlements, code crosswalks)",
+  "description": "Stable identifiers beyond countries: 1985 UCDP actors, 19 international organisations (Wikidata), 1251 populated places (Natural Earth 1:50m), and crosswalks from FIPS 10-4, Gleditsch-Ward, Correlates of War and CAMEO country codes to the Natural Earth country ids. Ambiguous and unmatched codes are listed, never dropped. Entities are never merged because their names are similar. Loaded on demand by kind.",
+  "category": "reference",
+  "data_class": "reference",
+  "representation": {
+    "type": "table"
+  },
+  "encoding": {
+    "format": "stratum-entity-registry",
+    "partitions": [
+      {
+        "key": "crosswalks",
+        "path": "processed/stratum-entity-registry/crosswalks.json",
+        "role": "crosswalks",
+        "records": 769
+      },
+      {
+        "key": "actors",
+        "path": "processed/stratum-entity-registry/actors.json",
+        "role": "entities",
+        "records": 1985,
+        "entity_kind": "actor"
+      },
+      {
+        "key": "organisations",
+        "path": "processed/stratum-entity-registry/organisations.json",
+        "role": "entities",
+        "records": 19,
+        "entity_kind": "organisation"
+      },
+      {
+        "key": "localities",
+        "path": "processed/stratum-entity-registry/localities.json",
+        "role": "entities",
+        "records": 1251,
+        "entity_kind": "locality"
+      }
+    ],
+    "limitations": [
+      "UCDP actor names are those used in GED events; UCDP's separate actor dataset (with original-language names) is not yet integrated.",
+      "Wikidata organisation data is community-edited and not independently verified.",
+      "Populated places are Natural Earth's cartographic selection at 1:50m, not a complete gazetteer; they are reference points only and are not used to geolocate events.",
+      "Administrative regions (Admin-1) are not yet in the registry (geoBoundaries is a candidate)."
+    ]
+  },
+  "access": {
+    "mode": "bundled",
+    "notes": "Built by stratum-pipelines; loaded by the client only when needed."
+  },
+  "source_ids": [
+    "ucdp-ged",
+    "wikidata",
+    "natural-earth-vector",
+    "voeten-unga",
+    "gdelt-events"
+  ],
+  "license_ids": [
+    "ucdp-cc-by-4-0",
+    "cc0-1-0",
+    "natural-earth-public-domain",
+    "gdelt-terms"
+  ],
+  "temporal": {
+    "type": "snapshot",
+    "reference_date": "2026-12-09",
+    "notes": "Identifiers are stable; attributes such as actor names reflect the source versions used."
+  },
+  "provenance": {
+    "retrieved_at": "2026-12-09T09:56:46Z",
+    "source_version": "UCDP GED 26.1 + Candidate 26.0.10; Wikidata query 2026-12-09; Natural Earth 5.1.2; UNGA ideal points FP 2026",
+    "pipeline": "stratum_pipelines.entity_registry",
+    "inputs": [
+      {
+        "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_populated_places_simple.geojson",
+        "sha256": "8e70756b39fae9bcdc1e332bfc510c024c5edd3a13203ffd20092ee37b61d978",
+        "bytes": 850767,
+        "retrieved_at": "2026-12-09T09:56:42Z"
+      },
+      {
+        "url": "https://dataverse.harvard.edu/api/access/datafile/14098429",
+        "sha256": "3ae821bbd19977d4229cde5ac648e4bc915d637ec0dcf93368838cf5bde2a956",
+        "bytes": 1419867,
+        "retrieved_at": "2026-12-09T09:56:43Z"
+      },
+      {
+        "url": "https://gdeltproject.org/data/lookups/CAMEO.country.txt",
+        "sha256": "e1fbc5cf51fd582cd5745263e22d57383a6882c6ea8c4418e1ddb159b568fba3",
+        "bytes": 4085,
+        "retrieved_at": "2026-12-09T09:56:43Z"
+      },
+      {
+        "url": "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3Forg%20%3Flabel%20%3Falias%20%3Finception%20%3Fdissolved%20WHERE%20%7B%0A%20%20VALUES%20%3Forg%20%7B%20wd%3AQ1065%20wd%3AQ123759%20wd%3AQ170481%20wd%3AQ1764511%20wd%3AQ19771%20wd%3AQ41550%20wd%3AQ458%20wd%3AQ485207%20wd%3AQ7159%20wd%3AQ7172%20wd%3AQ7184%20wd%3AQ7768%20wd%3AQ7779%20wd%3AQ7785%20wd%3AQ7795%20wd%3AQ7804%20wd%3AQ7825%20wd%3AQ81299%20wd%3AQ8908%20%7D%0A%20%20%3Forg%20rdfs%3Alabel%20%3Flabel%20FILTER%28lang%28%3Flabel%29%20%3D%20%22en%22%29%0A%20%20OPTIONAL%20%7B%20%3Forg%20skos%3AaltLabel%20%3Falias%20FILTER%28lang%28%3Falias%29%20%3D%20%22en%22%29%20%7D%0A%20%20OPTIONAL%20%7B%20%3Forg%20wdt%3AP571%20%3Finception%20%7D%0A%20%20OPTIONAL%20%7B%20%3Forg%20wdt%3AP576%20%3Fdissolved%20%7D%0A%7D%20ORDER%20BY%20%3Forg%20%3Falias%20%3Finception%20%3Fdissolved",
+        "sha256": "e477dbf10f41c67845df7d537f26ec0408439942f8e0d0b306a3630817446957",
+        "bytes": 28724,
+        "retrieved_at": "2026-12-09T09:56:43Z"
+      },
+      {
+        "url": "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3Forg%20%3Fmember%20%3FmemberLabel%20%3Fstatement%20%3Fstart%20%3FstartPrec%20%3Fend%20%3FendPrec%20WHERE%20%7B%0A%20%20VALUES%20%3Forg%20%7B%20wd%3AQ1065%20wd%3AQ123759%20wd%3AQ170481%20wd%3AQ1764511%20wd%3AQ19771%20wd%3AQ41550%20wd%3AQ458%20wd%3AQ485207%20wd%3AQ7159%20wd%3AQ7172%20wd%3AQ7184%20wd%3AQ7768%20wd%3AQ7779%20wd%3AQ7785%20wd%3AQ7795%20wd%3AQ7804%20wd%3AQ7825%20wd%3AQ81299%20wd%3AQ8908%20%7D%0A%20%20%3Fmember%20p%3AP463%20%3Fstatement%20.%0A%20%20%3Fstatement%20ps%3AP463%20%3Forg%20.%0A%20%20OPTIONAL%20%7B%20%3Fstatement%20pqv%3AP580%20%5B%20wikibase%3AtimeValue%20%3Fstart%20%3B%20wikibase%3AtimePrecision%20%3FstartPrec%20%5D%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fstatement%20pqv%3AP582%20%5B%20wikibase%3AtimeValue%20%3Fend%20%3B%20wikibase%3AtimePrecision%20%3FendPrec%20%5D%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fmember%20rdfs%3Alabel%20%3FmemberLabel%20FILTER%28lang%28%3FmemberLabel%29%20%3D%20%22en%22%29%20%7D%0A%7D%20ORDER%20BY%20%3Forg%20%3Fmember%20%3Fstatement%20%3Fstart%20%3Fend",
+        "sha256": "b662687ad51e0bc90403cdd0602a10bca2bf3f1bd4881822ea4d1da9b4fd5a58",
+        "bytes": 682812,
+        "retrieved_at": "2026-12-09T09:56:46Z"
+      },
+      {
+        "url": "https://ucdp.uu.se/downloads/ged/ged261-csv.zip",
+        "sha256": "8c941d84954e555ee2e54f40fa04d9203bf1e2f962203d0a9930966c4947c667",
+        "bytes": 39122522,
+        "retrieved_at": "2026-12-09T09:51:12Z"
+      },
+      {
+        "url": "https://ucdp.uu.se/downloads/candidateged/GEDEvent_v26_01_26_09.csv",
+        "sha256": "134da9b3df08b65266802c4b662e572f396c70c92ab62297319be657540bcede",
+        "bytes": 13065779,
+        "retrieved_at": "2026-12-09T09:51:15Z"
+      },
+      {
+        "url": "https://ucdp.uu.se/downloads/candidateged/GEDEvent_v26_0_10.csv",
+        "sha256": "4f985429c1c16cc06e9246f61a3c3e2950b6a5549c59d93813cd6b8723fbc7e0",
+        "bytes": 1963135,
+        "retrieved_at": "2026-12-09T09:51:16Z"
+      }
+    ],
+    "artefacts": [
+      {
+        "path": "processed/stratum-entity-registry/crosswalks.json",
+        "sha256": "f0d6e397b89835d1d09f4788f8542b5ad99833e96d772da26b3aae2a4230878f",
+        "bytes": 23825,
+        "role": "crosswalks"
+      },
+      {
+        "path": "processed/stratum-entity-registry/actors.json",
+        "sha256": "2b2091ac5aa762635c438338e4cd89513de76ef9db7b87a70c5a2071610632d6",
+        "bytes": 914606,
+        "role": "entities"
+      },
+      {
+        "path": "processed/stratum-entity-registry/organisations.json",
+        "sha256": "2d3c1478375a2fd383f4c5ac3453ccb6fa084499683a6941c03d6de57647cb00",
+        "bytes": 4924,
+        "role": "entities"
+      },
+      {
+        "path": "processed/stratum-entity-registry/localities.json",
+        "sha256": "8c792b9237798f0c7f82baad55bed6c6d1ffd85b4f4872f594806736bf1b8d03",
+        "bytes": 380136,
+        "role": "entities"
+      }
+    ]
+  },
+  "display": {
+    "default_visible": false,
+    "default_opacity": 1,
+    "z_index": 90
+  },
+  "attribution": "UCDP (CC BY 4.0); Wikidata (CC0); Natural Earth; GDELT Project (gdeltproject.org)"
+}

@@ -1,0 +1,773 @@
+{
+  "layer_id": "eia-oil-chokepoints",
+  "observations": [
+    {
+      "entity_id": "infrastructure:eia:bab-el-mandeb",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 5.7,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2020-01-01",
+        "end": "2020-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption."
+    },
+    {
+      "entity_id": "infrastructure:eia:bab-el-mandeb",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 6.0,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption."
+    },
+    {
+      "entity_id": "infrastructure:eia:bab-el-mandeb",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 8.0,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption."
+    },
+    {
+      "entity_id": "infrastructure:eia:bab-el-mandeb",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 9.3,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2023-01-01",
+        "end": "2023-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption."
+    },
+    {
+      "entity_id": "infrastructure:eia:bab-el-mandeb",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 4.1,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption."
+    },
+    {
+      "entity_id": "infrastructure:eia:bab-el-mandeb",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 4.2,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2025-01-01",
+        "end": "2025-06-30",
+        "precision": "month"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption."
+    },
+    {
+      "entity_id": "infrastructure:eia:cape-of-good-hope",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 7.9,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2020-01-01",
+        "end": "2020-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA: not a chokepoint but a major trade route and alternative to other chokepoints."
+    },
+    {
+      "entity_id": "infrastructure:eia:cape-of-good-hope",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 7.2,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA: not a chokepoint but a major trade route and alternative to other chokepoints."
+    },
+    {
+      "entity_id": "infrastructure:eia:cape-of-good-hope",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 6.1,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA: not a chokepoint but a major trade route and alternative to other chokepoints."
+    },
+    {
+      "entity_id": "infrastructure:eia:cape-of-good-hope",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 6.2,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2023-01-01",
+        "end": "2023-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA: not a chokepoint but a major trade route and alternative to other chokepoints."
+    },
+    {
+      "entity_id": "infrastructure:eia:cape-of-good-hope",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 9.3,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA: not a chokepoint but a major trade route and alternative to other chokepoints."
+    },
+    {
+      "entity_id": "infrastructure:eia:cape-of-good-hope",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 9.1,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2025-01-01",
+        "end": "2025-06-30",
+        "precision": "month"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA: not a chokepoint but a major trade route and alternative to other chokepoints."
+    },
+    {
+      "entity_id": "infrastructure:eia:danish-straits",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 3.1,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2020-01-01",
+        "end": "2020-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA: the Danish Straits volumes do not include flows through the Kiel Canal."
+    },
+    {
+      "entity_id": "infrastructure:eia:danish-straits",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 3.1,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA: the Danish Straits volumes do not include flows through the Kiel Canal."
+    },
+    {
+      "entity_id": "infrastructure:eia:danish-straits",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 4.2,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA: the Danish Straits volumes do not include flows through the Kiel Canal."
+    },
+    {
+      "entity_id": "infrastructure:eia:danish-straits",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 5.0,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2023-01-01",
+        "end": "2023-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA: the Danish Straits volumes do not include flows through the Kiel Canal."
+    },
+    {
+      "entity_id": "infrastructure:eia:danish-straits",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 4.9,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA: the Danish Straits volumes do not include flows through the Kiel Canal."
+    },
+    {
+      "entity_id": "infrastructure:eia:danish-straits",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 4.9,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2025-01-01",
+        "end": "2025-06-30",
+        "precision": "month"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA: the Danish Straits volumes do not include flows through the Kiel Canal."
+    },
+    {
+      "entity_id": "infrastructure:eia:panama-canal",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 1.7,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2019-10-01",
+        "end": "2020-09-30",
+        "precision": "month"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA: Panama Canal data are by fiscal year (1 October to 30 September)."
+    },
+    {
+      "entity_id": "infrastructure:eia:panama-canal",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 1.8,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2020-10-01",
+        "end": "2021-09-30",
+        "precision": "month"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA: Panama Canal data are by fiscal year (1 October to 30 September)."
+    },
+    {
+      "entity_id": "infrastructure:eia:panama-canal",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 2.2,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2021-10-01",
+        "end": "2022-09-30",
+        "precision": "month"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA: Panama Canal data are by fiscal year (1 October to 30 September)."
+    },
+    {
+      "entity_id": "infrastructure:eia:panama-canal",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 2.2,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2022-10-01",
+        "end": "2023-09-30",
+        "precision": "month"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA: Panama Canal data are by fiscal year (1 October to 30 September)."
+    },
+    {
+      "entity_id": "infrastructure:eia:panama-canal",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 2.0,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2023-10-01",
+        "end": "2024-09-30",
+        "precision": "month"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA: Panama Canal data are by fiscal year (1 October to 30 September)."
+    },
+    {
+      "entity_id": "infrastructure:eia:panama-canal",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 2.3,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2025-01-01",
+        "end": "2025-06-30",
+        "precision": "month"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA: Panama Canal data are by fiscal year (1 October to 30 September). EIA does not state whether 1H25 is a calendar or fiscal half-year for the Panama Canal; shown as January–June 2025."
+    },
+    {
+      "entity_id": "infrastructure:eia:strait-of-hormuz",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 19.2,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2020-01-01",
+        "end": "2020-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption."
+    },
+    {
+      "entity_id": "infrastructure:eia:strait-of-hormuz",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 19.7,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption."
+    },
+    {
+      "entity_id": "infrastructure:eia:strait-of-hormuz",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 21.9,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption."
+    },
+    {
+      "entity_id": "infrastructure:eia:strait-of-hormuz",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 21.8,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2023-01-01",
+        "end": "2023-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption."
+    },
+    {
+      "entity_id": "infrastructure:eia:strait-of-hormuz",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 20.7,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption."
+    },
+    {
+      "entity_id": "infrastructure:eia:strait-of-hormuz",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 20.9,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2025-01-01",
+        "end": "2025-06-30",
+        "precision": "month"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption."
+    },
+    {
+      "entity_id": "infrastructure:eia:strait-of-malacca",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 22.8,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2020-01-01",
+        "end": "2020-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption."
+    },
+    {
+      "entity_id": "infrastructure:eia:strait-of-malacca",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 22.1,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption."
+    },
+    {
+      "entity_id": "infrastructure:eia:strait-of-malacca",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 23.0,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption."
+    },
+    {
+      "entity_id": "infrastructure:eia:strait-of-malacca",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 24.0,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2023-01-01",
+        "end": "2023-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption."
+    },
+    {
+      "entity_id": "infrastructure:eia:strait-of-malacca",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 22.5,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption."
+    },
+    {
+      "entity_id": "infrastructure:eia:strait-of-malacca",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 23.2,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2025-01-01",
+        "end": "2025-06-30",
+        "precision": "month"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption."
+    },
+    {
+      "entity_id": "infrastructure:eia:suez-canal-sumed",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 5.4,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2020-01-01",
+        "end": "2020-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA reports the Suez Canal and the SUMED pipeline together; the point is the Suez Canal's Wikidata coordinate."
+    },
+    {
+      "entity_id": "infrastructure:eia:suez-canal-sumed",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 5.2,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA reports the Suez Canal and the SUMED pipeline together; the point is the Suez Canal's Wikidata coordinate."
+    },
+    {
+      "entity_id": "infrastructure:eia:suez-canal-sumed",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 7.3,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA reports the Suez Canal and the SUMED pipeline together; the point is the Suez Canal's Wikidata coordinate."
+    },
+    {
+      "entity_id": "infrastructure:eia:suez-canal-sumed",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 8.8,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2023-01-01",
+        "end": "2023-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA reports the Suez Canal and the SUMED pipeline together; the point is the Suez Canal's Wikidata coordinate."
+    },
+    {
+      "entity_id": "infrastructure:eia:suez-canal-sumed",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 4.8,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA reports the Suez Canal and the SUMED pipeline together; the point is the Suez Canal's Wikidata coordinate."
+    },
+    {
+      "entity_id": "infrastructure:eia:suez-canal-sumed",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 4.9,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2025-01-01",
+        "end": "2025-06-30",
+        "precision": "month"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA reports the Suez Canal and the SUMED pipeline together; the point is the Suez Canal's Wikidata coordinate."
+    },
+    {
+      "entity_id": "infrastructure:eia:turkish-straits",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 3.2,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2020-01-01",
+        "end": "2020-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. The Bosporus and the Dardanelles; the point is Wikidata's coordinate for the Turkish Straits item."
+    },
+    {
+      "entity_id": "infrastructure:eia:turkish-straits",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 3.3,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2021-01-01",
+        "end": "2021-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. The Bosporus and the Dardanelles; the point is Wikidata's coordinate for the Turkish Straits item."
+    },
+    {
+      "entity_id": "infrastructure:eia:turkish-straits",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 3.2,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2022-01-01",
+        "end": "2022-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. The Bosporus and the Dardanelles; the point is Wikidata's coordinate for the Turkish Straits item."
+    },
+    {
+      "entity_id": "infrastructure:eia:turkish-straits",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 3.5,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2023-01-01",
+        "end": "2023-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. The Bosporus and the Dardanelles; the point is Wikidata's coordinate for the Turkish Straits item."
+    },
+    {
+      "entity_id": "infrastructure:eia:turkish-straits",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 3.6,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "precision": "year"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. The Bosporus and the Dardanelles; the point is Wikidata's coordinate for the Turkish Straits item."
+    },
+    {
+      "entity_id": "infrastructure:eia:turkish-straits",
+      "variable": "eia.oil_transit_volume",
+      "label": "Crude oil and petroleum liquids transported",
+      "value": 3.7,
+      "unit": "million barrels per day",
+      "time": {
+        "start": "2025-01-01",
+        "end": "2025-06-30",
+        "precision": "month"
+      },
+      "data_class": "estimated",
+      "source_id": "eia-chokepoints",
+      "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. The Bosporus and the Dardanelles; the point is Wikidata's coordinate for the Turkish Straits item."
+    }
+  ]
+}

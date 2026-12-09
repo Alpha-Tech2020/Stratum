@@ -1,0 +1,162 @@
+{
+  "layer_id": "eia-oil-chokepoints",
+  "entities": [
+    {
+      "id": "infrastructure:eia:bab-el-mandeb",
+      "kind": "infrastructure",
+      "name": "Bab el-Mandeb",
+      "identifiers": {
+        "wikidata": "Q83318"
+      },
+      "label_point": [
+        43.3333,
+        12.5833
+      ],
+      "location_precision": "approximate",
+      "source_id": "eia-chokepoints",
+      "attributes": {
+        "category": "chokepoint",
+        "eia_name": "Bab el-Mandeb",
+        "coordinate_source": "Wikidata Q83318 (P625)"
+      }
+    },
+    {
+      "id": "infrastructure:eia:cape-of-good-hope",
+      "kind": "infrastructure",
+      "name": "Cape of Good Hope",
+      "identifiers": {
+        "wikidata": "Q4092"
+      },
+      "label_point": [
+        18.4719,
+        -34.3581
+      ],
+      "location_precision": "approximate",
+      "source_id": "eia-chokepoints",
+      "attributes": {
+        "category": "route",
+        "eia_name": "Cape of Good Hope",
+        "coordinate_source": "Wikidata Q4092 (P625)",
+        "note": "EIA: not a chokepoint but a major trade route and alternative to other chokepoints."
+      }
+    },
+    {
+      "id": "infrastructure:eia:danish-straits",
+      "kind": "infrastructure",
+      "name": "Danish Straits",
+      "identifiers": {
+        "wikidata": "Q816210"
+      },
+      "label_point": [
+        11.0,
+        55.5
+      ],
+      "location_precision": "approximate",
+      "source_id": "eia-chokepoints",
+      "attributes": {
+        "category": "chokepoint",
+        "eia_name": "Danish Straits",
+        "coordinate_source": "Wikidata Q816210 (P625)",
+        "note": "EIA: the Danish Straits volumes do not include flows through the Kiel Canal."
+      }
+    },
+    {
+      "id": "infrastructure:eia:panama-canal",
+      "kind": "infrastructure",
+      "name": "Panama Canal",
+      "identifiers": {
+        "wikidata": "Q7350"
+      },
+      "label_point": [
+        -79.75,
+        9.12
+      ],
+      "location_precision": "approximate",
+      "source_id": "eia-chokepoints",
+      "attributes": {
+        "category": "chokepoint",
+        "eia_name": "Panama Canal",
+        "coordinate_source": "Wikidata Q7350 (P625)",
+        "note": "EIA: Panama Canal data are by fiscal year (1 October to 30 September)."
+      }
+    },
+    {
+      "id": "infrastructure:eia:strait-of-hormuz",
+      "kind": "infrastructure",
+      "name": "Strait of Hormuz",
+      "identifiers": {
+        "wikidata": "Q79883"
+      },
+      "label_point": [
+        56.5,
+        26.6
+      ],
+      "location_precision": "approximate",
+      "source_id": "eia-chokepoints",
+      "attributes": {
+        "category": "chokepoint",
+        "eia_name": "Strait of Hormuz",
+        "coordinate_source": "Wikidata Q79883 (P625)"
+      }
+    },
+    {
+      "id": "infrastructure:eia:strait-of-malacca",
+      "kind": "infrastructure",
+      "name": "Strait of Malacca",
+      "identifiers": {
+        "wikidata": "Q48359"
+      },
+      "label_point": [
+        101.037,
+        2.833
+      ],
+      "location_precision": "approximate",
+      "source_id": "eia-chokepoints",
+      "attributes": {
+        "category": "chokepoint",
+        "eia_name": "Strait of Malacca",
+        "coordinate_source": "Wikidata Q48359 (P625)"
+      }
+    },
+    {
+      "id": "infrastructure:eia:suez-canal-sumed",
+      "kind": "infrastructure",
+      "name": "Suez Canal and SUMED Pipeline",
+      "identifiers": {
+        "wikidata": "Q899"
+      },
+      "label_point": [
+        32.3442,
+        30.705
+      ],
+      "location_precision": "approximate",
+      "source_id": "eia-chokepoints",
+      "attributes": {
+        "category": "chokepoint",
+        "eia_name": "Suez Canal and SUMED Pipeline",
+        "coordinate_source": "Wikidata Q899 (P625)",
+        "note": "EIA reports the Suez Canal and the SUMED pipeline together; the point is the Suez Canal's Wikidata coordinate."
+      }
+    },
+    {
+      "id": "infrastructure:eia:turkish-straits",
+      "kind": "infrastructure",
+      "name": "Turkish Straits (Dardanelles)",
+      "identifiers": {
+        "wikidata": "Q1051401"
+      },
+      "label_point": [
+        28.225,
+        40.7225
+      ],
+      "location_precision": "approximate",
+      "source_id": "eia-chokepoints",
+      "attributes": {
+        "category": "chokepoint",
+        "eia_name": "Turkish Straits (Dardanelles)",
+        "coordinate_source": "Wikidata Q1051401 (P625)",
+        "note": "The Bosporus and the Dardanelles; the point is Wikidata's coordinate for the Turkish Straits item."
+      }
+    }
+  ]
+}

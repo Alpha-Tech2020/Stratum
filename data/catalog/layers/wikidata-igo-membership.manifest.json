@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "id": "wikidata-igo-membership",
+  "title": "International organisation memberships (Wikidata)",
+  "description": "831 membership statements linking Natural Earth countries to 19 international organisations, from Wikidata. 89 statements name members that are not Natural Earth countries (organisations, historical states) and are listed in the limitations.",
+  "category": "geopolitics",
+  "data_class": "reference",
+  "representation": {
+    "type": "network",
+    "geometry": "mixed"
+  },
+  "encoding": {
+    "format": "stratum-relationships",
+    "partitions": [
+      {
+        "key": "memberships",
+        "path": "processed/wikidata-igo-membership/memberships.json",
+        "role": "relationships",
+        "records": 831
+      }
+    ],
+    "relationship_types": [
+      {
+        "predicate": "member_of",
+        "label": "Member of (international organisation)",
+        "definition": "The country is or was a member of the organisation, as stated on Wikidata (property P463 'member of').",
+        "methodology": "Wikidata P463 statements on the member's item pointing at one of the curated organisations, with start (P580) and end (P582) qualifiers where given, and their stated precision. Members that are not Natural Earth Admin-0 units (e.g. the European Union in the G20, historical states) are listed as unmatched in the manifest. Observer, partner and suspended status are not distinguished unless Wikidata models them as separate statements.",
+        "directed": true,
+        "missing": "A missing start or end date means Wikidata gives none, not that membership is open-ended or began at founding.",
+        "not_to_be_read_as": "Membership is an institutional fact; it does not imply alignment, alliance or shared policy."
+      }
+    ],
+    "limitations": [
+      "Wikidata is community-edited: membership lists and dates can be incomplete or out of date.",
+      "Dates carry Wikidata's precision; a year-precision date is shown as a year only.",
+      "Unmatched members: organisation:wd:Q1065: Khmer Republic (Q1054184), Kingdom of Nepal (Q1078602), Kingdom of Afghanistan (Q1138904), Kingdom of Burundi (Q1192936), realm of the United Kingdom (Q124653007), Ukrainian Soviet Socialist Republic (Q133356), Republic of China (Q13426199), Francoist Spain (Q13474305), Republic of Afghanistan (Q1415128), Islamic State of Afghanistan (Q1415585), Commonwealth of the Philippines (Q146328), Somali Democratic Republic (Q1477220), Federation of Malaya (Q1479726), Republic of Cuba (Q14905932), Federal Islamic Republic of the Comoros (Q16674377), United Arab Republic (Q170468), Third Hellenic Republic (Q17765809), Central African Empire (Q189988), Union of South Africa (Q193619), South Yemen (Q199841), Mongolian People's Republic (Q212056), Libyan Arab Republic (Q2347668), First Syrian Republic (Q26234937), Yemen Arab Republic (Q267584), Tanganyika (Q431731), Democratic Republic of Afghanistan (Q476757), Great Socialist People's Libyan Arab Jamahiriya (Q4843701), Commonwealth realm of Guyana (Q5622720), Third Republic of the Philippines (Q5870215), People's Republic of Mozambique (Q617078), Republic of the Congo (Léopoldville) (Q618399), West Germany (Q713750), Kingdom of Denmark (Q756617), Commonwealth realm of the Gambia (Q7735661), People's Republic of Benin (Q862701), Kingdom of Laos (Q870055), Soviet Union (Q15180), East Germany (Q16957), Byelorussian Soviet Socialist Republic (Q2895), Kingdom of the Netherlands (Q29999), Kingdom of Libya (Q31454), Czechoslovakia (Q33946), Yugoslavia (Q36704); organisation:wd:Q123759: Q114562109 (Q114562109), Andrés Felipe Villamizar (Q125430527); organisation:wd:Q170481: Chinese Taipei (Q216923); organisation:wd:Q19771: European Union (Q458); organisation:wd:Q41550: Asociación por los Derechos Civiles (Q106563594), OECD country (Q113489728), Raymond Odent (Q11985017), International Transport Forum (Q1337904), Avi Itzkovich (Q136202564), Rohan Sharma (Q139980172), Julian Rodriguez, Jr. (Q140893031), GTAI (Q1514244), Calliope Spanou (Q22277244), Shunsuke Managi (Q27063050), Kingdom of Denmark (Q756617); organisation:wd:Q7159: Sahrawi Arab Democratic Republic (Q40362); organisation:wd:Q7172: Emirate of Transjordan (Q1121819), Palestine (Q219060); organisation:wd:Q7184: realm of the United Kingdom (Q124653007), Serviciul Român de Informații. (Q1426649), Kingdom of Denmark (Q756617); organisation:wd:Q7768: Maung Maung Aye (Q131385525), Min Aung Hlaing (Q3462649); organisation:wd:Q7785: republic in the Commonwealth of Nations (Q1216856), realm of the United Kingdom (Q124653007), member states of the Commonwealth of Nations (Q1757823), Irish Free State (Q31747); organisation:wd:Q7795: member states of OPEC (Q6814225); organisation:wd:Q7804: Bank of Lithuania (Q616849); organisation:wd:Q7825: Separate Customs Territory of Taiwan, Penghu, Kinmen and Matsu (Q10915215), Kingdom of Denmark (Q756617), Kingdom of the Netherlands (Q29999), European Union (Q458); organisation:wd:Q81299: Károly Bárd (Q112873024), Holy See (Q159583), Alex Bazzaro (Q52419241), Kingdom of Denmark (Q756617), Socialist Federal Republic of Yugoslavia (Q83286), Soviet Union (Q15180), Serbia and Montenegro (Q37024); organisation:wd:Q8908: Salvador Rivas Martínez (Q11703496), Károly Lotz (Q19993509), Jacques de Folin (Q49456106), member states of the Council of Europe (Q6505795), Tanja E. J. Kleinsorge (Q70726904), Kingdom of Denmark (Q756617)"
+    ]
+  },
+  "access": {
+    "mode": "bundled",
+    "notes": "Pinned Wikidata Query Service response, processed by stratum-pipelines."
+  },
+  "source_ids": [
+    "wikidata"
+  ],
+  "license_ids": [
+    "cc0-1-0"
+  ],
+  "temporal": {
+    "type": "snapshot",
+    "reference_date": "2026-12-09",
+    "notes": "Wikidata as queried on the reference date; membership start and end dates are per statement."
+  },
+  "provenance": {
+    "retrieved_at": "2026-12-09T09:56:46Z",
+    "source_version": "Wikidata query of 2026-12-09",
+    "source_url": "https://query.wikidata.org/sparql",
+    "pipeline": "stratum_pipelines.entity_registry",
+    "inputs": [
+      {
+        "url": "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3Forg%20%3Fmember%20%3FmemberLabel%20%3Fstatement%20%3Fstart%20%3FstartPrec%20%3Fend%20%3FendPrec%20WHERE%20%7B%0A%20%20VALUES%20%3Forg%20%7B%20wd%3AQ1065%20wd%3AQ123759%20wd%3AQ170481%20wd%3AQ1764511%20wd%3AQ19771%20wd%3AQ41550%20wd%3AQ458%20wd%3AQ485207%20wd%3AQ7159%20wd%3AQ7172%20wd%3AQ7184%20wd%3AQ7768%20wd%3AQ7779%20wd%3AQ7785%20wd%3AQ7795%20wd%3AQ7804%20wd%3AQ7825%20wd%3AQ81299%20wd%3AQ8908%20%7D%0A%20%20%3Fmember%20p%3AP463%20%3Fstatement%20.%0A%20%20%3Fstatement%20ps%3AP463%20%3Forg%20.%0A%20%20OPTIONAL%20%7B%20%3Fstatement%20pqv%3AP580%20%5B%20wikibase%3AtimeValue%20%3Fstart%20%3B%20wikibase%3AtimePrecision%20%3FstartPrec%20%5D%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fstatement%20pqv%3AP582%20%5B%20wikibase%3AtimeValue%20%3Fend%20%3B%20wikibase%3AtimePrecision%20%3FendPrec%20%5D%20%7D%0A%20%20OPTIONAL%20%7B%20%3Fmember%20rdfs%3Alabel%20%3FmemberLabel%20FILTER%28lang%28%3FmemberLabel%29%20%3D%20%22en%22%29%20%7D%0A%7D%20ORDER%20BY%20%3Forg%20%3Fmember%20%3Fstatement%20%3Fstart%20%3Fend",
+        "sha256": "b662687ad51e0bc90403cdd0602a10bca2bf3f1bd4881822ea4d1da9b4fd5a58",
+        "bytes": 682812,
+        "retrieved_at": "2026-12-09T09:56:46Z"
+      },
+      {
+        "url": "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3Forg%20%3Flabel%20%3Falias%20%3Finception%20%3Fdissolved%20WHERE%20%7B%0A%20%20VALUES%20%3Forg%20%7B%20wd%3AQ1065%20wd%3AQ123759%20wd%3AQ170481%20wd%3AQ1764511%20wd%3AQ19771%20wd%3AQ41550%20wd%3AQ458%20wd%3AQ485207%20wd%3AQ7159%20wd%3AQ7172%20wd%3AQ7184%20wd%3AQ7768%20wd%3AQ7779%20wd%3AQ7785%20wd%3AQ7795%20wd%3AQ7804%20wd%3AQ7825%20wd%3AQ81299%20wd%3AQ8908%20%7D%0A%20%20%3Forg%20rdfs%3Alabel%20%3Flabel%20FILTER%28lang%28%3Flabel%29%20%3D%20%22en%22%29%0A%20%20OPTIONAL%20%7B%20%3Forg%20skos%3AaltLabel%20%3Falias%20FILTER%28lang%28%3Falias%29%20%3D%20%22en%22%29%20%7D%0A%20%20OPTIONAL%20%7B%20%3Forg%20wdt%3AP571%20%3Finception%20%7D%0A%20%20OPTIONAL%20%7B%20%3Forg%20wdt%3AP576%20%3Fdissolved%20%7D%0A%7D%20ORDER%20BY%20%3Forg%20%3Falias%20%3Finception%20%3Fdissolved",
+        "sha256": "e477dbf10f41c67845df7d537f26ec0408439942f8e0d0b306a3630817446957",
+        "bytes": 28724,
+        "retrieved_at": "2026-12-09T09:56:43Z"
+      }
+    ],
+    "artefacts": [
+      {
+        "path": "processed/wikidata-igo-membership/memberships.json",
+        "sha256": "b185101115ff99b16428f65454fdcd48e67ac96628ab3d644293a2ea8900535a",
+        "bytes": 112315,
+        "role": "relationships"
+      }
+    ]
+  },
+  "display": {
+    "default_visible": false,
+    "default_opacity": 1,
+    "z_index": 91
+  },
+  "attribution": "Wikidata (CC0)"
+}

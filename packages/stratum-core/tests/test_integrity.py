@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from stratum_core import check_catalog, validate_catalog
-from stratum_core.integrity import sha256_file
+from stratum_core.integrity import catalog_index, sha256_file
 from stratum_core.paths import data_dir
 
 LAYER = "ne-admin0-countries"
@@ -25,12 +25,24 @@ GEOMETRY = f"processed/{LAYER}/geometry.geojson"
 OBSERVATIONS = f"processed/{LAYER}/observations.json"
 
 
+# The largest bundled layers take most of a full check (hundreds of thousands of records).
+# test_committed_catalogue_passes_every_check covers them in full; the damaged copies used
+# by the other tests leave them out (and rebuild the index to match) so each test stays fast.
+HEAVY_LAYERS = ("ucdp-ged-events", "ucdp-candidate-events", "unga-vote-agreement")
+
+
+def copy_catalogue(dst: Path, *, omit: tuple[str, ...] = HEAVY_LAYERS) -> Path:
+    for part in ("catalog", "registry", "processed"):
+        shutil.copytree(data_dir() / part, dst / part,
+                        ignore=lambda d, names: [n for n in names if n in omit or n.removesuffix(".manifest.json") in omit])
+    manifests = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((dst / "catalog/layers").glob("*.manifest.json"))]
+    (dst / "catalog/index.json").write_text(json.dumps(catalog_index(manifests), indent=2) + "\n", encoding="utf-8")
+    return dst
+
+
 @pytest.fixture()
 def root(tmp_path: Path) -> Path:
-    dst = tmp_path / "data"
-    for part in ("catalog", "registry", "processed"):
-        shutil.copytree(data_dir() / part, dst / part)
-    return dst
+    return copy_catalogue(tmp_path / "data")
 
 
 def read(root: Path, rel: str):
@@ -62,8 +74,11 @@ def assert_problem(root: Path, *fragments: str) -> None:
 def test_committed_catalogue_passes_every_check():
     report = check_catalog(data_dir())
     assert report.problems == []
-    assert report.stats["entities"] == 242
-    assert report.stats["artefacts_verified"] == 19
+    assert report.stats["entities"] == 242 + 1081 + 8          # countries, ports, chokepoints
+    assert report.stats["artefacts_verified"] == 264
+    assert report.stats["intel_events"] > 70_000
+    assert report.stats["relationships"] > 300_000
+    assert report.stats["registry_entities"] > 3_000
     assert report.stats["series_observations"] > 80_000
     assert report.stats["events"] > 5_000
 
@@ -289,7 +304,8 @@ def test_validate_catalog_raises_with_all_problems(root):
     write(root, "registry/sources.json", {"sources": "nope"})
     with pytest.raises(ValueError) as err:
         validate_catalog(root)
-    assert "missing" in str(err.value) and "sources.schema.json" in str(err.value)
+    errors = err.value.errors  # every problem, not only the first ten shown in the message
+    assert any("missing" in e for e in errors) and any("sources.schema.json" in e for e in errors)
 
 
 # -- partitioned layers (series, events) ------------------------------------------------
@@ -386,3 +402,110 @@ def test_invalid_event_record_detected(root):
     write(root, rel, doc)
     rehash_layer(root, EQ_MANIFEST)
     assert_problem(root, rel, "event.schema.json")
+
+
+# -- Phase 3: intelligence events, registry, relationships, counts (columnar/1) ----------
+from stratum_core.columnar import encode, expand  # noqa: E402
+
+GDELT_MANIFEST = "catalog/layers/gdelt-events-7d.manifest.json"
+MEMBERSHIP_MANIFEST = "catalog/layers/wikidata-igo-membership.manifest.json"
+COUNTS_MANIFEST = "catalog/layers/ucdp-ged-counts.manifest.json"
+REGISTRY_MANIFEST = "catalog/layers/stratum-entity-registry.manifest.json"
+EVENT_NESTED = ("location", "source_classification", "occurred", "relation_keys", "attributes")
+
+
+def edit_events(root: Path, edit) -> str:
+    """Apply ``edit(records)`` to the first GDELT partition, re-encode it, rehash; returns its path."""
+    part = read(root, GDELT_MANIFEST)["encoding"]["partitions"][0]
+    doc = read(root, part["path"])
+    records = expand(doc)
+    edit(records)
+    write(root, part["path"], encode(doc["layer_id"], doc["key"], "intel-event", records, nested=EVENT_NESTED,
+                                     item_dict_fields=("sources",)))
+    m = read(root, GDELT_MANIFEST)
+    m["encoding"]["partitions"][0]["records"] = len(records)
+    write(root, GDELT_MANIFEST, m)
+    rehash_layer(root, GDELT_MANIFEST)
+    return part["path"]
+
+
+def assert_problems(root: Path, *groups: tuple[str, ...]) -> None:
+    """Like assert_problem for several expected problems, running the check once."""
+    found = problems(root)
+    for fragments in groups:
+        assert any(all(f in p for f in fragments) for p in found), f"{fragments} not in {found}"
+
+
+def test_reduced_copy_is_valid(root):
+    assert problems(root) == []
+
+
+def test_intel_event_schema_violation_detected(root):
+    rel = edit_events(root, lambda rs: rs[0]["location"].__setitem__("precision", "street"))
+    assert_problem(root, rel, "intel-event.schema.json", "precision")
+
+
+def test_intel_event_rules_detected(root):
+    def edit(rs):
+        country = next(r for r in rs if r["location"]["precision"] == "country")
+        country["location"]["point"] = [2.0, 48.0]          # country-level report given a point
+        rs[1]["category"] = "made-up-category"              # not among event_categories
+        rs[2]["retrieved_at"] = "2026-12-09T00:00:00Z"      # ingestion time in a bundled record
+        rs[3]["id"] = "gdelt-events:0"                      # id differs from provider_event_id
+        rs[4]["entities"] = [{"id": "adm0:ne:ZZZ", "role": "location_country"}]
+        rs[5]["occurred"] = {"instant": "2001-01-01", "precision": "day"}
+        rs.append(dict(rs[6]))                              # duplicate id
+    rel = edit_events(root, edit)
+    assert_problems(root, *[(rel, f) for f in ("country-level precision must not carry a point", "made-up-category",
+                                               "retrieved_at", "must be '<provider_id>:<provider_event_id>'",
+                                               "outside partition", "duplicate event id")], ("adm0:ne:ZZZ",))
+
+
+def test_columnar_shell_corruption_detected(root):
+    part = read(root, GDELT_MANIFEST)["encoding"]["partitions"][0]
+    doc = read(root, part["path"])
+    field = next(iter(doc["columns"]))
+    doc["columns"][field] = doc["columns"][field][:-1]
+    write(root, part["path"], doc)
+    rehash_layer(root, GDELT_MANIFEST)
+    assert_problem(root, part["path"], "column")
+
+
+def test_relationship_rules_detected(root):
+    m = read(root, MEMBERSHIP_MANIFEST)
+    path = m["encoding"]["partitions"][0]["path"]
+    doc = read(root, path)
+    recs = expand(doc)
+    recs[0]["predicate"] = "allied_with"
+    recs[1]["object_id"] = "organisation:wd:Q0"
+    recs.append(dict(recs[2]))
+    write(root, path, encode(doc["layer_id"], doc["key"], "relationship", recs, nested=("attributes",)))
+    m["encoding"]["partitions"][0]["records"] = len(recs)
+    write(root, MEMBERSHIP_MANIFEST, m)
+    rehash_layer(root, MEMBERSHIP_MANIFEST)
+    assert_problems(root, (path, "allied_with", "relationship_types"), (path, "duplicate relationship"),
+                    ("organisation:wd:Q0",))
+
+
+def test_counts_rules_detected(root):
+    path = read(root, COUNTS_MANIFEST)["encoding"]["partitions"][0]["path"]
+    doc = read(root, path)
+    eid = next(iter(doc["counts"]))
+    doc["counts"][eid].append([len(doc["times"]) + 5, 0, 1])   # time index out of range
+    doc["counts"]["adm0:ne:ZZZ"] = [[0, 0, 1]]
+    write(root, path, doc)
+    rehash_layer(root, COUNTS_MANIFEST)
+    assert_problems(root, (path, eid), ("adm0:ne:ZZZ",))
+
+
+def test_crosswalk_code_both_mapped_and_unmatched_detected(root):
+    parts = read(root, REGISTRY_MANIFEST)["encoding"]["partitions"]
+    path = next(p["path"] for p in parts if p["role"] == "crosswalks")
+    doc = read(root, path)
+    cw = doc["crosswalks"][0]
+    code = next(iter(cw["mappings"]))
+    cw["unmatched"].append({"code": code, "reason": "synthetic test"})
+    cw["mappings"]["ZZ-TEST"] = "adm0:ne:ZZZ"
+    write(root, path, doc)
+    rehash_layer(root, REGISTRY_MANIFEST)
+    assert_problems(root, (path, code), ("adm0:ne:ZZZ",))

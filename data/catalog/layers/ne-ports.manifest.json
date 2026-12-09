@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "id": "ne-ports",
+  "title": "Ports (Natural Earth)",
+  "description": "1081 ports from Natural Earth 1:10m cultural vectors (version 5.1.2): names and locations only. Natural Earth gives no capacity, traffic, ownership or operating status, and STRATUM adds none.",
+  "category": "infrastructure",
+  "data_class": "reference",
+  "entity_kind": "infrastructure",
+  "representation": {
+    "type": "vector",
+    "geometry": "point"
+  },
+  "encoding": {
+    "format": "stratum-entities",
+    "geometry_path": "processed/ne-ports/geometry.geojson",
+    "entities_path": "processed/ne-ports/entities.json"
+  },
+  "access": {
+    "mode": "bundled",
+    "notes": "Processed by stratum-pipelines from the pinned Natural Earth GeoJSON."
+  },
+  "source_ids": [
+    "natural-earth-vector"
+  ],
+  "license_ids": [
+    "natural-earth-public-domain"
+  ],
+  "temporal": {
+    "type": "snapshot",
+    "reference_date": "2022-05-13",
+    "notes": "Natural Earth 5.1.2 release date; the port list itself is undated and may be out of date."
+  },
+  "provenance": {
+    "retrieved_at": "2026-12-09T10:27:41Z",
+    "source_version": "Natural Earth 5.1.2 (ne_10m_ports)",
+    "source_published": "2022-05-13",
+    "source_url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_ports.geojson",
+    "pipeline": "stratum_pipelines.infrastructure",
+    "inputs": [
+      {
+        "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_ports.geojson",
+        "sha256": "c5a5028f5187a5e1b9fe7f0fab99804a8be7482099a2365d404fb7e9dd6b5457",
+        "bytes": 279075,
+        "retrieved_at": "2026-12-09T10:27:41Z"
+      }
+    ],
+    "artefacts": [
+      {
+        "path": "processed/ne-ports/entities.json",
+        "sha256": "674d52071a8a2b488fc1568efc13ba4b25a782fe1a464d7e165fdd874e721b01",
+        "bytes": 431638,
+        "role": "entities"
+      },
+      {
+        "path": "processed/ne-ports/geometry.geojson",
+        "sha256": "dc78efe8a453d34cd22abbc090d9c6dd3343f9cc257f54faf3b4c5060a8d0c2c",
+        "bytes": 228224,
+        "role": "geometry"
+      }
+    ]
+  },
+  "display": {
+    "default_visible": false,
+    "default_opacity": 1,
+    "z_index": 44
+  },
+  "attribution": "Made with Natural Earth (public domain)"
+}

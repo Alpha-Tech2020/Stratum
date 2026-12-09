@@ -2,7 +2,7 @@
   "sources": [
     {
       "id": "natural-earth-vector",
-      "name": "Natural Earth 1:50m Admin 0 \u2013 Countries",
+      "name": "Natural Earth 1:50m Admin 0 – Countries",
       "publisher": "Natural Earth (NACIS)",
       "homepage": "https://www.naturalearthdata.com/",
       "license_id": "natural-earth-public-domain",
@@ -17,7 +17,7 @@
       "homepage": "https://www.naturalearthdata.com/downloads/10m-raster-data/10m-natural-earth-2/",
       "license_id": "natural-earth-public-domain",
       "version": "as shipped in cesium@1.148.1",
-      "notes": "Low-resolution global raster (TMS levels 0\u20132, ~0.18\u00b0/px at max level). Bundled; works offline."
+      "notes": "Low-resolution global raster (TMS levels 0–2, ~0.18°/px at max level). Bundled; works offline."
     },
     {
       "id": "nasa-gibs-blue-marble",
@@ -45,6 +45,64 @@
       "license_id": "usgs-public-domain",
       "citation": "U.S. Geological Survey, Earthquake Hazards Program, ANSS Comprehensive Catalog (ComCat).",
       "notes": "Historical snapshot: FDSN event web service (earthquake.usgs.gov/fdsnws/event/1), queried by the pipeline. Live layer: the GeoJSON summary feed for M4.5+ earthquakes in the past 30 days, fetched by the browser (interim). Catalogue entries are revised after publication (status 'automatic' events are preliminary; 'reviewed' events have been checked by a seismologist)."
+    },
+    {
+      "id": "ucdp-ged",
+      "name": "UCDP Georeferenced Event Dataset (GED) Global version 26.1",
+      "publisher": "Uppsala Conflict Data Program, Department of Peace and Conflict Research, Uppsala University",
+      "homepage": "https://ucdp.uu.se/downloads/",
+      "license_id": "ucdp-cc-by-4-0",
+      "version": "26.1",
+      "citation": "Sundberg, Ralph, and Erik Melander (2013). Introducing the UCDP Georeferenced Event Dataset. Journal of Peace Research 50(4). Högbladh, Stina (2026). UCDP GED Codebook version 26.1. Department of Peace and Conflict Research, Uppsala University.",
+      "notes": "Bulk CSV download (ged261-csv.zip). Events of organised violence with at least one death, 1989-2025, coded from news and NGO sources. The UCDP API requires an access token and is not used."
+    },
+    {
+      "id": "ucdp-candidate",
+      "name": "UCDP Candidate Events Dataset (2026 monthly releases)",
+      "publisher": "Uppsala Conflict Data Program, Department of Peace and Conflict Research, Uppsala University",
+      "homepage": "https://ucdp.uu.se/downloads/#candidate",
+      "license_id": "ucdp-cc-by-4-0",
+      "version": "26.0.10",
+      "citation": "Hegre, Håvard, Mihai Croicu, Kristine Eck, and Stina Högbladh (2020). Introducing the UCDP Candidate Events Dataset. Research & Politics 7(3).",
+      "notes": "Preliminary monthly event data, revised before inclusion in the annual GED. code_status marks events still under review."
+    },
+    {
+      "id": "gdelt-events",
+      "name": "GDELT 2.0 Event Database (15-minute export files)",
+      "publisher": "The GDELT Project",
+      "homepage": "https://www.gdeltproject.org/",
+      "license_id": "gdelt-terms",
+      "version": "2.0",
+      "citation": "The GDELT Project (https://www.gdeltproject.org/). Leetaru, Kalev, and Philip A. Schrodt (2013). GDELT: Global Data on Events, Location and Tone, 1979-2012. ISA Annual Convention.",
+      "notes": "Machine-coded events extracted from online news in CAMEO categories. Each record links to the first article in which GDELT found it. CAMEO labels come from GDELT's CAMEO.eventcodes.txt lookup file."
+    },
+    {
+      "id": "voeten-unga",
+      "name": "United Nations General Assembly Ideal Points and dyadic agreement scores (Erik Voeten)",
+      "publisher": "Erik Voeten, Georgetown University (Harvard Dataverse)",
+      "homepage": "https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/LEJUQZ",
+      "license_id": "cc0-1-0",
+      "version": "Dataverse version 39.0 (2026-07-30)",
+      "citation": "Voeten, Erik; Strezhnev, Anton; Bailey, Michael, United Nations General Assembly Ideal Points, https://doi.org/10.7910/DVN/LEJUQZ, Harvard Dataverse. Bailey, Strezhnev and Voeten (2017), Estimating Dynamic State Preferences from United Nations Voting Data, Journal of Conflict Resolution 61(2). Agreement score: Lijphart (1963), American Political Science Review 57(4).",
+      "notes": "Dyadic agreement scores (file AgreementScores.csv). Raw roll-call votes come from the UNGA-DM database (Fjelstul, Hug and Kilby 2025), which was not reachable from the build environment, so STRATUM does not recompute the score."
+    },
+    {
+      "id": "wikidata",
+      "name": "Wikidata",
+      "publisher": "Wikimedia Foundation and Wikidata contributors",
+      "homepage": "https://www.wikidata.org/",
+      "license_id": "cc0-1-0",
+      "notes": "Queried through the Wikidata Query Service (query.wikidata.org) with fixed SPARQL queries; responses are hash-pinned. Community-edited: statements can be incomplete or wrong, and STRATUM does not verify them independently."
+    },
+    {
+      "id": "eia-chokepoints",
+      "name": "EIA World Oil Transit Chokepoints",
+      "publisher": "U.S. Energy Information Administration",
+      "homepage": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints",
+      "license_id": "eia-public-domain",
+      "version": "Last updated 2026-03-03",
+      "citation": "Source: U.S. Energy Information Administration (Mar 2026), World Oil Transit Chokepoints.",
+      "notes": "Defines the chokepoint list and reports oil and petroleum liquids volumes (Table 1, from EIA's Short-Term Energy Outlook and other sources). STRATUM reproduces the list and the table values with their years, not a ranking."
     }
   ]
 }

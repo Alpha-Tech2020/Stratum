@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { LayerManifest } from "../data/types";
 import { formatDateTime } from "../format";
 import { getEngine } from "../globe/GlobeEngine";
+import { canRender } from "../globe/layers/registry";
 import { useStratum } from "../state/store";
 import { DataClassTag } from "./DataClassTag";
 import { IconChevron } from "./icons";
@@ -102,7 +103,9 @@ export function LayerPanel() {
   if (status === "loading") return <div className="panel-empty">Loading catalogue…</div>;
   if (status === "error") return <div className="panel-empty err">Catalogue failed to load: {error}</div>;
   const groups = new Map<string, LayerManifest[]>();
-  for (const m of [...(catalog?.manifests ?? [])].sort((a, b) => b.display.z_index - a.display.z_index)) {
+  // Only layers the globe can draw get a toggle; tabular datasets (registry, relationships,
+  // counts) are reached through the Catalogue, profiles and the intelligence workspace.
+  for (const m of [...(catalog?.manifests ?? [])].filter(canRender).sort((a, b) => b.display.z_index - a.display.z_index)) {
     groups.set(m.category, [...(groups.get(m.category) ?? []), m]);
   }
   return (
