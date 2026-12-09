@@ -161,6 +161,7 @@ export class IntelEventStore {
 
   /** Forget a layer's window and data (e.g. dataset switched off); aborts its loads. */
   release(id: string) {
+    if (!this.layers.has(id) && !this.wanted.has(id)) return; // nothing held: no notification
     for (const p of this.layers.get(id)?.values() ?? []) p.controller?.abort();
     this.layers.delete(id);
     this.wanted.delete(id);

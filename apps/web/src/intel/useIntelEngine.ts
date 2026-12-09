@@ -9,11 +9,15 @@ import { extentWindow, latestWindow, stepWindow, unionWindow, utc, windowInterva
 /** Intelligence event layers currently shown (each dataset is one layer). */
 export function useActiveIntelLayers(): LayerManifest[] {
   const catalog = useStratum((s) => s.catalog);
-  const layers = useStratum((s) => s.layers);
-  return useMemo(
-    () => (catalog?.manifests ?? []).filter((m) => isIntelLayer(m) && layers[m.id]?.visible),
-    [catalog, layers],
+  // Depend on which intel layers are visible, not on every layer-state change (status
+  // reports from any renderer would otherwise produce a new list and re-run effects).
+  const key = useStratum((s) =>
+    (s.catalog?.manifests ?? []).filter((m) => isIntelLayer(m) && s.layers[m.id]?.visible).map((m) => m.id).join("|"),
   );
+  return useMemo(() => {
+    const ids = new Set(key ? key.split("|") : []);
+    return (catalog?.manifests ?? []).filter((m) => ids.has(m.id));
+  }, [catalog, key]);
 }
 
 /** Combined coverage of the given layers (their temporal extents). */

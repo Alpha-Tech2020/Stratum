@@ -134,3 +134,13 @@ describe("yearlyCounts", () => {
     expect(yearlyCounts(doc, "adm0:ne:ZZZ").total).toEqual([0, 0, 0]);
   });
 });
+
+describe("IntelEventStore.release", () => {
+  it("does not notify when nothing is held (avoids update loops)", () => {
+    const store = new IntelEventStore({ loadIntelEvents: vi.fn() });
+    const fn = vi.fn();
+    store.subscribe(fn);
+    store.release("not-loaded");
+    expect(fn).not.toHaveBeenCalled();
+  });
+});
