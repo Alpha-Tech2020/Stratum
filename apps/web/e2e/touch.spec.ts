@@ -98,6 +98,8 @@ test("static deployment: no backend required, status shows static mode", async (
 });
 
 test("touch: indicator, profile tabs, chart readout and comparison by tap", async ({ page }, info) => {
+  // A long end-to-end flow (about 15 steps); CI's software renderer at 2x needs more than the default 2 min.
+  test.setTimeout(240_000);
   await ready(page);
   const S = () => page.evaluate(() => {
     const s = (window as unknown as Win).__stratum!.store.getState();
