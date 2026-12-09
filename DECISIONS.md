@@ -145,7 +145,7 @@ index freshness. The CLI, `pnpm test`, CI, `stratum-data build` and the API's `/
 all use it.
 **Consequences.** A corrupted or inconsistent dataset fails fast with a readable list. The
 full check hashes every artefact, which is cheap now (2.5 MB) but should move to
-per-partition hashes once data is partitioned (§8.5 of ARCHITECTURE.md).
+per-partition hashes once data is partitioned (§8.3 of ARCHITECTURE.md).
 
 ## ADR-015 Lazy layer lifecycle (2026-12-08)
 **Context.** Every manifest was loaded at startup whether visible or not. Phase 2 adds
@@ -197,11 +197,78 @@ datasets must be partitioned and size-budgeted, and analysis that needs server-s
 queries must be precomputed by pipelines. Live third-party feeds are either snapshotted
 by pipelines or fetched by the browser as flagged interim `remote_client` layers.
 
-## ADR-019 Phase 2 data and rendering design (proposed, 2026-12-08)
-**Status.** Proposed; not implemented. Detailed in ARCHITECTURE.md §8: variable register
-and columnar series files for time series, one shared temporal cursor with explicit
-"as of" resolution (no interpolation or silent carry-forward), choropleths that recolour
-the existing country geometry, batched point primitives for events, partitioned
-delivery with per-partition hashes, and identifier crosswalks for entity lookup.
-To be accepted, or amended, with the Phase 2 specification.
+## ADR-019 Phase 2 data and rendering design (accepted with amendments, 2026-12-08)
+**Status.** Proposed with Phase 1.1; accepted and implemented in Phase 2. See
+ARCHITECTURE.md §8.
+**Decision.** Variable register plus columnar series files per variable; one shared
+temporal cursor; choropleths that recolour the existing country geometry; batched point
+primitives for events; partitioned lazy delivery with per-partition hashes; identifier
+crosswalks for entity matching.
+**Amendments to the proposal.**
+- The cursor is a whole year (`number | null`), not `{mode, cursor}`: all Phase 2 data
+  is annual or instantaneous. The globe shows exact-year values only; the profile may
+  show the latest earlier observation, always labelled with its year. No staleness
+  window is applied on the globe.
+- Colour scales are continuous ramps with a domain fixed across all years, computed in
+  the client from the series (2nd–98th percentile, or a fixed domain for shares), not
+  class breaks written by the pipeline. This keeps the scale switch (linear/log)
+  client-side and the series files free of display decisions.
+- Partitions are listed directly in the manifest (`encoding.partitions`); there is no
+  separate partition index file.
+- The entity registry outside the store is deferred (242 entities do not need it).
+**Consequences.** Adding an annual indicator is a register entry plus a pipeline row;
+sub-annual data will need the cursor generalised (a period type rather than a year).
 
+## ADR-020 Hash-pinned provider responses; explicit pin updates (2026-12-08)
+**Context.** API responses (WDI, USGS FDSN) have no versioned file to pin, unlike the
+Natural Earth archive. Silent upstream changes would make builds irreproducible.
+**Decision.** Each provider has a pins file (`pipelines/.../pins/<provider>.json`) mapping
+every fetched URL to the SHA-256 of its response. A mismatch fails the build; a refresh
+is an explicit `stratum-data build --update-pins`, reviewed as a diff in a pull request.
+Unused pins are dropped on save. Query parameters are fixed (date ranges, paging,
+ordering) so responses are deterministic.
+**Consequences.** Byte-reproducible builds from cache; a data refresh is always a
+visible, reviewable change. The USGS snapshot ends at a fixed date (2026-12-01) so its
+query stays stable; revised events appear only after a deliberate refresh.
+
+## ADR-021 Choropleth by recolouring, highlight on borders (2026-12-08)
+**Context.** Rebuilding country geometry per year or indicator would allocate and
+upload ~242 polygons each time and stall playback on iPad.
+**Decision.** The choropleth renderer owns no geometry. It sets a thematic fill on the
+existing batched country primitive (per-instance colour attributes); hover, selection and
+comparison move to the border primitive. The choropleth renderer is released when the
+indicator is switched off, which clears the thematic fill.
+**Consequences.** Year changes and playback cost only attribute writes. The country
+layer must be loaded for the choropleth (it is a dependency, resolved by the engine).
+
+## ADR-022 Indicator colour ramps (2026-12-08)
+**Context.** A blue sequential ramp read as ocean on the globe, and "no data" must not
+look like a low value.
+**Decision.** Sequential: one-hue orange, dark to light. Diverging (rates centred on 0):
+purple – neutral grey – orange. No data: a very faint neutral fill. Comparison slots:
+blue, orange, green, amber (validated for colour-vision deficiency on the dark panel
+surface). Text never uses series colours.
+**Consequences.** Orange is reserved for data on the globe; selection uses the accent
+colour on borders.
+
+## ADR-023 Cached versus live events; colour follows the compared entity (2026-12-08)
+**Decision.** Event layers declare whether they are a bundled snapshot (`bundled`,
+reproducible, shown as "Cached snapshot" with its retrieval date) or a browser-fetched
+feed (`remote_client`, shown as "Live" with fetch and feed-generation times). A failed
+live fetch shows "Unavailable" with the reason and a retry; it never falls back to the
+snapshot silently. In comparisons each country keeps a colour slot for as long as it
+stays compared, so removing one country never repaints the others.
+**Consequences.** The live layer depends on USGS CORS and availability; it stays
+interim under ADR-006 until a pipeline or backend snapshots it.
+
+## ADR-024 Variable register as the indicator contract (2026-12-08)
+**Decision.** Indicator metadata (units, definitions, methodology, limitations, data
+class with rationale, display and comparison rules) lives once in
+`data/registry/variables.json`, generated by the pipeline from source metadata plus a
+reviewed curated table, and validated against `schema/variables.schema.json`. Series
+files carry only the values. The UI reads units, formats and rules from the register;
+comparison arithmetic refuses meaningless results (percent differences of rates,
+indices of growth rates, ratios to non-positive bases).
+**Consequences.** One place to review an indicator. Substituting an indicator (e.g. the
+archived `EN.ATM.CO2E.KT` replaced by `EN.GHG.CO2.MT.CE.AR5`) is a visible register
+change with a note.

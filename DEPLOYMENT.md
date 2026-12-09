@@ -118,7 +118,11 @@ Every later `git push` to `main` redeploys automatically.
   tapped coordinates. Double-tap a country to fly to it, or use **Frame** in the
   inspector.
 - **Search:** tap the search field, type, then tap a result.
-- **Layers, and sources & licences:** use the rail buttons on the left.
+- **Layers, analysis, catalogue, and sources & licences:** use the rail buttons on the left.
+- **Indicators:** in **Analysis**, choose an indicator to colour the countries; step
+  years with the legend arrows or the timeline, or press **Play**.
+- **Country profile and comparison:** tap a country, switch tabs, tap **Compare** on
+  two to four countries, then **Comparison**.
 - **Portrait:** the catalogue slides over the globe and the inspector is a bottom
   sheet. Selecting a country closes the catalogue.
 - **Landscape:** panels dock beside the globe.
@@ -160,6 +164,9 @@ Every later `git push` to `main` redeploys automatically.
     an emulated iPad Air 11″ in portrait and landscape (touch events, 2× pixel ratio,
     iPad user agent).
   - Production bundles contain no test hooks.
+  - Phase 2 (2026-12-08): the same suites, with Phase 2 browser tests (choropleth,
+    profile, comparison, seismic snapshot, live feed available and unavailable,
+    catalogue, touch flows in both iPad orientations). Not yet tested on the device.
   - Earlier (Phase 1): `vercel build` (Vercel CLI 68.9.0) succeeded on a fresh clone.
 - **Not individually confirmed** (not part of the reported checks):
   - One-finger rotation and two-finger tilt, double-tap framing, search with the
@@ -181,3 +188,16 @@ Every later `git push` to `main` redeploys automatically.
    panels (landscape).
 7. After **Add to Home Screen**, the app opens full-screen and nothing is hidden under
    the clock or battery indicator.
+
+Phase 2 additions (not yet reported on a device; Chromium emulation only):
+
+8. **Analysis** → *GDP per capita*: countries are coloured, the legend shows the year
+   and coverage; **‹ / ›** and the timeline change the year; **Play** steps smoothly.
+9. Tap a country: the profile sheet shows values with years; tabs switch; tapping a
+   small chart opens **Trends**, and tapping the large chart moves the year.
+10. **Compare** on two to four countries, then **Comparison**: the chart, table and
+    **Indexed** mode work, and the countries are outlined in their colours on the globe.
+11. **Analysis** → *Earthquakes M6+*: points appear; tapping one opens the earthquake
+    inspector with a working **USGS event page** link.
+12. *Earthquakes M4.5+, past 30 days*: shows **Live** with a fetch time (or
+    **Unavailable** with a reason if USGS cannot be reached).

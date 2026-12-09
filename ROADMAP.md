@@ -43,18 +43,25 @@ Each phase keeps the globe as the workspace.
 - ~~Verify Blue Marble tiles in a normal network environment~~: confirmed on device, 2026-12-08.
 - Scale smoke test on a real GPU.
 
-## Phase 2: Global Data Intelligence *(static-first; awaiting specification)*
-Constraint (ADR-018): runs entirely from validated static files on the existing Vercel
-deployment. No paid hosting, no mandatory database. Design in ARCHITECTURE.md §8.
-- Variable register and columnar series encoding for historical observations
-- Shared temporal cursor ("as of" resolution, no interpolation) wired to the timeline and inspector
-- Choropleth renderer recolouring existing country geometry; legends with data class and source
-- Point-event renderer (batched primitives) with time-window filtering
-- Partitioned delivery (by variable, time, parent entity, level of detail) with per-partition hashes
-- Entity registry with identifier crosswalks (ISO, Wikidata); incremental search
-- Candidate datasets (licences to verify first): World Bank WDI indicators (series), USGS earthquakes (events, pipeline snapshot), geoBoundaries Admin-1 (partitioned per country)
-- Scheduled data refresh as a CI job that opens a pull request (not a direct push)
-- Open terrain and higher-resolution open imagery evaluation (static or browser-fetched)
+## Phase 2: Global Data Intelligence ✅ (2026-12-08; pull request open, not merged)
+Static-first (ADR-018); design in ARCHITECTURE.md §8, ADR-019 to ADR-024.
+- [x] Provider adapters (World Bank, USGS), hash-pinned responses with explicit `--update-pins`, identifier crosswalk with overrides and recorded unmatched codes
+- [x] Variable register (`data/registry/variables.json`) and columnar series partitions; event partitions by decade; integrity check covers both
+- [x] World Bank WDI: 12 indicators, 1990–2025, 85,134 observations for 215 economies; licence verified (CC BY 4.0)
+- [x] Choropleth by recolouring country geometry; linear/log scales fixed across years; opacity; legend with unit, data class, source, coverage; tooltips; explicit no-data
+- [x] Shared temporal cursor (annual) across globe, legend, timeline, profile and comparison; previous/next observation; playback 0.5×–4×
+- [x] Country profiles (Overview, Economy, Demographics, Environment, Trends, Sources) with labelled calculated metrics
+- [x] Comparison of 2–4 countries: values, differences (pp for rates), multi-series and indexed charts, coverage notes, globe outlines
+- [x] USGS earthquakes: cached M6+ snapshot (5,540 events) and live M4.5+ 30-day feed; magnitude and time filters; event inspector; live/cached/unavailable states
+- [x] Searchable catalogue: definitions, units, coverage, sources, licences, freshness, limitations
+- [x] Lazy loading: no historical data at startup (tested)
+- Tests: pytest 76, vitest 65, Playwright 27 (desktop 17, iPad portrait 5, iPad landscape 5)
+
+**Open items:**
+- USGS licence page unverified (automated access refused); confirm in a browser.
+- Not yet tested by the owner on the iPad (see DEPLOYMENT.md checklist items 8–12).
+- Scheduled data refresh not set up (needs approval).
+- Candidates not started: geoBoundaries Admin-1, open terrain, higher-resolution imagery.
 
 ### Optional, not required: backend
 - FastAPI `ApiDataClient` serving the same schemas; PostGIS only if a query cannot be precomputed
@@ -83,7 +90,8 @@ deployment. No paid hosting, no mandatory database. Design in ARCHITECTURE.md §
 
 ## Cross-cutting backlog
 - Generate TS types from schemas (remove hand-mirroring)
-- Move entities out of the reactive store into an entity registry (ARCHITECTURE.md §8.6)
+- Move entities out of the reactive store into an entity registry (ARCHITECTURE.md §8.9)
+- Sub-annual time series: generalise the year cursor to periods (ADR-019)
 - Code-split Cesium (initial JS bundle is ~4.6 MB, ~1.25 MB gzip)
 - Accessibility pass (keyboard globe navigation, screen-reader summaries of selection)
 - ESLint/Ruff configuration
