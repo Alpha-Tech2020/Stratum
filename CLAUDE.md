@@ -70,6 +70,17 @@ point `PLAYWRIGHT_CHROME_PATH` at a full Chrome to make tests pass.
   2026-12-08) and what is still unconfirmed; only the owner's reports move items
   between those lists.
 
+## Intelligence data (Phase 3)
+- Events use `intel-event/1.0` with explicit `evidence_status`, time and location
+  precision. Never add confidence, risk, severity or stability scores, and never generate
+  summaries or relationships with a model. Country-level records are never drawn as points.
+- Join provider codes only through registry crosswalks; record ambiguous and unmatched
+  codes. Overrides need a stated basis (see `FIPS_OVERRIDES`, WDI `XKX`).
+- Event time is the `intelTime` window (ADR-031); do not link it silently to the annual
+  `time.year` cursor. Event data lives in `IntelEventStore`, not in React state.
+- Relationship layers must describe their method in `relationship_types`, including what
+  not to read into them (e.g. voting similarity is not an alliance).
+
 ## Conventions
 - Cesium objects never go into React state. GlobeEngine owns the viewer, and React
   talks to it through the Zustand store and `getEngine()`.

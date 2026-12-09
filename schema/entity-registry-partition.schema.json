@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stratum.local/schema/entity-registry-partition.schema.json",
+  "title": "Entity registry partition",
+  "description": "Entities of one kind, or identifier crosswalks that join external codes to existing entity ids. Ambiguous and unmatched codes are listed, never dropped. Names are never used to merge entities.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["layer_id", "key"],
+  "properties": {
+    "layer_id": {"$ref": "common.schema.json#/$defs/slug"},
+    "key": {"type": "string"},
+    "entities": {"type": "array", "items": {"$ref": "entity.schema.json"}},
+    "crosswalks": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["scheme", "label", "source_id", "method", "mappings", "ambiguous", "unmatched"],
+        "properties": {
+          "scheme": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "label": {"type": "string"},
+          "source_id": {"$ref": "common.schema.json#/$defs/slug"},
+          "method": {"type": "string"},
+          "mappings": {"type": "object", "additionalProperties": {"$ref": "common.schema.json#/$defs/entity_id"}},
+          "ambiguous": {
+            "type": "array",
+            "items": {"type": "object", "additionalProperties": false, "required": ["code", "candidates", "reason"],
+              "properties": {"code": {"type": "string"}, "name": {"type": "string"},
+                "candidates": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/entity_id"}}, "reason": {"type": "string"}}}
+          },
+          "unmatched": {
+            "type": "array",
+            "items": {"type": "object", "additionalProperties": false, "required": ["code", "reason"],
+              "properties": {"code": {"type": "string"}, "name": {"type": "string"}, "reason": {"type": "string"}}}
+          }
+        }
+      }
+    }
+  }
+}

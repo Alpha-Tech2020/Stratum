@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { dataClient } from "../data/runtime";
+import { dataClient, intelStore } from "../data/runtime";
 import { GlobeEngine, setEngine } from "../globe/GlobeEngine";
 import { useStratum } from "../state/store";
 import { installTestHooks } from "../testHooks";
@@ -17,7 +17,7 @@ export function GlobeView({ creditRef }: { creditRef: React.RefObject<HTMLDivEle
       return;
     }
     setEngine(engine);
-    const removeHooks = installTestHooks({ engine, store: useStratum });
+    const removeHooks = installTestHooks({ engine, store: useStratum, intel: intelStore });
     let cancelled = false;
     client
       .loadCatalog()

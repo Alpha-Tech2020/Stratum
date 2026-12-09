@@ -43,7 +43,8 @@
         "economy",
         "geopolitics",
         "events",
-        "simulation"
+        "simulation",
+        "reference"
       ]
     },
     "data_class": {
@@ -61,7 +62,8 @@
             "raster",
             "vector",
             "network",
-            "timeseries"
+            "timeseries",
+            "table"
           ]
         },
         "geometry": {
@@ -108,7 +110,11 @@
             "geojson",
             "stratum-entities",
             "stratum-series",
-            "stratum-events"
+            "stratum-events",
+            "stratum-intel-events",
+            "stratum-entity-registry",
+            "stratum-relationships",
+            "stratum-event-counts"
           ]
         },
         "url": {
@@ -196,7 +202,12 @@
               "role": {
                 "enum": [
                   "series",
-                  "events"
+                  "events",
+                  "intel-events",
+                  "entities",
+                  "crosswalks",
+                  "relationships",
+                  "counts"
                 ]
               },
               "variable": {
@@ -226,8 +237,86 @@
               "last_observation": {
                 "type": "string",
                 "description": "Latest time with any observation."
+              },
+              "entity_kind": {
+                "$ref": "common.schema.json#/$defs/entity_kind"
+              },
+              "subject_id": {
+                "$ref": "common.schema.json#/$defs/entity_id",
+                "description": "Relationship partitions keyed by subject entity."
               }
             }
+          }
+        },
+        "event_categories": {
+          "type": "array",
+          "minItems": 1,
+          "description": "STRATUM categories this layer's events can carry, each with how it is derived from the provider's own classification.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "derivation"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "common.schema.json#/$defs/slug"
+              },
+              "label": {
+                "type": "string"
+              },
+              "derivation": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "relationship_types": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Definitions of every relationship type (predicate) the layer contains.",
+          "items": {
+            "$ref": "#/$defs/relationship_type"
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Known limitations and biases of the source, shown wherever its values appear."
+        },
+        "dedup": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "method"
+          ],
+          "properties": {
+            "method": {
+              "type": "string"
+            },
+            "input_records": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "output_records": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "filter": {
+          "type": "object",
+          "description": "Selection applied to the provider's records before bundling (thresholds, windows).",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
           }
         }
       }
@@ -609,6 +698,127 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "encoding": {
+            "properties": {
+              "format": {
+                "enum": [
+                  "stratum-intel-events",
+                  "stratum-entity-registry",
+                  "stratum-relationships",
+                  "stratum-event-counts"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "encoding": {
+            "required": [
+              "partitions"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "encoding": {
+            "properties": {
+              "format": {
+                "const": "stratum-intel-events"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "encoding": {
+            "required": [
+              "partitions",
+              "event_categories",
+              "limitations"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "encoding": {
+            "properties": {
+              "format": {
+                "const": "stratum-relationships"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "encoding": {
+            "required": [
+              "partitions",
+              "relationship_types",
+              "limitations"
+            ]
+          }
+        }
+      }
     }
-  ]
+  ],
+  "$defs": {
+    "relationship_type": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "predicate",
+        "label",
+        "definition",
+        "methodology",
+        "directed"
+      ],
+      "properties": {
+        "predicate": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "label": {
+          "type": "string"
+        },
+        "definition": {
+          "type": "string"
+        },
+        "methodology": {
+          "type": "string"
+        },
+        "directed": {
+          "type": "boolean"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "denominator": {
+          "type": "string",
+          "description": "What a ratio is computed over (required for scores)."
+        },
+        "missing": {
+          "type": "string",
+          "description": "Treatment of abstentions, absences and missing values."
+        },
+        "not_to_be_read_as": {
+          "type": "string",
+          "description": "Interpretations the relationship does not support."
+        }
+      }
+    }
+  }
 }

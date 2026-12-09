@@ -217,3 +217,28 @@ named individually):
     inspector with a working **USGS event page** link.
 12. *Earthquakes M4.5+, past 30 days*: shows **Live** with a fetch time (or
     **Unavailable** with a reason if USGS cannot be reached).
+
+Phase 3 additions (not yet checked on a device; emulated iPad tests in Chromium pass,
+which does not prove Safari behaviour):
+
+13. **Intelligence** (rail) → tick *Organised violence events, 2026 preliminary*: the
+    window shows **Oct 2026**, the feed lists records newest first, and points, rings
+    and numbered clusters appear on the globe.
+14. Scroll the feed quickly through a few hundred records: it stays smooth; tapping a
+    record opens the event sheet and frames it on the globe.
+15. **‹ / ›**, **Day / Week / Month / Year** and **Latest** change the window; **Play**
+    steps through months and stops at the end of the data.
+16. Tap a category chip and type in the search box: the feed count and the globe
+    change together; **Clear all** restores them.
+17. Tick *Reported events (GDELT)*: boxed numbers appear over countries for
+    country-level records; tapping one opens the feed filtered to that country.
+18. Tap a country → **Geopolitics**: the yearly chart and table, memberships, UN voting
+    agreement with the session menu, and the port list are shown; tapping a port opens
+    the port sheet.
+19. **Investigate** (rail): add two or three countries; the counts chart and table, the
+    dataset table and the context indicator chart appear, each with units and sources.
+20. Rotate the iPad with the feed or an event sheet open: the layout switches without
+    losing the selection or the window.
+
+Still unconfirmed on a device from earlier phases: Home Screen (standalone) mode, two-finger
+tilt, double-tap framing and recovery from a lost graphics context.

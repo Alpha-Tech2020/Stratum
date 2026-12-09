@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stratum.local/schema/columnar-partition.schema.json",
+  "title": "Columnar partition (intelligence events, relationships)",
+  "description": "Compact storage for many records of one schema. Record i is `constants` plus, for each field, columns[field][i] (looked up in dicts[field] when the field is dictionary-encoded; for fields in item_dicts each array item is looked up); null means the field is absent. Dotted field names set nested properties. Every expanded record must validate against `record_schema`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["layer_id", "key", "format", "record_schema", "count", "constants", "columns"],
+  "properties": {
+    "layer_id": {"$ref": "common.schema.json#/$defs/slug"},
+    "key": {"type": "string", "minLength": 1},
+    "format": {"const": "columnar/1"},
+    "record_schema": {"enum": ["intel-event", "relationship"]},
+    "count": {"type": "integer", "minimum": 0},
+    "constants": {"type": "object"},
+    "dicts": {"type": "object", "additionalProperties": {"type": "array"}},
+    "item_dicts": {"type": "array", "items": {"type": "string"}, "description": "Fields whose column values are arrays of indices into dicts[field] (one per item)."},
+    "columns": {"type": "object", "additionalProperties": {"type": "array"}}
+  }
+}

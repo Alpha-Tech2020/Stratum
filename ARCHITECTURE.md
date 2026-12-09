@@ -1,6 +1,6 @@
 # STRATUM architecture
 
-Status: Phase 1 and Phase 1.1 (foundation hardening) implemented. Sections marked
+Status: Phases 1, 1.1, 2 and 3 (geopolitical intelligence, §9) implemented. Sections marked
 *(planned)* or *(proposed)* describe intended structure, not code that exists yet.
 
 The platform is **static-first** (ADR-018): everything the browser shows comes from
@@ -319,3 +319,64 @@ globe").
 - No scheduled data refresh: a refresh workflow needs the owner's approval. Refreshing is
   `pnpm data:build` with `--update-pins` and a reviewed pull request.
 - No backend. `DataClient` remains the seam for an optional `ApiDataClient`.
+
+## 9. Phase 3 architecture *(implemented, 2026-12-09)*
+
+Geopolitical intelligence on the same static-first pipeline (ADR-025 to ADR-033). No new
+globe engine, no backend, no live third-party calls from the browser.
+
+### 9.1 Records and formats
+- **Intelligence events** (`intel-event/1.0`, ADR-026): one shape for UCDP GED (documented),
+  UCDP Candidate (preliminary) and GDELT (reported). Occurrence, publication, first-seen
+  and provider-update times are separate; location precision is explicit; there is no
+  confidence or severity field.
+- **Columnar partitions** (`columnar/1`): constants, per-field columns and dictionaries.
+  `packages/stratum-core/columnar.py` encodes (asserting a lossless round trip) and
+  `apps/web/src/data/columnar.ts` expands; both sides validate every record.
+- **Relationships** carry their methodology in the manifest (`relationship_types`:
+  definition, method, denominator, missing-value rule, what not to read into it;
+  ADR-029): UNGA voting agreement (per-country partitions) and IGO memberships.
+- **Event counts** (`stratum-event-counts`): UCDP records per month × type × country,
+  1989–2025, a few hundred KB instead of every record.
+- **Entity registry** (ADR-025): actors, organisations and places plus crosswalks
+  (FIPS 10-4, Gleditsch–Ward, CAMEO country, Correlates of War) with mapped, ambiguous
+  and unmatched codes.
+
+### 9.2 Pipelines
+`ucdp_ged.py`, `gdelt_events.py`, `un_voting.py`, `entity_registry.py`,
+`infrastructure.py` with providers in `providers/` (UCDP, GDELT, Wikidata). Every response
+is hash-pinned. Validation was made fast enough to check every record on every build
+(ADR-030: `$ref`s inlined, flat schemas validated per distinct value).
+
+### 9.3 Browser
+```
+ IntelEventStore (windowed partitions, abort, LRU) ──┐      EntityRegistry (lazy, crosswalks)
+                                                     ▼                     │
+ intelTime window / intelFilter (Zustand) ──► IntelEventLayerRenderer ◄────┘ names
+            │                                (points, rings, clusters, country counts)
+            ├──► Intelligence panel: datasets, window, filters, virtualised feed
+            ├──► IntelInspector: precision, evidence, entities, sources, duplicates vs related
+            ├──► CountryProfile ▸ Geopolitics: counts, records, memberships, voting, ports
+            └──► Investigate: comparison set × counts over time, dataset records, WDI context
+```
+- **Event window** (`intel/time.ts`, ADR-031): `[from, to)` UTC at day/week/month/year,
+  latest mode, playback; independent of the annual `time.year` cursor.
+- **Store outside React** (`intel/eventStore.ts`): `ensure(manifest, window)` loads the
+  partitions that overlap the window, aborts stale ones, retries failed ones and keeps
+  four extra partitions per dataset. React re-renders through `intelVersion`.
+- **Renderer** (`globe/layers/IntelEventLayerRenderer.ts`, ADR-032): point and label
+  collections, redrawn only when data, window, filter, selection, cluster cell or
+  opacity change; `releaseWhenHidden`; abort-aware `attach`; idempotent `destroy`.
+  `InfrastructurePointLayerRenderer` draws ports and chokepoints as uniform marks.
+- **Picking order:** intelligence and seismic events, then point entities by z-index,
+  then country polygons.
+- **Reference loaders** (`intel/reference.ts`, ADR-033): cached, lazy, retryable.
+
+### 9.4 Not done in Phase 3 (deliberately)
+- No live event feed: GDELT is a pinned seven-day snapshot; refreshing is a pipeline
+  run with `--update-pins` and a reviewed pull request.
+- No cross-dataset merging of events (a GDELT report and a UCDP event about the same
+  incident stay two records), and no generated summaries.
+- No disputed-boundary variants, maritime zones or trade networks (later phases or backlog).
+- Entities from the country layer still live in the Zustand store; the registry holds
+  the new kinds only.

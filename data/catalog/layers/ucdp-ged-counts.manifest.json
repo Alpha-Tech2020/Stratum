@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "id": "ucdp-ged-counts",
+  "title": "Organised violence event counts by country and month, 1989–2025 (UCDP GED 26.1)",
+  "description": "Monthly number of UCDP GED 26.1 event records per present-day country and type of violence, computed by the pipeline from all 417968 GED events. 417578 are attributed to a country; 390 are not (international waters, territorial changes, or no single polygon) and are listed by reason in the manifest. These are counts of coded incidents, not a measure of intensity, severity or stability.",
+  "category": "geopolitics",
+  "data_class": "observed",
+  "representation": {
+    "type": "timeseries"
+  },
+  "encoding": {
+    "format": "stratum-event-counts",
+    "partitions": [
+      {
+        "key": "monthly",
+        "path": "processed/ucdp-ged-counts/monthly.json",
+        "role": "counts",
+        "start": "1989-01-01",
+        "end": "2025-12-31",
+        "records": 417578,
+        "entities": 137
+      }
+    ],
+    "limitations": [
+      "UCDP records organised violence with at least one death; it does not record protests, diplomacy or other events.",
+      "Coverage depends on news and NGO reporting available to UCDP coders; areas with little reporting are under-represented.",
+      "Fatality figures are UCDP's best, low and high estimates from the cited sources, not verified counts.",
+      "Event counts measure how many incidents UCDP coded, not the severity of a conflict or the stability of a country.",
+      "Countries are assigned by locating the coded point in present-day Natural Earth boundaries (see DATA_SOURCES.md), which can differ from UCDP's own country field (e.g. Gaza and the West Bank, coded by UCDP under Israel).",
+      "Unattributed events by reason: international waters or airspace (UCDP where_prec 7) (266); GW 850 included East Timor before its independence (54); UCDP codes events in Gaza and the West Bank under GW 666; Natural Earth maps Israel and Palestine separately, so this code is never used to attribute a country (33); GW 345 is Yugoslavia / Serbia and Montenegro before 2006, and included Kosovo before 2008 (29); GW 530 included Eritrea before its independence (5); GW 625 included South Sudan before its independence (3)"
+    ]
+  },
+  "access": {
+    "mode": "bundled",
+    "notes": "Cached snapshot built by stratum-pipelines from the provider's bulk download; not live."
+  },
+  "source_ids": [
+    "ucdp-ged"
+  ],
+  "license_ids": [
+    "ucdp-cc-by-4-0"
+  ],
+  "temporal": {
+    "type": "series",
+    "start": "1989-01-01",
+    "end": "2025-12-31",
+    "resolution": "P1M"
+  },
+  "provenance": {
+    "retrieved_at": "2026-12-09T09:51:12Z",
+    "source_version": "GED 26.1",
+    "source_url": "https://ucdp.uu.se/downloads/ged/ged261-csv.zip",
+    "pipeline": "stratum_pipelines.ucdp_ged",
+    "inputs": [
+      {
+        "url": "https://ucdp.uu.se/downloads/ged/ged261-csv.zip",
+        "sha256": "8c941d84954e555ee2e54f40fa04d9203bf1e2f962203d0a9930966c4947c667",
+        "bytes": 39122522,
+        "retrieved_at": "2026-12-09T09:51:12Z"
+      }
+    ],
+    "artefacts": [
+      {
+        "path": "processed/ucdp-ged-counts/monthly.json",
+        "sha256": "2e88a7947cded29a03f62cffd292179246bb655c127f54b98d3af01c40035f1c",
+        "bytes": 272910,
+        "role": "counts"
+      }
+    ]
+  },
+  "display": {
+    "default_visible": false,
+    "default_opacity": 0.9,
+    "z_index": 40
+  },
+  "attribution": "UCDP Georeferenced Event Dataset (GED) Global version 26.1, Uppsala Conflict Data Program (CC BY 4.0)"
+}

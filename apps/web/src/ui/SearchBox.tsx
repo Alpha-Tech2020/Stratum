@@ -79,7 +79,9 @@ export function SearchBox() {
               <span>{h.entity.name}</span>
               <span className="hit-meta">
                 {h.matched !== h.entity.name ? `${h.matched} · ` : ""}
-                {h.entity.identifiers.iso3166_1_alpha3 ?? h.entity.identifiers.ne_adm0_a3}
+                {h.entity.kind === "infrastructure"
+                  ? String(h.entity.attributes?.category ?? "infrastructure").replace(/^./, (c) => c.toUpperCase())
+                  : h.entity.identifiers.iso3166_1_alpha3 ?? h.entity.identifiers.ne_adm0_a3}
               </span>
             </li>
           ))}

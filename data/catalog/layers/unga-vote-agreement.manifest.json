@@ -1,0 +1,2587 @@
+{
+  "schema_version": "1.0",
+  "id": "unga-vote-agreement",
+  "title": "UN General Assembly voting agreement (Voeten)",
+  "description": "Pairwise agreement in UN General Assembly final-passage votes for 193 countries, sessions 70 to 79 (labelled 2015–2024 by the source): 369002 country-pair values from Erik Voeten's agreement scores. A measure of voting similarity, not of alliance.",
+  "category": "geopolitics",
+  "data_class": "observed",
+  "representation": {
+    "type": "network",
+    "geometry": "mixed"
+  },
+  "encoding": {
+    "format": "stratum-relationships",
+    "partitions": [
+      {
+        "key": "AFG",
+        "path": "processed/unga-vote-agreement/AFG.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:AFG",
+        "records": 1726
+      },
+      {
+        "key": "AGO",
+        "path": "processed/unga-vote-agreement/AGO.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:AGO",
+        "records": 1916
+      },
+      {
+        "key": "ALB",
+        "path": "processed/unga-vote-agreement/ALB.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:ALB",
+        "records": 1916
+      },
+      {
+        "key": "AND",
+        "path": "processed/unga-vote-agreement/AND.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:AND",
+        "records": 1916
+      },
+      {
+        "key": "ARE",
+        "path": "processed/unga-vote-agreement/ARE.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:ARE",
+        "records": 1916
+      },
+      {
+        "key": "ARG",
+        "path": "processed/unga-vote-agreement/ARG.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:ARG",
+        "records": 1916
+      },
+      {
+        "key": "ARM",
+        "path": "processed/unga-vote-agreement/ARM.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:ARM",
+        "records": 1916
+      },
+      {
+        "key": "ATG",
+        "path": "processed/unga-vote-agreement/ATG.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:ATG",
+        "records": 1916
+      },
+      {
+        "key": "AUS",
+        "path": "processed/unga-vote-agreement/AUS.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:AUS",
+        "records": 1916
+      },
+      {
+        "key": "AUT",
+        "path": "processed/unga-vote-agreement/AUT.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:AUT",
+        "records": 1916
+      },
+      {
+        "key": "AZE",
+        "path": "processed/unga-vote-agreement/AZE.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:AZE",
+        "records": 1916
+      },
+      {
+        "key": "BDI",
+        "path": "processed/unga-vote-agreement/BDI.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:BDI",
+        "records": 1916
+      },
+      {
+        "key": "BEL",
+        "path": "processed/unga-vote-agreement/BEL.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:BEL",
+        "records": 1916
+      },
+      {
+        "key": "BEN",
+        "path": "processed/unga-vote-agreement/BEN.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:BEN",
+        "records": 1916
+      },
+      {
+        "key": "BFA",
+        "path": "processed/unga-vote-agreement/BFA.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:BFA",
+        "records": 1916
+      },
+      {
+        "key": "BGD",
+        "path": "processed/unga-vote-agreement/BGD.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:BGD",
+        "records": 1916
+      },
+      {
+        "key": "BGR",
+        "path": "processed/unga-vote-agreement/BGR.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:BGR",
+        "records": 1916
+      },
+      {
+        "key": "BHR",
+        "path": "processed/unga-vote-agreement/BHR.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:BHR",
+        "records": 1916
+      },
+      {
+        "key": "BHS",
+        "path": "processed/unga-vote-agreement/BHS.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:BHS",
+        "records": 1916
+      },
+      {
+        "key": "BIH",
+        "path": "processed/unga-vote-agreement/BIH.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:BIH",
+        "records": 1916
+      },
+      {
+        "key": "BLR",
+        "path": "processed/unga-vote-agreement/BLR.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:BLR",
+        "records": 1916
+      },
+      {
+        "key": "BLZ",
+        "path": "processed/unga-vote-agreement/BLZ.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:BLZ",
+        "records": 1916
+      },
+      {
+        "key": "BOL",
+        "path": "processed/unga-vote-agreement/BOL.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:BOL",
+        "records": 1916
+      },
+      {
+        "key": "BRA",
+        "path": "processed/unga-vote-agreement/BRA.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:BRA",
+        "records": 1916
+      },
+      {
+        "key": "BRB",
+        "path": "processed/unga-vote-agreement/BRB.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:BRB",
+        "records": 1916
+      },
+      {
+        "key": "BRN",
+        "path": "processed/unga-vote-agreement/BRN.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:BRN",
+        "records": 1916
+      },
+      {
+        "key": "BTN",
+        "path": "processed/unga-vote-agreement/BTN.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:BTN",
+        "records": 1916
+      },
+      {
+        "key": "BWA",
+        "path": "processed/unga-vote-agreement/BWA.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:BWA",
+        "records": 1916
+      },
+      {
+        "key": "CAF",
+        "path": "processed/unga-vote-agreement/CAF.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:CAF",
+        "records": 1914
+      },
+      {
+        "key": "CAN",
+        "path": "processed/unga-vote-agreement/CAN.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:CAN",
+        "records": 1916
+      },
+      {
+        "key": "CHE",
+        "path": "processed/unga-vote-agreement/CHE.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:CHE",
+        "records": 1916
+      },
+      {
+        "key": "CHL",
+        "path": "processed/unga-vote-agreement/CHL.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:CHL",
+        "records": 1916
+      },
+      {
+        "key": "CHN",
+        "path": "processed/unga-vote-agreement/CHN.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:CHN",
+        "records": 1916
+      },
+      {
+        "key": "CIV",
+        "path": "processed/unga-vote-agreement/CIV.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:CIV",
+        "records": 1913
+      },
+      {
+        "key": "CMR",
+        "path": "processed/unga-vote-agreement/CMR.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:CMR",
+        "records": 1916
+      },
+      {
+        "key": "COD",
+        "path": "processed/unga-vote-agreement/COD.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:COD",
+        "records": 1913
+      },
+      {
+        "key": "COG",
+        "path": "processed/unga-vote-agreement/COG.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:COG",
+        "records": 1916
+      },
+      {
+        "key": "COL",
+        "path": "processed/unga-vote-agreement/COL.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:COL",
+        "records": 1916
+      },
+      {
+        "key": "COM",
+        "path": "processed/unga-vote-agreement/COM.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:COM",
+        "records": 1916
+      },
+      {
+        "key": "CPV",
+        "path": "processed/unga-vote-agreement/CPV.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:CPV",
+        "records": 1916
+      },
+      {
+        "key": "CRI",
+        "path": "processed/unga-vote-agreement/CRI.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:CRI",
+        "records": 1916
+      },
+      {
+        "key": "CUB",
+        "path": "processed/unga-vote-agreement/CUB.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:CUB",
+        "records": 1916
+      },
+      {
+        "key": "CYP",
+        "path": "processed/unga-vote-agreement/CYP.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:CYP",
+        "records": 1916
+      },
+      {
+        "key": "CZE",
+        "path": "processed/unga-vote-agreement/CZE.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:CZE",
+        "records": 1916
+      },
+      {
+        "key": "DEU",
+        "path": "processed/unga-vote-agreement/DEU.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:DEU",
+        "records": 1916
+      },
+      {
+        "key": "DJI",
+        "path": "processed/unga-vote-agreement/DJI.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:DJI",
+        "records": 1916
+      },
+      {
+        "key": "DMA",
+        "path": "processed/unga-vote-agreement/DMA.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:DMA",
+        "records": 1916
+      },
+      {
+        "key": "DNK",
+        "path": "processed/unga-vote-agreement/DNK.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:DNK",
+        "records": 1916
+      },
+      {
+        "key": "DOM",
+        "path": "processed/unga-vote-agreement/DOM.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:DOM",
+        "records": 1916
+      },
+      {
+        "key": "DZA",
+        "path": "processed/unga-vote-agreement/DZA.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:DZA",
+        "records": 1916
+      },
+      {
+        "key": "ECU",
+        "path": "processed/unga-vote-agreement/ECU.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:ECU",
+        "records": 1916
+      },
+      {
+        "key": "EGY",
+        "path": "processed/unga-vote-agreement/EGY.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:EGY",
+        "records": 1916
+      },
+      {
+        "key": "ERI",
+        "path": "processed/unga-vote-agreement/ERI.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:ERI",
+        "records": 1916
+      },
+      {
+        "key": "ESP",
+        "path": "processed/unga-vote-agreement/ESP.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:ESP",
+        "records": 1916
+      },
+      {
+        "key": "EST",
+        "path": "processed/unga-vote-agreement/EST.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:EST",
+        "records": 1916
+      },
+      {
+        "key": "ETH",
+        "path": "processed/unga-vote-agreement/ETH.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:ETH",
+        "records": 1916
+      },
+      {
+        "key": "FIN",
+        "path": "processed/unga-vote-agreement/FIN.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:FIN",
+        "records": 1916
+      },
+      {
+        "key": "FJI",
+        "path": "processed/unga-vote-agreement/FJI.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:FJI",
+        "records": 1916
+      },
+      {
+        "key": "FRA",
+        "path": "processed/unga-vote-agreement/FRA.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:FRA",
+        "records": 1916
+      },
+      {
+        "key": "FSM",
+        "path": "processed/unga-vote-agreement/FSM.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:FSM",
+        "records": 1916
+      },
+      {
+        "key": "GAB",
+        "path": "processed/unga-vote-agreement/GAB.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:GAB",
+        "records": 1916
+      },
+      {
+        "key": "GBR",
+        "path": "processed/unga-vote-agreement/GBR.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:GBR",
+        "records": 1916
+      },
+      {
+        "key": "GEO",
+        "path": "processed/unga-vote-agreement/GEO.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:GEO",
+        "records": 1916
+      },
+      {
+        "key": "GHA",
+        "path": "processed/unga-vote-agreement/GHA.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:GHA",
+        "records": 1916
+      },
+      {
+        "key": "GIN",
+        "path": "processed/unga-vote-agreement/GIN.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:GIN",
+        "records": 1916
+      },
+      {
+        "key": "GMB",
+        "path": "processed/unga-vote-agreement/GMB.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:GMB",
+        "records": 1916
+      },
+      {
+        "key": "GNB",
+        "path": "processed/unga-vote-agreement/GNB.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:GNB",
+        "records": 1915
+      },
+      {
+        "key": "GNQ",
+        "path": "processed/unga-vote-agreement/GNQ.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:GNQ",
+        "records": 1916
+      },
+      {
+        "key": "GRC",
+        "path": "processed/unga-vote-agreement/GRC.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:GRC",
+        "records": 1916
+      },
+      {
+        "key": "GRD",
+        "path": "processed/unga-vote-agreement/GRD.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:GRD",
+        "records": 1916
+      },
+      {
+        "key": "GTM",
+        "path": "processed/unga-vote-agreement/GTM.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:GTM",
+        "records": 1916
+      },
+      {
+        "key": "GUY",
+        "path": "processed/unga-vote-agreement/GUY.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:GUY",
+        "records": 1916
+      },
+      {
+        "key": "HND",
+        "path": "processed/unga-vote-agreement/HND.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:HND",
+        "records": 1916
+      },
+      {
+        "key": "HRV",
+        "path": "processed/unga-vote-agreement/HRV.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:HRV",
+        "records": 1916
+      },
+      {
+        "key": "HTI",
+        "path": "processed/unga-vote-agreement/HTI.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:HTI",
+        "records": 1915
+      },
+      {
+        "key": "HUN",
+        "path": "processed/unga-vote-agreement/HUN.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:HUN",
+        "records": 1916
+      },
+      {
+        "key": "IDN",
+        "path": "processed/unga-vote-agreement/IDN.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:IDN",
+        "records": 1916
+      },
+      {
+        "key": "IND",
+        "path": "processed/unga-vote-agreement/IND.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:IND",
+        "records": 1916
+      },
+      {
+        "key": "IRL",
+        "path": "processed/unga-vote-agreement/IRL.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:IRL",
+        "records": 1916
+      },
+      {
+        "key": "IRN",
+        "path": "processed/unga-vote-agreement/IRN.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:IRN",
+        "records": 1916
+      },
+      {
+        "key": "IRQ",
+        "path": "processed/unga-vote-agreement/IRQ.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:IRQ",
+        "records": 1916
+      },
+      {
+        "key": "ISL",
+        "path": "processed/unga-vote-agreement/ISL.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:ISL",
+        "records": 1916
+      },
+      {
+        "key": "ISR",
+        "path": "processed/unga-vote-agreement/ISR.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:ISR",
+        "records": 1916
+      },
+      {
+        "key": "ITA",
+        "path": "processed/unga-vote-agreement/ITA.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:ITA",
+        "records": 1916
+      },
+      {
+        "key": "JAM",
+        "path": "processed/unga-vote-agreement/JAM.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:JAM",
+        "records": 1916
+      },
+      {
+        "key": "JOR",
+        "path": "processed/unga-vote-agreement/JOR.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:JOR",
+        "records": 1916
+      },
+      {
+        "key": "JPN",
+        "path": "processed/unga-vote-agreement/JPN.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:JPN",
+        "records": 1916
+      },
+      {
+        "key": "KAZ",
+        "path": "processed/unga-vote-agreement/KAZ.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:KAZ",
+        "records": 1916
+      },
+      {
+        "key": "KEN",
+        "path": "processed/unga-vote-agreement/KEN.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:KEN",
+        "records": 1916
+      },
+      {
+        "key": "KGZ",
+        "path": "processed/unga-vote-agreement/KGZ.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:KGZ",
+        "records": 1915
+      },
+      {
+        "key": "KHM",
+        "path": "processed/unga-vote-agreement/KHM.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:KHM",
+        "records": 1916
+      },
+      {
+        "key": "KIR",
+        "path": "processed/unga-vote-agreement/KIR.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:KIR",
+        "records": 1916
+      },
+      {
+        "key": "KNA",
+        "path": "processed/unga-vote-agreement/KNA.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:KNA",
+        "records": 1916
+      },
+      {
+        "key": "KOR",
+        "path": "processed/unga-vote-agreement/KOR.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:KOR",
+        "records": 1916
+      },
+      {
+        "key": "KWT",
+        "path": "processed/unga-vote-agreement/KWT.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:KWT",
+        "records": 1916
+      },
+      {
+        "key": "LAO",
+        "path": "processed/unga-vote-agreement/LAO.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:LAO",
+        "records": 1916
+      },
+      {
+        "key": "LBN",
+        "path": "processed/unga-vote-agreement/LBN.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:LBN",
+        "records": 1916
+      },
+      {
+        "key": "LBR",
+        "path": "processed/unga-vote-agreement/LBR.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:LBR",
+        "records": 1916
+      },
+      {
+        "key": "LBY",
+        "path": "processed/unga-vote-agreement/LBY.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:LBY",
+        "records": 1916
+      },
+      {
+        "key": "LCA",
+        "path": "processed/unga-vote-agreement/LCA.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:LCA",
+        "records": 1916
+      },
+      {
+        "key": "LIE",
+        "path": "processed/unga-vote-agreement/LIE.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:LIE",
+        "records": 1916
+      },
+      {
+        "key": "LKA",
+        "path": "processed/unga-vote-agreement/LKA.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:LKA",
+        "records": 1916
+      },
+      {
+        "key": "LSO",
+        "path": "processed/unga-vote-agreement/LSO.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:LSO",
+        "records": 1916
+      },
+      {
+        "key": "LTU",
+        "path": "processed/unga-vote-agreement/LTU.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:LTU",
+        "records": 1916
+      },
+      {
+        "key": "LUX",
+        "path": "processed/unga-vote-agreement/LUX.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:LUX",
+        "records": 1916
+      },
+      {
+        "key": "LVA",
+        "path": "processed/unga-vote-agreement/LVA.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:LVA",
+        "records": 1916
+      },
+      {
+        "key": "MAR",
+        "path": "processed/unga-vote-agreement/MAR.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:MAR",
+        "records": 1916
+      },
+      {
+        "key": "MCO",
+        "path": "processed/unga-vote-agreement/MCO.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:MCO",
+        "records": 1916
+      },
+      {
+        "key": "MDA",
+        "path": "processed/unga-vote-agreement/MDA.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:MDA",
+        "records": 1916
+      },
+      {
+        "key": "MDG",
+        "path": "processed/unga-vote-agreement/MDG.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:MDG",
+        "records": 1916
+      },
+      {
+        "key": "MDV",
+        "path": "processed/unga-vote-agreement/MDV.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:MDV",
+        "records": 1916
+      },
+      {
+        "key": "MEX",
+        "path": "processed/unga-vote-agreement/MEX.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:MEX",
+        "records": 1916
+      },
+      {
+        "key": "MHL",
+        "path": "processed/unga-vote-agreement/MHL.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:MHL",
+        "records": 1916
+      },
+      {
+        "key": "MKD",
+        "path": "processed/unga-vote-agreement/MKD.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:MKD",
+        "records": 1916
+      },
+      {
+        "key": "MLI",
+        "path": "processed/unga-vote-agreement/MLI.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:MLI",
+        "records": 1916
+      },
+      {
+        "key": "MLT",
+        "path": "processed/unga-vote-agreement/MLT.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:MLT",
+        "records": 1916
+      },
+      {
+        "key": "MMR",
+        "path": "processed/unga-vote-agreement/MMR.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:MMR",
+        "records": 1915
+      },
+      {
+        "key": "MNE",
+        "path": "processed/unga-vote-agreement/MNE.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:MNE",
+        "records": 1916
+      },
+      {
+        "key": "MNG",
+        "path": "processed/unga-vote-agreement/MNG.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:MNG",
+        "records": 1916
+      },
+      {
+        "key": "MOZ",
+        "path": "processed/unga-vote-agreement/MOZ.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:MOZ",
+        "records": 1916
+      },
+      {
+        "key": "MRT",
+        "path": "processed/unga-vote-agreement/MRT.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:MRT",
+        "records": 1916
+      },
+      {
+        "key": "MUS",
+        "path": "processed/unga-vote-agreement/MUS.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:MUS",
+        "records": 1916
+      },
+      {
+        "key": "MWI",
+        "path": "processed/unga-vote-agreement/MWI.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:MWI",
+        "records": 1916
+      },
+      {
+        "key": "MYS",
+        "path": "processed/unga-vote-agreement/MYS.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:MYS",
+        "records": 1916
+      },
+      {
+        "key": "NAM",
+        "path": "processed/unga-vote-agreement/NAM.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:NAM",
+        "records": 1916
+      },
+      {
+        "key": "NER",
+        "path": "processed/unga-vote-agreement/NER.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:NER",
+        "records": 1916
+      },
+      {
+        "key": "NGA",
+        "path": "processed/unga-vote-agreement/NGA.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:NGA",
+        "records": 1916
+      },
+      {
+        "key": "NIC",
+        "path": "processed/unga-vote-agreement/NIC.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:NIC",
+        "records": 1916
+      },
+      {
+        "key": "NLD",
+        "path": "processed/unga-vote-agreement/NLD.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:NLD",
+        "records": 1916
+      },
+      {
+        "key": "NOR",
+        "path": "processed/unga-vote-agreement/NOR.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:NOR",
+        "records": 1916
+      },
+      {
+        "key": "NPL",
+        "path": "processed/unga-vote-agreement/NPL.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:NPL",
+        "records": 1916
+      },
+      {
+        "key": "NRU",
+        "path": "processed/unga-vote-agreement/NRU.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:NRU",
+        "records": 1916
+      },
+      {
+        "key": "NZL",
+        "path": "processed/unga-vote-agreement/NZL.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:NZL",
+        "records": 1916
+      },
+      {
+        "key": "OMN",
+        "path": "processed/unga-vote-agreement/OMN.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:OMN",
+        "records": 1916
+      },
+      {
+        "key": "PAK",
+        "path": "processed/unga-vote-agreement/PAK.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:PAK",
+        "records": 1916
+      },
+      {
+        "key": "PAN",
+        "path": "processed/unga-vote-agreement/PAN.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:PAN",
+        "records": 1916
+      },
+      {
+        "key": "PER",
+        "path": "processed/unga-vote-agreement/PER.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:PER",
+        "records": 1916
+      },
+      {
+        "key": "PHL",
+        "path": "processed/unga-vote-agreement/PHL.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:PHL",
+        "records": 1916
+      },
+      {
+        "key": "PLW",
+        "path": "processed/unga-vote-agreement/PLW.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:PLW",
+        "records": 1916
+      },
+      {
+        "key": "PNG",
+        "path": "processed/unga-vote-agreement/PNG.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:PNG",
+        "records": 1916
+      },
+      {
+        "key": "POL",
+        "path": "processed/unga-vote-agreement/POL.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:POL",
+        "records": 1916
+      },
+      {
+        "key": "PRK",
+        "path": "processed/unga-vote-agreement/PRK.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:PRK",
+        "records": 1916
+      },
+      {
+        "key": "PRT",
+        "path": "processed/unga-vote-agreement/PRT.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:PRT",
+        "records": 1916
+      },
+      {
+        "key": "PRY",
+        "path": "processed/unga-vote-agreement/PRY.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:PRY",
+        "records": 1916
+      },
+      {
+        "key": "QAT",
+        "path": "processed/unga-vote-agreement/QAT.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:QAT",
+        "records": 1916
+      },
+      {
+        "key": "ROU",
+        "path": "processed/unga-vote-agreement/ROU.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:ROU",
+        "records": 1916
+      },
+      {
+        "key": "RUS",
+        "path": "processed/unga-vote-agreement/RUS.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:RUS",
+        "records": 1916
+      },
+      {
+        "key": "RWA",
+        "path": "processed/unga-vote-agreement/RWA.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:RWA",
+        "records": 1916
+      },
+      {
+        "key": "SAU",
+        "path": "processed/unga-vote-agreement/SAU.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:SAU",
+        "records": 1916
+      },
+      {
+        "key": "SDN",
+        "path": "processed/unga-vote-agreement/SDN.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:SDN",
+        "records": 1916
+      },
+      {
+        "key": "SDS",
+        "path": "processed/unga-vote-agreement/SDS.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:SDS",
+        "records": 1916
+      },
+      {
+        "key": "SEN",
+        "path": "processed/unga-vote-agreement/SEN.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:SEN",
+        "records": 1916
+      },
+      {
+        "key": "SGP",
+        "path": "processed/unga-vote-agreement/SGP.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:SGP",
+        "records": 1916
+      },
+      {
+        "key": "SLB",
+        "path": "processed/unga-vote-agreement/SLB.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:SLB",
+        "records": 1916
+      },
+      {
+        "key": "SLE",
+        "path": "processed/unga-vote-agreement/SLE.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:SLE",
+        "records": 1916
+      },
+      {
+        "key": "SLV",
+        "path": "processed/unga-vote-agreement/SLV.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:SLV",
+        "records": 1916
+      },
+      {
+        "key": "SMR",
+        "path": "processed/unga-vote-agreement/SMR.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:SMR",
+        "records": 1916
+      },
+      {
+        "key": "SOM",
+        "path": "processed/unga-vote-agreement/SOM.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:SOM",
+        "records": 1909
+      },
+      {
+        "key": "SRB",
+        "path": "processed/unga-vote-agreement/SRB.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:SRB",
+        "records": 1916
+      },
+      {
+        "key": "STP",
+        "path": "processed/unga-vote-agreement/STP.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:STP",
+        "records": 1916
+      },
+      {
+        "key": "SUR",
+        "path": "processed/unga-vote-agreement/SUR.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:SUR",
+        "records": 1916
+      },
+      {
+        "key": "SVK",
+        "path": "processed/unga-vote-agreement/SVK.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:SVK",
+        "records": 1916
+      },
+      {
+        "key": "SVN",
+        "path": "processed/unga-vote-agreement/SVN.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:SVN",
+        "records": 1916
+      },
+      {
+        "key": "SWE",
+        "path": "processed/unga-vote-agreement/SWE.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:SWE",
+        "records": 1916
+      },
+      {
+        "key": "SWZ",
+        "path": "processed/unga-vote-agreement/SWZ.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:SWZ",
+        "records": 1915
+      },
+      {
+        "key": "SYC",
+        "path": "processed/unga-vote-agreement/SYC.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:SYC",
+        "records": 1915
+      },
+      {
+        "key": "SYR",
+        "path": "processed/unga-vote-agreement/SYR.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:SYR",
+        "records": 1916
+      },
+      {
+        "key": "TCD",
+        "path": "processed/unga-vote-agreement/TCD.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:TCD",
+        "records": 1916
+      },
+      {
+        "key": "TGO",
+        "path": "processed/unga-vote-agreement/TGO.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:TGO",
+        "records": 1916
+      },
+      {
+        "key": "THA",
+        "path": "processed/unga-vote-agreement/THA.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:THA",
+        "records": 1916
+      },
+      {
+        "key": "TJK",
+        "path": "processed/unga-vote-agreement/TJK.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:TJK",
+        "records": 1916
+      },
+      {
+        "key": "TKM",
+        "path": "processed/unga-vote-agreement/TKM.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:TKM",
+        "records": 1915
+      },
+      {
+        "key": "TLS",
+        "path": "processed/unga-vote-agreement/TLS.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:TLS",
+        "records": 1916
+      },
+      {
+        "key": "TON",
+        "path": "processed/unga-vote-agreement/TON.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:TON",
+        "records": 1915
+      },
+      {
+        "key": "TTO",
+        "path": "processed/unga-vote-agreement/TTO.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:TTO",
+        "records": 1916
+      },
+      {
+        "key": "TUN",
+        "path": "processed/unga-vote-agreement/TUN.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:TUN",
+        "records": 1916
+      },
+      {
+        "key": "TUR",
+        "path": "processed/unga-vote-agreement/TUR.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:TUR",
+        "records": 1915
+      },
+      {
+        "key": "TUV",
+        "path": "processed/unga-vote-agreement/TUV.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:TUV",
+        "records": 1916
+      },
+      {
+        "key": "TZA",
+        "path": "processed/unga-vote-agreement/TZA.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:TZA",
+        "records": 1916
+      },
+      {
+        "key": "UGA",
+        "path": "processed/unga-vote-agreement/UGA.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:UGA",
+        "records": 1916
+      },
+      {
+        "key": "UKR",
+        "path": "processed/unga-vote-agreement/UKR.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:UKR",
+        "records": 1916
+      },
+      {
+        "key": "URY",
+        "path": "processed/unga-vote-agreement/URY.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:URY",
+        "records": 1916
+      },
+      {
+        "key": "USA",
+        "path": "processed/unga-vote-agreement/USA.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:USA",
+        "records": 1916
+      },
+      {
+        "key": "UZB",
+        "path": "processed/unga-vote-agreement/UZB.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:UZB",
+        "records": 1916
+      },
+      {
+        "key": "VCT",
+        "path": "processed/unga-vote-agreement/VCT.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:VCT",
+        "records": 1916
+      },
+      {
+        "key": "VEN",
+        "path": "processed/unga-vote-agreement/VEN.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:VEN",
+        "records": 1344
+      },
+      {
+        "key": "VNM",
+        "path": "processed/unga-vote-agreement/VNM.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:VNM",
+        "records": 1916
+      },
+      {
+        "key": "VUT",
+        "path": "processed/unga-vote-agreement/VUT.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:VUT",
+        "records": 1916
+      },
+      {
+        "key": "WSM",
+        "path": "processed/unga-vote-agreement/WSM.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:WSM",
+        "records": 1916
+      },
+      {
+        "key": "YEM",
+        "path": "processed/unga-vote-agreement/YEM.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:YEM",
+        "records": 1916
+      },
+      {
+        "key": "ZAF",
+        "path": "processed/unga-vote-agreement/ZAF.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:ZAF",
+        "records": 1916
+      },
+      {
+        "key": "ZMB",
+        "path": "processed/unga-vote-agreement/ZMB.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:ZMB",
+        "records": 1916
+      },
+      {
+        "key": "ZWE",
+        "path": "processed/unga-vote-agreement/ZWE.json",
+        "role": "relationships",
+        "subject_id": "adm0:ne:ZWE",
+        "records": 1916
+      }
+    ],
+    "relationship_types": [
+      {
+        "predicate": "unga_vote_agreement",
+        "label": "UN General Assembly voting agreement",
+        "definition": "Agreement between two countries' votes on final-passage resolutions in one UNGA session, from the Voeten agreement scores, which the source states are calculated as in Lijphart (1963). In Lijphart's index a pair scores 1 on a vote when both vote the same way, 0.5 when one abstains and the other votes yes or no, and 0 when one votes yes and the other no; the score is the mean over the votes counted.",
+        "methodology": "Values are taken from AgreementScores.csv (column 'agree') as published and rounded to 4 decimals; STRATUM does not recompute them. The source's 'year' column is the session number + 1945; a session opens in September of that year and its votes can fall in the next year. Country codes are Correlates of War numbers mapped to Natural Earth countries through the registry's 'cow' crosswalk.",
+        "directed": false,
+        "unit": "index (0 to 1)",
+        "denominator": "Final-passage roll-call votes of the session counted for the pair. Under Lijphart's definition these are the votes in which both countries recorded yes, no or abstain; the source does not publish the number of votes per pair.",
+        "missing": "Absences (a country not voting) are not counted as agreement or disagreement under Lijphart's definition, but the source does not document its treatment of absences or of two abstentions, and STRATUM could not check this against the raw votes (UNGA-DM was not reachable from the build environment): treat it as unverified. A pair with no row in a session (e.g. a non-member) has no value; no value is filled.",
+        "not_to_be_read_as": "Voting similarity is not an alliance, partnership or shared interest. Scores move with the agenda (the source warns that, for example, many Middle East votes in one year shift agreement), so a change between sessions is not by itself a change in relations."
+      }
+    ],
+    "limitations": [
+      "Final-passage votes only; consensus resolutions adopted without a vote are not included, so agreement covers only contested resolutions.",
+      "The treatment of absences and of two abstentions is taken from Lijphart's published definition, not verified against the source's code or the raw votes.",
+      "Sessions are labelled by the year they open (session + 1945), not by the calendar year of each vote.",
+      "The number of votes behind each score is not published per pair; scores for countries that voted rarely in a session rest on few votes."
+    ]
+  },
+  "access": {
+    "mode": "bundled",
+    "notes": "Per-country partitions, loaded when a country profile asks for them."
+  },
+  "source_ids": [
+    "voeten-unga"
+  ],
+  "license_ids": [
+    "cc0-1-0"
+  ],
+  "temporal": {
+    "type": "period",
+    "start": "2015-09-01",
+    "end": "2025-08-31",
+    "resolution": "P1Y",
+    "notes": "One value per UNGA session (September to the following September)."
+  },
+  "provenance": {
+    "retrieved_at": "2026-12-09T10:06:38Z",
+    "source_version": "AgreementScores.csv (Dataverse file 11837234)",
+    "source_url": "https://doi.org/10.7910/DVN/LEJUQZ",
+    "pipeline": "stratum_pipelines.un_voting",
+    "query": {
+      "first_session": 70
+    },
+    "inputs": [
+      {
+        "url": "https://dataverse.harvard.edu/api/access/datafile/11837234",
+        "sha256": "fc45eafe48e05bf4ed867250dc23a90242969a11248783095a965ed75bed08a6",
+        "bytes": 145439690,
+        "retrieved_at": "2026-12-09T10:06:38Z"
+      }
+    ],
+    "artefacts": [
+      {
+        "path": "processed/unga-vote-agreement/AFG.json",
+        "sha256": "6d8ac6da7927ce58e2a6c3c7951362049f5b81c04e6943e827d15b9a59b11268",
+        "bytes": 28247,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/AGO.json",
+        "sha256": "d051bc50346e04fd925fb82d71746b362c308b662eab00c5958970900e93da19",
+        "bytes": 31105,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/ALB.json",
+        "sha256": "966fd0187b12e45c6581387e1518ea111a2a80fe9a39a90282cbf5997b03af59",
+        "bytes": 31124,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/AND.json",
+        "sha256": "a738d17712db3aedb4f0306128fb691c4eaf27136ee3908bae6421830d5eef23",
+        "bytes": 31073,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/ARE.json",
+        "sha256": "d3a5d8689f3d11a2968a715762135a8e0f959ab2ad78f4cda91b4b566f022391",
+        "bytes": 31124,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/ARG.json",
+        "sha256": "9899a0d045e79b64d3650318ff5e81adcf75dfe7db444c6fe09c1c18820ccb08",
+        "bytes": 31110,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/ARM.json",
+        "sha256": "d92163db60f3d483c55f67ec21db3404e5ef5f8f3e201a37a8902a824a147bc9",
+        "bytes": 31108,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/ATG.json",
+        "sha256": "23490e990598690796243b180b0a4a00ed9aa01203d0d68e6c87b03bfe54f22f",
+        "bytes": 31004,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/AUS.json",
+        "sha256": "8dc503ade960ca119a0b586a87c7500eefb8e911db9c30648a48aaa35622c71b",
+        "bytes": 31116,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/AUT.json",
+        "sha256": "1f8107f46d9030136c84165cb8be7557f9e37738e8cfad051087c75032c4ada5",
+        "bytes": 31128,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/AZE.json",
+        "sha256": "3932b704f646d1201ac2f87f096c36c4ec2fd0d6120b3d81e3117ef308b0ae8e",
+        "bytes": 31034,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/BDI.json",
+        "sha256": "b14eb64088d699d81d97dede626bfbd85598237d46ac1b502ac11f1a0ec68b73",
+        "bytes": 31092,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/BEL.json",
+        "sha256": "3eb47be214ee22c0e10ed952e099d0bc57da981c1ce9f36503d637a4f7e6afcb",
+        "bytes": 31128,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/BEN.json",
+        "sha256": "dd6860ef5f187324f547810ab4aad3479971d655fd5246888c0530ffa754f3c2",
+        "bytes": 30971,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/BFA.json",
+        "sha256": "5f6c6fcd2c93944ae8d782882319b4f26c2494ad8a89053fbb74550e7670a6d3",
+        "bytes": 30989,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/BGD.json",
+        "sha256": "c6a295a0f332c4de5a06788ee95f14d564285e79405c57dfdd4a7616844a9c22",
+        "bytes": 31132,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/BGR.json",
+        "sha256": "ad15c7ca8e8759bac6c413cadd5ce54b54d71b7e5b8104f766df8778578817bc",
+        "bytes": 31137,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/BHR.json",
+        "sha256": "16af2cf813131a988635b07e004b52d007dd727a83ec1dfce2ed46cee0252065",
+        "bytes": 31120,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/BHS.json",
+        "sha256": "663b99ed85b53a4b094b56682fdd785cbde6cede99b392d3d565347d9346d17a",
+        "bytes": 31138,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/BIH.json",
+        "sha256": "5d7a239f87df4a282f04c4515ea791805978afca7a819d7f4c4959a88f9eebe8",
+        "bytes": 31117,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/BLR.json",
+        "sha256": "b43a34cb743023eb1bcc342021688a8bd2856f507588ea3db210f70283549b96",
+        "bytes": 31120,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/BLZ.json",
+        "sha256": "8823c95342be12c562732a19191a8aca06c18e87a7785c95957500bccb9f5830",
+        "bytes": 31109,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/BOL.json",
+        "sha256": "69d6bd05d8b830d31e9e29d8942a6d9e8c074bfb02b96350c7d0793fd11b6417",
+        "bytes": 31134,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/BRA.json",
+        "sha256": "bee19a7cfed232c0966a20532330b77f7d71da7f080433f1c106cf1d45c25abc",
+        "bytes": 31114,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/BRB.json",
+        "sha256": "7fbeda1941a97280b6f8d363fd7b6f7364cfaa63c710ea2a0e671ae92b6e05ae",
+        "bytes": 31119,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/BRN.json",
+        "sha256": "3feca47725c8adbf41fc0f9f5fd5581d877ad11c6f406ad682bf0f6253b4692f",
+        "bytes": 31134,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/BTN.json",
+        "sha256": "5dd1400eeaa1d82c8ac02625e4c16c0f937c983d07cd3bf647afd1740c9e0f6c",
+        "bytes": 31115,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/BWA.json",
+        "sha256": "9648331c94978c916010a559d4390fec708eefe8148866971e92c3b84fd5f3dc",
+        "bytes": 31137,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/CAF.json",
+        "sha256": "651c9c511c5178dfb718b47dc640e0185c5c9997d68fe06f8f4bc68252369bfe",
+        "bytes": 30988,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/CAN.json",
+        "sha256": "9a3a117b2603be5d73b52b9872eef647241ca6193498e292cee126144d51f620",
+        "bytes": 31085,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/CHE.json",
+        "sha256": "9d233bcf02b453a658b0ffe0dfe866526d10f0e63dcc469ca7c6779b9d032715",
+        "bytes": 31092,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/CHL.json",
+        "sha256": "c56b2bee9082ba387ec51e58230604349baba0889ec9a136f62c9e56cc154d44",
+        "bytes": 31122,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/CHN.json",
+        "sha256": "637cb8b56374e3bbc766b0a2e73ea7de339089eab5e4aac3f6a092c7f9ae301a",
+        "bytes": 31079,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/CIV.json",
+        "sha256": "a50bdff3bb3aee33c3498406decdc5d70724bb802205f55654573d0a97729e54",
+        "bytes": 31015,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/CMR.json",
+        "sha256": "0975c7a44a1963460c311f063c1f355b24025170f0384910d69af6fe3da0d590",
+        "bytes": 31101,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/COD.json",
+        "sha256": "20c004f884a5e764aeefe2353acb57429b336f56529b8f09ddd8ee61acffecec",
+        "bytes": 30723,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/COG.json",
+        "sha256": "6968bf491e7a7d4e018e2bd22c15dfd296994a1d95bf61640630eeb33244d861",
+        "bytes": 30992,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/COL.json",
+        "sha256": "71c81ec85aca901e88820520218c6b62c0225687194bbedbaae43f058e087071",
+        "bytes": 31130,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/COM.json",
+        "sha256": "5820d9776fbe9bebeeae22d922ac04515389cd2dfc3d0987958d5833faab7dcb",
+        "bytes": 30861,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/CPV.json",
+        "sha256": "396c4d32995ad815cdbe27e5fa1bc5d987116cb783c180d2909618942343c75f",
+        "bytes": 31075,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/CRI.json",
+        "sha256": "4fabc3033283bb36774ccb4715f818e865ab77874b0b003b4f6026801cd5c527",
+        "bytes": 31118,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/CUB.json",
+        "sha256": "240854f0b69810e5444a272acb03a56ff61a20601dc04d6b66f3cc75480aa7b1",
+        "bytes": 31134,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/CYP.json",
+        "sha256": "83dcb42c97aef02fa33dc3dbe85ebe8fa212c4b21ec6bc875c09074d94d32570",
+        "bytes": 31145,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/CZE.json",
+        "sha256": "32a95c84224d3746da62f4f5c27cf0c024c84067e8de29480e2d871c0a36a4a4",
+        "bytes": 31125,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/DEU.json",
+        "sha256": "5f358e34881abd57b2b7ebca6256c961d9cee5ae9293aae0d247249640a31c05",
+        "bytes": 31133,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/DJI.json",
+        "sha256": "d8bf48e2ac0499b1929c92338a63142b132d227937b37f3a7cf8d752f7167294",
+        "bytes": 31170,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/DMA.json",
+        "sha256": "1fa1f6f35d5cfd16079ed3d295943e4de629f40de3b49a908ea2cf7c882b6c86",
+        "bytes": 30781,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/DNK.json",
+        "sha256": "4d8fc648d1391aa1430a8679f081d0e8fd886101410606955c2c75a6b49bdd84",
+        "bytes": 31121,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/DOM.json",
+        "sha256": "0be94c00feafe3e801bd5a71e74f5c071cd302ed8f455ca01df355548ab15b33",
+        "bytes": 31068,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/DZA.json",
+        "sha256": "ed90a99b805a89caad33dea47487a28dcb44ea222062e2d2f893dcdd9c90656b",
+        "bytes": 31104,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/ECU.json",
+        "sha256": "ec899255624e6028c03f138d2d8ead1a2884953ed99612bec5376c237b68ee15",
+        "bytes": 31094,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/EGY.json",
+        "sha256": "67f81f5d155f54359a23631a23af448114b6468293a1ad99e6ffd0206ab25f12",
+        "bytes": 31073,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/ERI.json",
+        "sha256": "de977dea410dad5a557463f186f081a47bf12c6770217a948390b672d139bc94",
+        "bytes": 31125,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/ESP.json",
+        "sha256": "b0a71e655cd9d87845b289e914bd672aee999e39474a37b455306643b3d2a259",
+        "bytes": 31097,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/EST.json",
+        "sha256": "cc573b92eb1799c2f0dff22b23ae5258fcb106b6a1ae0ab56b4419950853a931",
+        "bytes": 31133,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/ETH.json",
+        "sha256": "c45424029dba1be206ba38354849dffa76f3ffabe8178398216a9514e01dd394",
+        "bytes": 31135,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/FIN.json",
+        "sha256": "7f6c82b1cf18cc9a9077dac662300fe7aa3b3398c8adfa62271a90c81952892e",
+        "bytes": 31132,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/FJI.json",
+        "sha256": "ef73bb7876ce236906840047fc615eb3b4664ef9d34574be43bb04a0bfd547ee",
+        "bytes": 31070,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/FRA.json",
+        "sha256": "5ab00fa57e88d05f7878dc5ac0975aab3146b68d0aeb86cf0c2eb3a82a747694",
+        "bytes": 31107,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/FSM.json",
+        "sha256": "1d6b35187287885a511167f61947dd4b500dea47415453524663e3e5c8436f28",
+        "bytes": 31050,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/GAB.json",
+        "sha256": "ecb288d9ad324bd9b7cb8eba4fb66a33877ef77edf4ef5339415263fffc330fe",
+        "bytes": 30986,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/GBR.json",
+        "sha256": "7361bbdba410e5cb72ff27848183c67064057d1a6716cc467428c649be77fc2f",
+        "bytes": 31101,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/GEO.json",
+        "sha256": "dce1323f7f52d6a0388651852f78374e65737971e85439435dcc0a10ed192a08",
+        "bytes": 31149,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/GHA.json",
+        "sha256": "3aaee5f7f28c181deeadb99135db73d5821e68ba2cfd18326c52c87b78fd77d3",
+        "bytes": 31060,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/GIN.json",
+        "sha256": "33d538e6f230a524b50cc9be24f10009a721d96ffa3ed4c37f610b58dee22ae2",
+        "bytes": 31013,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/GMB.json",
+        "sha256": "bc4beda71e476d572486167ca75b46f12230c9e575677bff016db2e345380c10",
+        "bytes": 30841,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/GNB.json",
+        "sha256": "c4b607ebbcfb1945c89121510f5e91461152ed0ef124a5e5623edb46f6659acc",
+        "bytes": 31042,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/GNQ.json",
+        "sha256": "f82ea6593188da101eebc81fa156db5dc5a57aebc016beb49a2f833c3864280f",
+        "bytes": 30982,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/GRC.json",
+        "sha256": "5452fd9301eec6dabd270a65df707c8d6c1a8b7a2e53eb22a94df9f07fe217f4",
+        "bytes": 31148,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/GRD.json",
+        "sha256": "96668a575247fe7ab64e23afcce749bab9bc377f56cbd8709d7428a52b09444a",
+        "bytes": 30967,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/GTM.json",
+        "sha256": "53643b3d574db0669965ad9948e746a7d09f1ea30cccb5cb1c3f9ef2de7259a5",
+        "bytes": 31108,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/GUY.json",
+        "sha256": "2f841d9924569679e04e9ba9571cdc3359e548b123e8b87506aba0961685cd20",
+        "bytes": 31109,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/HND.json",
+        "sha256": "f36c9deaaa4462319f0f0e65722f756305855fc71c5d934f778d13fcaafe7220",
+        "bytes": 31099,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/HRV.json",
+        "sha256": "bc1d350b9c2b15feb0835a94e8081c3cc5f8074c8b90e885f5fef01fd34d6f4e",
+        "bytes": 31126,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/HTI.json",
+        "sha256": "c8ee1f3ef8f7776164f949456a6d00c4d61c2acf811da564547779b830d411a9",
+        "bytes": 30999,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/HUN.json",
+        "sha256": "6e937568902cdb70c8e3953841c5c69a40830fd1991577e006a7351d556e25cd",
+        "bytes": 31137,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/IDN.json",
+        "sha256": "cc690d4ad184899331776366b9fdc9d61b159bc51e8f99386c4cbed8d6adc555",
+        "bytes": 31113,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/IND.json",
+        "sha256": "08b4dee4f757d5756505004a05a5d84605a4e17c08200e7240115c5052adbb4e",
+        "bytes": 31098,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/IRL.json",
+        "sha256": "4fa92cbe87e35a555eef5e479e9f257e35af9b1a1a60791964a739dfce7b9e06",
+        "bytes": 31111,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/IRN.json",
+        "sha256": "0afd01264619a5cc09a4c6fb39a13cf771bd91f16879ca39951de8af84b8e46d",
+        "bytes": 31111,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/IRQ.json",
+        "sha256": "e6d6919b075667c61f9dcfaffbd5252d140a7d2b611a3ace479f41a4883cf42a",
+        "bytes": 31081,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/ISL.json",
+        "sha256": "11fc21deb72f2b35a5b7dc29ed6f5fc71eaea7dacd99ab16c0a66afeed1aa7a0",
+        "bytes": 31074,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/ISR.json",
+        "sha256": "e4da3be94a3465ffb95c935191572400de5c38f672dd61fc76877c0e49f445c4",
+        "bytes": 31103,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/ITA.json",
+        "sha256": "5bbeb7340805c3d538628870b8f4dccc851e277e7d39fbaf152ebaa2b66419a8",
+        "bytes": 31136,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/JAM.json",
+        "sha256": "7b685dc777c66ae20088a35ecac6f04eb828f2a2bbee3c49d5a95f0cb8394f10",
+        "bytes": 31092,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/JOR.json",
+        "sha256": "5f53d29fb13840a1c9b53041c5b525bb389f64c1165f679853acd61aeb1e3d30",
+        "bytes": 31074,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/JPN.json",
+        "sha256": "1f53407ef04f972168b41e8b3dad54936853d3148a38fb494b897c1d98152e7b",
+        "bytes": 31101,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/KAZ.json",
+        "sha256": "634470aa92e3ea83542a74ed657340fa265da84eaba4453ee2c00b3023932af7",
+        "bytes": 31133,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/KEN.json",
+        "sha256": "b091eccf02b7f0fb97fd9ad3693fc556eb5122c75f769c315d94f38b0927d497",
+        "bytes": 31145,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/KGZ.json",
+        "sha256": "9cd6811d8b69815b090bd98a0bd32f8b6d09b2d092292cc7f72acad28ec40c24",
+        "bytes": 31096,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/KHM.json",
+        "sha256": "47542a4bbd2052cff8492e2fd61333456c38c47fb6c73479b43d8a35a6fe5364",
+        "bytes": 31098,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/KIR.json",
+        "sha256": "dc44a673b40c068fb9ded4fc4da46f6f39eab7138f90cc58bbf98eab0fcfb071",
+        "bytes": 31072,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/KNA.json",
+        "sha256": "7ef13ead0b61ae10caf23e9cd277c8d700fda4778e319cbc6fd536641d1af48b",
+        "bytes": 31015,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/KOR.json",
+        "sha256": "ffae1f1bda245be60a58b508d8db975721843b64863581f261d84149fd6f4a88",
+        "bytes": 31149,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/KWT.json",
+        "sha256": "b1efef6f4709a350b4eb12f580cbaf370979138604ac5bb1d3df3b87989fc533",
+        "bytes": 31111,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/LAO.json",
+        "sha256": "f9f933f67bb9ef743d96472908225ed82b4adb9703d3f0a6de9f8503bcc42320",
+        "bytes": 31147,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/LBN.json",
+        "sha256": "f3642699807eda175e0d3ac41077ba83b9d1fbe6267f9ca9d50ca5250d19d9de",
+        "bytes": 31094,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/LBR.json",
+        "sha256": "edf6fc5d23d367a532d32ca0720c241394e48a2309fdb1c5b9624482c54d8baa",
+        "bytes": 31096,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/LBY.json",
+        "sha256": "b8da2f714907d12c37544b2622358e776f379a2f40fb0b3c198e647036e2f86f",
+        "bytes": 31110,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/LCA.json",
+        "sha256": "d36fc7e3e6a63da776dca5460d62c53a48086d30d4f4ec7309066d0909795f9e",
+        "bytes": 31073,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/LIE.json",
+        "sha256": "a1c01cc103df1a9ecb57c848cd12eaaeba0c0e11842cc9b58de6613ba8611612",
+        "bytes": 31138,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/LKA.json",
+        "sha256": "8b4bdf714e91d39abc456f9e7a85daf52f24c95e24788de6177a97398ef1568b",
+        "bytes": 31166,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/LSO.json",
+        "sha256": "4fb4b1241b3bbb96a3c54c7ad7c1670bc281b5a02eae0e84750bed596f6bfd1d",
+        "bytes": 31090,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/LTU.json",
+        "sha256": "4f5198fcb112dbf7960748f4bbb5c899459a0d8aeedec27d4ef364adfd925e5d",
+        "bytes": 31143,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/LUX.json",
+        "sha256": "f271baebe8680e1794d844eb482aa7b35bfece345fba021636958f50f5c43604",
+        "bytes": 31103,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/LVA.json",
+        "sha256": "def063f318af9308c16f7b3e01af43ddb2e3fcb510bb1ffd2f87f0314be78c1b",
+        "bytes": 31118,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/MAR.json",
+        "sha256": "c599214ea3fd453a57f86727c3ac6cdd45fd1f8308bef6d51da3dea0ed4dc7d5",
+        "bytes": 31097,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/MCO.json",
+        "sha256": "c70a6591a502b6eeb53c942ddf6deba06b0d578e3d13b8eadf8d7a53083af073",
+        "bytes": 31133,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/MDA.json",
+        "sha256": "c4add4599c1f6801913eb755ca2f68747f7fa008fe4fc6e83eaa806976fad8bd",
+        "bytes": 31139,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/MDG.json",
+        "sha256": "b9437a3e5039de2541740a1ab6d9b2a35dafc36c8534d0f8c23269afe488b67a",
+        "bytes": 31047,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/MDV.json",
+        "sha256": "d5e782ff4722f8b75484c271c89c34e18ee576f7a69c9e61687ac3db0d686553",
+        "bytes": 31127,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/MEX.json",
+        "sha256": "2bdb25299dfaa89f4417ffcbb29898e410d5647deef7331b0fd02d3c93667196",
+        "bytes": 31097,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/MHL.json",
+        "sha256": "2f84f3f90027c29536c8eae50b28ca19645ed087d716534981c766443ba72bf1",
+        "bytes": 31085,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/MKD.json",
+        "sha256": "7b6efa6e8924e0d557169fa060840172b0154caead706225fe844fb54eb15056",
+        "bytes": 31102,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/MLI.json",
+        "sha256": "ac9084676653931e39d1d2de77ad09992909b42814baa72a0cc6240d30825d4a",
+        "bytes": 31112,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/MLT.json",
+        "sha256": "76978961ca3f28959b2df40969c81584e2473c16baecab9aacadc6f0afd7d940",
+        "bytes": 31114,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/MMR.json",
+        "sha256": "eb7a10ca7bdbf7959f91d8af9d4e4ca9f4c629dcc1b23dcf5f25de8568752bc2",
+        "bytes": 31059,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/MNE.json",
+        "sha256": "6caacfbaa1f17d3d0a980e15bd23c2b3407db4295a806787f2089bffdaeca49d",
+        "bytes": 31127,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/MNG.json",
+        "sha256": "8f2f7d5bd757b1f1f56043a66fa937df0197c0f3932215a460669bcc277076dc",
+        "bytes": 31113,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/MOZ.json",
+        "sha256": "6c5d1e610b54804590f6f0d1a73341d899c7e9decff1b75513166a4e59fb92c1",
+        "bytes": 31070,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/MRT.json",
+        "sha256": "abf4448beb7a84311a6d56e2764172cb1d62e56b3df050cc9932fdfa84f022d2",
+        "bytes": 31154,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/MUS.json",
+        "sha256": "a90243ba0645bf3f2d4acac94e4973f7cc604f3027838ff97da75288646de163",
+        "bytes": 31131,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/MWI.json",
+        "sha256": "cb62905d6adb232f4d46cc5a821aa41862f845f628c87bab77ecb859b85d562c",
+        "bytes": 30928,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/MYS.json",
+        "sha256": "2c53eb41a8ab130953c606896bbf360125821dc994cc4b882cfb530745c5d10b",
+        "bytes": 31139,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/NAM.json",
+        "sha256": "a495482d62eb5f20cc220fe2d9dbd6ad182a84871a5ed581c663bf9fd1f72e26",
+        "bytes": 31065,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/NER.json",
+        "sha256": "3134ae70f3279972c0a889f6259b6f5cf90244d5a7e02a191b511b75e759489a",
+        "bytes": 31091,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/NGA.json",
+        "sha256": "3f5ca003efc820b047ccd8e335090af51fb0d33be51ece7051938976fbf8e904",
+        "bytes": 31103,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/NIC.json",
+        "sha256": "1f1a23df25b3a0686c9c593299b9a0cdd876cd4c311f240143230b547954ec64",
+        "bytes": 31151,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/NLD.json",
+        "sha256": "b07eb77b446b32f56023e5a52f926be57a65fa14be36e29819281ec8c2b08e38",
+        "bytes": 31030,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/NOR.json",
+        "sha256": "e9067b51b2f92bc3c0e88b3c385097ab068776ff0037d9fa45d3fab4b13749b9",
+        "bytes": 31147,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/NPL.json",
+        "sha256": "db97d39fa0a8827ee649a4c4c85aaf06c2d82114f09f9b18da1578f2cc981167",
+        "bytes": 31121,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/NRU.json",
+        "sha256": "f364ae64217bab6dc43ead2849c4d9c68d59345dde91e1508b8e3d31994a72f1",
+        "bytes": 30934,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/NZL.json",
+        "sha256": "daf3cda7d5887eefb78bde5406fadba3481730e044e84b0f4e8105f54b75b1a7",
+        "bytes": 31119,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/OMN.json",
+        "sha256": "eba15fa9c77837f4723371de63cd0317c8c6946f1c6ea82dd97d11753e033c90",
+        "bytes": 31152,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/PAK.json",
+        "sha256": "d725d2ed4ae8fb89be59ff2564d927519a4959afc997a5bcfde2440257fe8e77",
+        "bytes": 31110,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/PAN.json",
+        "sha256": "18c2ee61e7b829bd972eb890a0a03f535ba26fff5813d015e96be375e956bd82",
+        "bytes": 31106,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/PER.json",
+        "sha256": "4c03e1911e5ddc566b6abff7d798b9d8052f751472880576370bdb969ddffa1f",
+        "bytes": 31132,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/PHL.json",
+        "sha256": "aa1d8a723ed6060c877562f8d4ef797dcfce6c76dc85092cd86a650d5239abbb",
+        "bytes": 31138,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/PLW.json",
+        "sha256": "15767ff8548388cb26d1295e3c8a5ecf87f12eb9123d47c159c14f516f1bf76f",
+        "bytes": 31070,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/PNG.json",
+        "sha256": "ee04e3eb53fd24bebabc00b08e76d4d98c13b92f3b707e1e5d775c2e334c8f0b",
+        "bytes": 31094,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/POL.json",
+        "sha256": "19acf30ae8ccc8bffaee31db7dd628b429f90713a3e3040a65ab778ff5c020ab",
+        "bytes": 31141,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/PRK.json",
+        "sha256": "42e46ebc0ff13e1e83b1892bc4d30dd60d5b1064e542f70a8dbfafa33890f482",
+        "bytes": 31061,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/PRT.json",
+        "sha256": "925056b3dff4d96297d77a386f58e6e740f075cde7bb819c8adc890d09ac70e1",
+        "bytes": 31126,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/PRY.json",
+        "sha256": "3938df255ae687865b3021ab6a5baec4b3f1f35fb2b8e40baa8ebec82ffe612e",
+        "bytes": 31102,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/QAT.json",
+        "sha256": "2d4d4d9b3212e80c7ad2d3031c156ff9ef7093ba7f7583e6bf095992b1a12e94",
+        "bytes": 31158,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/ROU.json",
+        "sha256": "c040f1a6ab30bfc1e9f9eb32b0d7ab5cbaee1a72e9efd8ed7491bc49bbdf7302",
+        "bytes": 31136,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/RUS.json",
+        "sha256": "3e9d996c91bd30c7fd0f27eac573f28c1967dd74960ce200b2c606872b7eda37",
+        "bytes": 31149,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/RWA.json",
+        "sha256": "f3ce78167e9231c3e0a47791a707cb52a1366f3703881cd7917205d36dbea44a",
+        "bytes": 30818,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/SAU.json",
+        "sha256": "a0d5fe5745aa17ed01a615371c65d2a1d1902ec4773cc284226a0df86aaf624a",
+        "bytes": 31099,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/SDN.json",
+        "sha256": "ca386a984e5f01c94afe19cd11749ebfe5f9dad2628ac99a114ca85798bf357f",
+        "bytes": 31088,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/SDS.json",
+        "sha256": "8963d1130047a5dd775ef35e5c451841571ea719bc0caa5cf6a8981c39cad547",
+        "bytes": 30567,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/SEN.json",
+        "sha256": "74730212cbf7f4a7d083f5e4a19a6a32a871d34180fcc10f5bdb35675ea1b9ce",
+        "bytes": 31111,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/SGP.json",
+        "sha256": "3a5bf4daaeb101bccf868cdd4f0556d227c2bbb350bb27623f5756ecd152e627",
+        "bytes": 31132,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/SLB.json",
+        "sha256": "1e0aacdf517395ad142a47ffce2304005befa5fc6ffd9fdd15c8cb4b676ccd3b",
+        "bytes": 31112,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/SLE.json",
+        "sha256": "9fb84747409425bb6966b725cb345a7c86e753b5046836d6b7b8af2c09d67de0",
+        "bytes": 31086,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/SLV.json",
+        "sha256": "0d60d453749a68364c0b3b39420c6c530a7a34abf3deff65b0f368db81fbb1c0",
+        "bytes": 31114,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/SMR.json",
+        "sha256": "141e5d949cfce62ac32eecd7f5ad3624323fdf2f71f4c82111799cadce91f796",
+        "bytes": 31073,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/SOM.json",
+        "sha256": "d59cc411517d4b1c42a9b304a6d72195b554840226ee28d3874c95839a4c7ebb",
+        "bytes": 30139,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/SRB.json",
+        "sha256": "1895b97f1763eb60fe24ade5282f12dd68a5b6aa6a2a9a19310d4c9615987288",
+        "bytes": 31090,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/STP.json",
+        "sha256": "bdddbc4150359dd5d01fcb66065c9be483948d3dae83037a95e7dbd299288ba0",
+        "bytes": 29432,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/SUR.json",
+        "sha256": "ab66635c9bf69ac63042f35dbdf76ff73dde7509d6b564e9fa1c90574e094b01",
+        "bytes": 31069,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/SVK.json",
+        "sha256": "b885841e17bc12be0edf9ba32242d2cd56381eea8579987f82f48ce732df7fe7",
+        "bytes": 31124,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/SVN.json",
+        "sha256": "74685805897096500884f1682864af2951037e0d49f006a2d884b7d91ee479b8",
+        "bytes": 31157,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/SWE.json",
+        "sha256": "d3dfea3a315eaff49a4683818e5a2ac622a6950ddff883f002411dfa0ccce116",
+        "bytes": 31132,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/SWZ.json",
+        "sha256": "2929f8a8cb3d058b7e7e122b5f1ba009f3e63e597ee9efd1aea86a65f4af3f43",
+        "bytes": 30847,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/SYC.json",
+        "sha256": "7c6fb462514e56ea0c71f7b0ee9bd0ad18d00034058b44cf0570b64051f5723b",
+        "bytes": 30395,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/SYR.json",
+        "sha256": "5fc3d208c19e4d5a7000bcd5b59efd9d44b503785a4c2e4bf86507a78a87baab",
+        "bytes": 31069,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/TCD.json",
+        "sha256": "3f488e3b35391fb1aa64a88ee019d5abb272c95470604b8562fc818d340ba590",
+        "bytes": 31065,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/TGO.json",
+        "sha256": "ce2292986c71880a452eb48aaf209c25b0e14fa7eea8709928a3f286dac3f2e5",
+        "bytes": 31105,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/THA.json",
+        "sha256": "66b61adf034502c3e867671a22ee06510890e7ae38a67ca7a41472a96adf9a85",
+        "bytes": 31195,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/TJK.json",
+        "sha256": "aa1c35155ebb23e7673c6efeec593e5f3d1b5d6ee97030993b36c0ed65782512",
+        "bytes": 31132,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/TKM.json",
+        "sha256": "ef8a6e9b3e999287386f61ede5bc0c0ff1d6f84f390e2479c2e6003b69dd9ed9",
+        "bytes": 30976,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/TLS.json",
+        "sha256": "bb0366193dc2bf75a1b262ba696f7ce25718b04919cd831f89298f95194aaae4",
+        "bytes": 31067,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/TON.json",
+        "sha256": "8e5d7d9d4acf3ecfdc93a589b111b743f415ba1e9abd6a2998252047e53b0d27",
+        "bytes": 30923,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/TTO.json",
+        "sha256": "2ca09b5a425d8ff4944b5b096c5468cb835436ad0d7189a6855bfb414e3cd888",
+        "bytes": 31095,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/TUN.json",
+        "sha256": "574c3ad3645a04eb5e534c63c22df7cf53365a5430bd7048ac620864127d9348",
+        "bytes": 31134,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/TUR.json",
+        "sha256": "7c74adc30623b88c5ccedc8fe99aa4ed792e9219dfdaa304611c826f084a5e6b",
+        "bytes": 31039,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/TUV.json",
+        "sha256": "194b87e6656fe51499c842b0a06faae1fff9b0ea03351221105343b62c6fa8da",
+        "bytes": 30972,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/TZA.json",
+        "sha256": "611c5b3c7e668dad70ec8d7bf75dee8c4d2efbac472d56fb2e7e635351d07a5a",
+        "bytes": 31107,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/UGA.json",
+        "sha256": "88a41cb74745a6d476b4a975a79335fbae1f0370fe43311f23a5cc5281a70d77",
+        "bytes": 31116,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/UKR.json",
+        "sha256": "edc0e92037550344e7f3594da1bd7d945e9152cede96d48e780a8d32feaf209b",
+        "bytes": 31032,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/URY.json",
+        "sha256": "e6336e30fb199bbf547312dd5de6e58068b7b1c54686131e14f6acf08025fae6",
+        "bytes": 31112,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/USA.json",
+        "sha256": "8af9018086c67c284dfff82eacf8ae929df8098169518f2449b84c9daa30f598",
+        "bytes": 31083,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/UZB.json",
+        "sha256": "c03bede0f72c5985f30d2106c4499e2eb375fde408963b7dcc0b926850859e3a",
+        "bytes": 31100,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/VCT.json",
+        "sha256": "b10762f5210efbb75c680c0f2ff544c241f1c7c3988757638533d083a775a4f2",
+        "bytes": 31116,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/VEN.json",
+        "sha256": "ae12bd9b3917a813c3f16302708b853875bb781bd0075c5d53a86af4eb6ada61",
+        "bytes": 22760,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/VNM.json",
+        "sha256": "c055c15c3297a1c848f0450390d3d15584ee034f5285fdad16e82377773638dd",
+        "bytes": 31104,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/VUT.json",
+        "sha256": "c53823d67ce04c930f48d8e2820619f26d9646b6af57b000626a2e6ff5ee6f98",
+        "bytes": 31118,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/WSM.json",
+        "sha256": "6d2605de47535aaaf46e8c0be011c58a22bf9e2950e4b9e018c0c783505d862f",
+        "bytes": 31077,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/YEM.json",
+        "sha256": "f01a7477f8e6f665a8fb543fc398bc6053b6c09c3bf77db8b83f99662573039a",
+        "bytes": 31152,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/ZAF.json",
+        "sha256": "1bf0f97251cef5ca13d5155a8f4054c5343ffa8dc3c523145dc1f7f1b92f9950",
+        "bytes": 31137,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/ZMB.json",
+        "sha256": "1c56e7749df1e0c1ef4fba94a4e2a63e5c3e9a6aaa69023b0e4500fc82dd803e",
+        "bytes": 31075,
+        "role": "relationships"
+      },
+      {
+        "path": "processed/unga-vote-agreement/ZWE.json",
+        "sha256": "4f9065cdb0f38e34db327cdb25fbd8e7999b9e34dc995073300184d179e77df6",
+        "bytes": 31108,
+        "role": "relationships"
+      }
+    ]
+  },
+  "display": {
+    "default_visible": false,
+    "default_opacity": 1,
+    "z_index": 92
+  },
+  "attribution": "Erik Voeten, United Nations General Assembly Ideal Points, Harvard Dataverse (CC0); method: Lijphart (1963)"
+}

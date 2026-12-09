@@ -3,6 +3,8 @@ import { useStratum } from "../state/store";
 import { StaticDataClient } from "./client";
 import { SeriesStore, type SeriesState } from "./seriesStore";
 import type { Series } from "../analysis/series";
+import { IntelEventStore } from "../intel/eventStore";
+import { EntityRegistry, REGISTRY_LAYER } from "../intel/registry";
 
 /**
  * Process-wide data services. The data client reads the static catalogue; the series
@@ -11,6 +13,26 @@ import type { Series } from "../analysis/series";
 export const dataClient = new StaticDataClient();
 export const seriesStore = new SeriesStore(dataClient, () => useStratum.getState().catalog);
 seriesStore.subscribe(() => useStratum.getState().bumpSeries());
+
+/** Intelligence events (lazy, windowed partitions) and the entity registry, outside React state. */
+export const intelStore = new IntelEventStore(dataClient);
+intelStore.subscribe(() => useStratum.getState().bumpIntel());
+export const entityRegistry = new EntityRegistry(
+  dataClient,
+  () => useStratum.getState().catalog?.manifests.find((m) => m.id === REGISTRY_LAYER),
+  () => useStratum.getState().entities,
+);
+entityRegistry.subscribe(() => useStratum.getState().bumpRegistry());
+
+/** The registry, loading it on first use; components re-render when it is ready. */
+export function useRegistry(): EntityRegistry {
+  useStratum((s) => s.registryVersion);
+  const ready = useStratum((s) => s.catalogStatus === "ready");
+  useEffect(() => {
+    if (ready && entityRegistry.state === "idle") entityRegistry.load().catch(() => undefined); // error kept on the registry
+  }, [ready]);
+  return entityRegistry;
+}
 
 /** Subscribe to one variable's series, loading it on first use. */
 export function useSeries(variableId: string | null | undefined): { series?: Series; state?: SeriesState } {

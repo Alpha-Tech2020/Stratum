@@ -1,0 +1,133 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "infrastructure:eia:bab-el-mandeb",
+      "properties": {
+        "entity_id": "infrastructure:eia:bab-el-mandeb",
+        "name": "Bab el-Mandeb",
+        "category": "chokepoint"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          43.3333,
+          12.5833
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "infrastructure:eia:cape-of-good-hope",
+      "properties": {
+        "entity_id": "infrastructure:eia:cape-of-good-hope",
+        "name": "Cape of Good Hope",
+        "category": "route"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          18.4719,
+          -34.3581
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "infrastructure:eia:danish-straits",
+      "properties": {
+        "entity_id": "infrastructure:eia:danish-straits",
+        "name": "Danish Straits",
+        "category": "chokepoint"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.0,
+          55.5
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "infrastructure:eia:panama-canal",
+      "properties": {
+        "entity_id": "infrastructure:eia:panama-canal",
+        "name": "Panama Canal",
+        "category": "chokepoint"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -79.75,
+          9.12
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "infrastructure:eia:strait-of-hormuz",
+      "properties": {
+        "entity_id": "infrastructure:eia:strait-of-hormuz",
+        "name": "Strait of Hormuz",
+        "category": "chokepoint"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          56.5,
+          26.6
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "infrastructure:eia:strait-of-malacca",
+      "properties": {
+        "entity_id": "infrastructure:eia:strait-of-malacca",
+        "name": "Strait of Malacca",
+        "category": "chokepoint"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.037,
+          2.833
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "infrastructure:eia:suez-canal-sumed",
+      "properties": {
+        "entity_id": "infrastructure:eia:suez-canal-sumed",
+        "name": "Suez Canal and SUMED Pipeline",
+        "category": "chokepoint"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          32.3442,
+          30.705
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "infrastructure:eia:turkish-straits",
+      "properties": {
+        "entity_id": "infrastructure:eia:turkish-straits",
+        "name": "Turkish Straits (Dardanelles)",
+        "category": "chokepoint"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          28.225,
+          40.7225
+        ]
+      }
+    }
+  ]
+}

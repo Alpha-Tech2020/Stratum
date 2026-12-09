@@ -272,3 +272,131 @@ indices of growth rates, ratios to non-positive bases).
 **Consequences.** One place to review an indicator. Substituting an indicator (e.g. the
 archived `EN.ATM.CO2E.KT` replaced by `EN.GHG.CO2.MT.CE.AR5`) is a visible register
 change with a note.
+
+## ADR-025 Entity registry and crosswalks, separate from the store (2026-12-09)
+**Context.** Phase 3 joins providers that each use their own codes (GDELT FIPS 10-4 and
+CAMEO, UCDP Gleditsch-Ward, UN voting Correlates of War, Wikidata QIDs) and names actors
+and organisations that are not countries.
+**Decision.** A bundled layer `stratum-entity-registry` holds non-country entities
+(UCDP actors, curated international organisations from Wikidata, Natural Earth places)
+and one crosswalk per external scheme. Each crosswalk lists `mappings`, `ambiguous`
+codes with their candidates, and `unmatched` codes with a reason. Joins never merge by
+name: a code is either mapped, or recorded as ambiguous or unmatched and shown as such.
+New entity kinds `organisation` and `actor`; entities gain `aliases` (never used for
+merging), `location_precision` and source `attributes`. In the browser the registry is
+a plain class loaded on demand, not Zustand state.
+**Consequences.** Unresolved codes are visible in records (`unresolved`) and manifests
+instead of being guessed. A wrong curated identifier fails the build (Wikidata labels
+are asserted).
+
+## ADR-026 Intelligence events: one versioned schema, columnar partitions (2026-12-09)
+**Decision.** `schema/intel-event.schema.json` (`intel-event/1.0`) is the single record
+shape for reported, documented and preliminary events from any provider. It keeps
+occurrence (`occurred`, with precision), publication (`published`), first-seen and
+provider-update times apart; `retrieved_at` is allowed only for live records. It
+carries `evidence_status` (documented, preliminary, reported, disputed, inferred) and
+`revision_status`, explicit `location.precision` (a country-level record has no point),
+source references (never article text), `reported_source_count` and `dedup` metadata.
+There is no numerical confidence or severity field. Bundled partitions use
+`columnar/1` (`schema/columnar-partition.schema.json`): constants, per-field columns and
+dictionaries, per-item dictionaries for repeated list items; dotted names rebuild nested
+objects. The encoder asserts a lossless round trip and the integrity check expands and
+validates every record.
+**Consequences.** UCDP GED 2024–2025 shrinks from 31 MB of plain JSON to 18 MB (4 MB
+gzip) and loads per month. A new provider adds an adapter and a category mapping, not a
+new schema.
+
+## ADR-027 Country attribution for events (2026-12-09)
+**Decision.** A UCDP event belongs to the present-day Natural Earth country whose
+polygon contains its coded point when UCDP's location precision is 1–5; otherwise
+through a reviewed Gleditsch-Ward table with `valid_from` dates for territorial changes
+(Germany before 1990-10-03, Sudan before 2011-07-09, Russia before 1991-12-26, etc.).
+GW 666 is never used, because UCDP codes Gaza and the West Bank under it. GDELT action
+locations use the FIPS crosswalk. Anything else is unresolved, with the reason.
+Infrastructure on shared waterways (straits, canals) gets no parent country.
+**Consequences.** Country counts are of events located in today's borders; 390 of
+418k GED events are unassigned and counted as such.
+
+## ADR-028 Bundled intelligence snapshots and size budget (2026-12-09)
+**Decision.** Phase 3 ships fixed, pinned snapshots, not live feeds and no scheduled
+jobs: UCDP GED 26.1 event detail for 2024–2025 (monthly partitions) plus monthly counts
+by country and violence type for 1989–2025; UCDP Candidate 2026 releases (preliminary);
+GDELT 2.0 events first seen 2–8 Dec 2026 (root events, NumSources ≥ 3, de-duplicated);
+Voeten UNGA agreement scores for sessions 70–79 (one partition per country). Budget:
+about 35 MB raw / 7 MB gzip of Phase 3 data, all lazily loaded per partition. Refresh is
+`stratum-data build --refresh --update-pins` reviewed by a person; activating scheduled
+refresh needs founder approval (it would be recurring infrastructure).
+**Consequences.** Every view states its snapshot window. GDELT's window is one week
+because the full stream is ~115k events a day.
+
+## ADR-029 Relationships carry their methodology (2026-12-09)
+**Decision.** Relationship layers (`stratum-relationships`) must define each predicate
+in `encoding.relationship_types`: definition, methodology, directedness, unit,
+denominator, missing-value treatment and what it must not be read as. UN voting
+agreement is taken as published (Lijphart index); STRATUM does not recompute it, and
+its unverified points (absences, double abstentions) are stated. IGO membership is
+Wikidata P463 with stated date precision.
+**Consequences.** The profile shows the definition next to every relationship value;
+voting similarity is never labelled alignment or alliance.
+
+## ADR-030 Fast record validation for bundled partitions (2026-12-09)
+**Context.** Full validation of ~450k new records took about two minutes, mostly in
+jsonschema `$ref` resolution.
+**Decision.** Validators are built from schemas with non-recursive `$ref`s inlined, and
+records whose schema is a flat object (`properties`, `required`,
+`additionalProperties: false`) are validated per distinct property value
+(`records_schema_errors`), which is equivalent to per-record validation (tested on
+damaged records). The integrity tests damage a copy of the catalogue that leaves out the
+three largest layers; the committed catalogue is still checked in full.
+**Consequences.** `stratum-data validate` takes ~16 s for the full catalogue.
+
+## ADR-031 Event window independent of the annual cursor (2026-12-09)
+**Context.** Phase 2 has one annual cursor (`time.year`) shared by indicators, profiles
+and comparison. Event data is daily and comes in datasets with very different spans
+(seven days of GDELT, ten months of UCDP candidates, two years of GED).
+**Decision.** A second, explicit time state `intelTime`: a half-open UTC window
+`[from, to)` at day, ISO week (Monday start), month or year resolution, with a *latest*
+mode that follows the most recent data of the shown datasets, stepping, and playback
+that stops at the end of coverage. Records match a window when their occurrence
+interval (from `occurred` and its precision: a month-precision date covers the month)
+overlaps it. The annual cursor is untouched; the two are never silently linked.
+Partitions are loaded per window by `IntelEventStore` (outside React state): moving
+the window aborts loads that are no longer wanted and keeps at most four other
+partitions per dataset (LRU).
+**Consequences.** Events never pretend to be annual observations, and one month of
+UCDP is one ~200 KB request. A window outside a dataset's coverage says so instead of
+showing an empty map.
+
+## ADR-032 Event display: categories, clusters and country-level counts; no scores (2026-12-09)
+**Decision.** One globe renderer for every `stratum-intel-events` layer. Colour is the
+STRATUM category (no ordering by severity, conflict not brighter or larger). Exact,
+near and settlement locations are filled points; district, province, approximate and
+international locations are hollow rings (the point is representative). Country-level
+records are never drawn as points: they appear as a count label per country, and
+clicking it opens the feed filtered to that country. Records with no placeable location
+are listed in the feed only and counted in the layer status. Nearby points merge into
+neutral count clusters on a screen-scale grid (cell size follows camera height); a
+cluster's size is a record count. The feed is chronological (newest first) and
+virtualised (fixed 62 px rows, only visible rows in the DOM). Filters (category,
+evidence status, location country, linked entity, text) are shared by the globe, feed
+and workspace. Counts are always labelled as records, never as risk, severity or
+stability, and no numerical confidence or score is computed anywhere.
+**Consequences.** Uncertain locations cannot be mistaken for precise ones, and a
+year of records stays responsive. Clusters hide individual categories when zoomed out
+(the tooltip says when a cluster is mixed).
+
+## ADR-033 Profiles and investigation read reference datasets lazily (2026-12-09)
+**Decision.** The country Geopolitics tab and the Investigate workspace read the
+bundled reference datasets (UCDP monthly counts, memberships, one country's voting
+partition, ports) through small cached loaders (`intel/reference.ts`) on first use,
+with retry after failure; nothing is fetched at startup. The Investigate workspace
+uses the existing comparison set (up to four countries) rather than a second
+selection, so Compare and Investigate always agree. World Bank indicators appear there
+as *context* with an explicit "context, not causation" note; datasets with different
+scope (UCDP, GDELT) are shown side by side but never summed or ranked against each
+other. Infrastructure is selectable and inspectable as entities (ports, chokepoints)
+with no invented capacity or ranking.
+**Consequences.** Opening a profile costs at most ~80 KB of extra data. The FIPS 10-4
+crosswalk adds reviewed codes where Natural Earth leaves FIPS blank (Norway, Israel,
+Palestine, South Sudan), following the WDI `XKX` precedent (ADR-025); units with no FIPS
+code of their own stay unmatched.

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stratum.local/schema/event-counts.schema.json",
+  "title": "Event counts (encoding stratum-event-counts)",
+  "description": "Number of provider records per entity, period and category, computed by the pipeline from the provider's full dataset. counts[entity] is a list of [time index, category index, count] triples; absent triples are zero records (the provider's coverage is complete for its scope), not missing data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["layer_id", "key", "resolution", "times", "categories", "counts", "data_class", "source_id", "definition"],
+  "properties": {
+    "layer_id": {"$ref": "common.schema.json#/$defs/slug"},
+    "key": {"type": "string"},
+    "resolution": {"enum": ["day", "month", "year"]},
+    "times": {"type": "array", "items": {"type": "string"}},
+    "categories": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "label"],
+      "properties": {"id": {"$ref": "common.schema.json#/$defs/slug"}, "label": {"type": "string"}}}},
+    "counts": {"type": "object", "propertyNames": {"$ref": "common.schema.json#/$defs/entity_id"},
+      "additionalProperties": {"type": "array", "items": {"type": "array", "prefixItems": [{"type": "integer", "minimum": 0}, {"type": "integer", "minimum": 0}, {"type": "integer", "minimum": 1}], "minItems": 3, "maxItems": 3}}},
+    "data_class": {"$ref": "common.schema.json#/$defs/data_class"},
+    "source_id": {"$ref": "common.schema.json#/$defs/slug"},
+    "definition": {"type": "string"}
+  }
+}

@@ -52,5 +52,5 @@ class Pins:
         if not self.update:
             return
         PIN_DIR.mkdir(exist_ok=True)
-        kept = {u: self.pins[u] for u in sorted(self.used)}
+        kept = {u: self.pins[u] for u in sorted(self.used) if u in self.pins}
         (PIN_DIR / f"{self.provider}.json").write_text(json.dumps(kept, indent=2) + "\n")

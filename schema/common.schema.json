@@ -42,7 +42,9 @@
         "maritime_zone",
         "disputed_area",
         "grouping",
-        "natural_feature"
+        "natural_feature",
+        "organisation",
+        "actor"
       ]
     },
     "time_ref": {
@@ -69,6 +71,7 @@
               "enum": [
                 "year",
                 "month",
+                "week",
                 "day",
                 "second"
               ]
@@ -109,6 +112,7 @@
               "enum": [
                 "year",
                 "month",
+                "week",
                 "day",
                 "second"
               ]
@@ -243,6 +247,20 @@
       },
       "minItems": 2,
       "maxItems": 2
+    },
+    "geo_precision": {
+      "enum": [
+        "exact",
+        "near",
+        "settlement",
+        "adm2",
+        "adm1",
+        "approximate",
+        "country",
+        "international",
+        "unknown"
+      ],
+      "description": "How closely a coded point represents where something happened. exact = coordinates of the event/asset as coded by the source; near = within about 25 km of the coded point; settlement = a populated place is the finest known location; adm2/adm1 = only that administrative division is known (point is a representative point, usually a centroid); approximate = a linear feature or fuzzy area (representative point); country = only the country is known (no meaningful point); international = international waters or airspace; unknown = the source gives no precision."
     }
   }
 }

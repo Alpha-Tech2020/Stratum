@@ -1,0 +1,410 @@
+{
+  "schema_version": "1.0",
+  "id": "ucdp-ged-events",
+  "title": "Organised violence events, 2024–2025 (UCDP GED 26.1)",
+  "description": "55836 UCDP GED 26.1 events with a start date from 2024-01-01 to 2025-12-31: incidents of organised violence with at least one death, coded by UCDP from news and NGO sources (state-based, non-state and one-sided violence). 25 events could not be attributed to one present-day country and say why. Earlier years are available as monthly counts (ucdp-ged-counts). Partitioned by month.",
+  "category": "geopolitics",
+  "data_class": "observed",
+  "representation": {
+    "type": "vector",
+    "geometry": "point"
+  },
+  "encoding": {
+    "format": "stratum-intel-events",
+    "partitions": [
+      {
+        "key": "2024-01",
+        "path": "processed/ucdp-ged-events/2024-01.json",
+        "role": "intel-events",
+        "start": "2024-01-01",
+        "end": "2024-01-31",
+        "records": 2623
+      },
+      {
+        "key": "2024-02",
+        "path": "processed/ucdp-ged-events/2024-02.json",
+        "role": "intel-events",
+        "start": "2024-02-01",
+        "end": "2024-02-29",
+        "records": 2506
+      },
+      {
+        "key": "2024-03",
+        "path": "processed/ucdp-ged-events/2024-03.json",
+        "role": "intel-events",
+        "start": "2024-03-01",
+        "end": "2024-03-31",
+        "records": 2702
+      },
+      {
+        "key": "2024-04",
+        "path": "processed/ucdp-ged-events/2024-04.json",
+        "role": "intel-events",
+        "start": "2024-04-01",
+        "end": "2024-04-30",
+        "records": 2421
+      },
+      {
+        "key": "2024-05",
+        "path": "processed/ucdp-ged-events/2024-05.json",
+        "role": "intel-events",
+        "start": "2024-05-01",
+        "end": "2024-05-31",
+        "records": 2971
+      },
+      {
+        "key": "2024-06",
+        "path": "processed/ucdp-ged-events/2024-06.json",
+        "role": "intel-events",
+        "start": "2024-06-01",
+        "end": "2024-06-30",
+        "records": 2964
+      },
+      {
+        "key": "2024-07",
+        "path": "processed/ucdp-ged-events/2024-07.json",
+        "role": "intel-events",
+        "start": "2024-07-01",
+        "end": "2024-07-31",
+        "records": 2152
+      },
+      {
+        "key": "2024-08",
+        "path": "processed/ucdp-ged-events/2024-08.json",
+        "role": "intel-events",
+        "start": "2024-08-01",
+        "end": "2024-08-31",
+        "records": 2116
+      },
+      {
+        "key": "2024-09",
+        "path": "processed/ucdp-ged-events/2024-09.json",
+        "role": "intel-events",
+        "start": "2024-09-01",
+        "end": "2024-09-30",
+        "records": 2437
+      },
+      {
+        "key": "2024-10",
+        "path": "processed/ucdp-ged-events/2024-10.json",
+        "role": "intel-events",
+        "start": "2024-10-01",
+        "end": "2024-10-31",
+        "records": 2713
+      },
+      {
+        "key": "2024-11",
+        "path": "processed/ucdp-ged-events/2024-11.json",
+        "role": "intel-events",
+        "start": "2024-11-01",
+        "end": "2024-11-30",
+        "records": 2389
+      },
+      {
+        "key": "2024-12",
+        "path": "processed/ucdp-ged-events/2024-12.json",
+        "role": "intel-events",
+        "start": "2024-12-01",
+        "end": "2024-12-31",
+        "records": 2072
+      },
+      {
+        "key": "2025-01",
+        "path": "processed/ucdp-ged-events/2025-01.json",
+        "role": "intel-events",
+        "start": "2025-01-01",
+        "end": "2025-01-31",
+        "records": 2346
+      },
+      {
+        "key": "2025-02",
+        "path": "processed/ucdp-ged-events/2025-02.json",
+        "role": "intel-events",
+        "start": "2025-02-01",
+        "end": "2025-02-28",
+        "records": 1852
+      },
+      {
+        "key": "2025-03",
+        "path": "processed/ucdp-ged-events/2025-03.json",
+        "role": "intel-events",
+        "start": "2025-03-01",
+        "end": "2025-03-31",
+        "records": 2183
+      },
+      {
+        "key": "2025-04",
+        "path": "processed/ucdp-ged-events/2025-04.json",
+        "role": "intel-events",
+        "start": "2025-04-01",
+        "end": "2025-04-30",
+        "records": 2195
+      },
+      {
+        "key": "2025-05",
+        "path": "processed/ucdp-ged-events/2025-05.json",
+        "role": "intel-events",
+        "start": "2025-05-01",
+        "end": "2025-05-31",
+        "records": 2297
+      },
+      {
+        "key": "2025-06",
+        "path": "processed/ucdp-ged-events/2025-06.json",
+        "role": "intel-events",
+        "start": "2025-06-01",
+        "end": "2025-06-30",
+        "records": 2102
+      },
+      {
+        "key": "2025-07",
+        "path": "processed/ucdp-ged-events/2025-07.json",
+        "role": "intel-events",
+        "start": "2025-07-01",
+        "end": "2025-07-31",
+        "records": 2430
+      },
+      {
+        "key": "2025-08",
+        "path": "processed/ucdp-ged-events/2025-08.json",
+        "role": "intel-events",
+        "start": "2025-08-01",
+        "end": "2025-08-31",
+        "records": 2361
+      },
+      {
+        "key": "2025-09",
+        "path": "processed/ucdp-ged-events/2025-09.json",
+        "role": "intel-events",
+        "start": "2025-09-01",
+        "end": "2025-09-30",
+        "records": 2396
+      },
+      {
+        "key": "2025-10",
+        "path": "processed/ucdp-ged-events/2025-10.json",
+        "role": "intel-events",
+        "start": "2025-10-01",
+        "end": "2025-10-31",
+        "records": 2161
+      },
+      {
+        "key": "2025-11",
+        "path": "processed/ucdp-ged-events/2025-11.json",
+        "role": "intel-events",
+        "start": "2025-11-01",
+        "end": "2025-11-30",
+        "records": 1679
+      },
+      {
+        "key": "2025-12",
+        "path": "processed/ucdp-ged-events/2025-12.json",
+        "role": "intel-events",
+        "start": "2025-12-01",
+        "end": "2025-12-31",
+        "records": 1768
+      }
+    ],
+    "event_categories": [
+      {
+        "id": "organised-violence",
+        "label": "Organised violence",
+        "derivation": "Every UCDP event: an incident of organised violence with at least one death (UCDP definition). Subcategory is UCDP type_of_violence (state-based, non-state, one-sided)."
+      }
+    ],
+    "limitations": [
+      "UCDP records organised violence with at least one death; it does not record protests, diplomacy or other events.",
+      "Coverage depends on news and NGO reporting available to UCDP coders; areas with little reporting are under-represented.",
+      "Fatality figures are UCDP's best, low and high estimates from the cited sources, not verified counts.",
+      "Event counts measure how many incidents UCDP coded, not the severity of a conflict or the stability of a country.",
+      "Countries are assigned by locating the coded point in present-day Natural Earth boundaries (see DATA_SOURCES.md), which can differ from UCDP's own country field (e.g. Gaza and the West Bank, coded by UCDP under Israel)."
+    ],
+    "filter": {
+      "date_start_from": "2024-01-01",
+      "date_start_to": "2025-12-31"
+    }
+  },
+  "access": {
+    "mode": "bundled",
+    "notes": "Cached snapshot built by stratum-pipelines from the provider's bulk download; not live."
+  },
+  "source_ids": [
+    "ucdp-ged"
+  ],
+  "license_ids": [
+    "ucdp-cc-by-4-0"
+  ],
+  "temporal": {
+    "type": "period",
+    "start": "2024-01-01",
+    "end": "2025-12-31",
+    "resolution": "P1D",
+    "notes": "Occurrence dates are UTC calendar dates with UCDP's date precision; publication dates of source reports can be months later. GED is released annually; this is version 26.1."
+  },
+  "provenance": {
+    "retrieved_at": "2026-12-09T09:51:12Z",
+    "source_version": "GED 26.1",
+    "source_url": "https://ucdp.uu.se/downloads/ged/ged261-csv.zip",
+    "pipeline": "stratum_pipelines.ucdp_ged",
+    "inputs": [
+      {
+        "url": "https://ucdp.uu.se/downloads/ged/ged261-csv.zip",
+        "sha256": "8c941d84954e555ee2e54f40fa04d9203bf1e2f962203d0a9930966c4947c667",
+        "bytes": 39122522,
+        "retrieved_at": "2026-12-09T09:51:12Z"
+      }
+    ],
+    "artefacts": [
+      {
+        "path": "processed/ucdp-ged-events/2024-01.json",
+        "sha256": "00031ed1f15a0ce17c876d42aabdc076f490a03ef6a686dcbbdcbf3ee24bf5b3",
+        "bytes": 810404,
+        "role": "intel-events"
+      },
+      {
+        "path": "processed/ucdp-ged-events/2024-02.json",
+        "sha256": "f796c9557d633f507dac8f0586893b91feab6464903ba859f98cd0929fa4ab71",
+        "bytes": 767346,
+        "role": "intel-events"
+      },
+      {
+        "path": "processed/ucdp-ged-events/2024-03.json",
+        "sha256": "72ee9958977f05651f8657a5aead6a0ce09689cc4b8ae041e7fad64516cbcffa",
+        "bytes": 838697,
+        "role": "intel-events"
+      },
+      {
+        "path": "processed/ucdp-ged-events/2024-04.json",
+        "sha256": "9806dff5a71755e5cba6a27ba9f9cd75746bf3e8870df1b33bea05ef5623ce95",
+        "bytes": 747605,
+        "role": "intel-events"
+      },
+      {
+        "path": "processed/ucdp-ged-events/2024-05.json",
+        "sha256": "cbc363086c1e5bbd8a195fdc0024d699470ce2dd6eb157f936ef0608152dc904",
+        "bytes": 872130,
+        "role": "intel-events"
+      },
+      {
+        "path": "processed/ucdp-ged-events/2024-06.json",
+        "sha256": "80c7ba9152522fbdf57c99c550bf40fafdf9aa0b934e4edee59045eb4d8e437e",
+        "bytes": 907079,
+        "role": "intel-events"
+      },
+      {
+        "path": "processed/ucdp-ged-events/2024-07.json",
+        "sha256": "7ff56768fe5ec53ff5b4bbbf28ae986a82ebc960a74223d4df7b0f88eb2ef225",
+        "bytes": 748637,
+        "role": "intel-events"
+      },
+      {
+        "path": "processed/ucdp-ged-events/2024-08.json",
+        "sha256": "6dc0c5f0d159f183b1af3bdc314bcbfbd3286e565868e6de963deb43b964f9fe",
+        "bytes": 726320,
+        "role": "intel-events"
+      },
+      {
+        "path": "processed/ucdp-ged-events/2024-09.json",
+        "sha256": "f0f4205da4a9d21949c98674ee90ea924dd50260eac21286dd6e437aa1ff46ae",
+        "bytes": 809217,
+        "role": "intel-events"
+      },
+      {
+        "path": "processed/ucdp-ged-events/2024-10.json",
+        "sha256": "d4250eb2b7294bfe3a6235b7dea75cedabff00aa03d7fb13ded3e4cf1c5aa475",
+        "bytes": 968822,
+        "role": "intel-events"
+      },
+      {
+        "path": "processed/ucdp-ged-events/2024-11.json",
+        "sha256": "3f1f434deba9c67bafd994db68a1515eb92e59813ce8af70cc6707398a11a297",
+        "bytes": 850613,
+        "role": "intel-events"
+      },
+      {
+        "path": "processed/ucdp-ged-events/2024-12.json",
+        "sha256": "cda4c62261bc5239c0141af43990d8924a3bddb89389778a2e8c4f699d631b05",
+        "bytes": 723468,
+        "role": "intel-events"
+      },
+      {
+        "path": "processed/ucdp-ged-events/2025-01.json",
+        "sha256": "46af5497b453308078cd81835325559cca413487b3459b49e9a4e0d09a2ef0ad",
+        "bytes": 799987,
+        "role": "intel-events"
+      },
+      {
+        "path": "processed/ucdp-ged-events/2025-02.json",
+        "sha256": "6517136f50496408398c23062b6309a052cca55d202c44d02dd1665df7400788",
+        "bytes": 627576,
+        "role": "intel-events"
+      },
+      {
+        "path": "processed/ucdp-ged-events/2025-03.json",
+        "sha256": "f0b5eab3b35043de1a2bfa52e4adbac0f5776d31905dde6fe5b093470d104ab1",
+        "bytes": 757129,
+        "role": "intel-events"
+      },
+      {
+        "path": "processed/ucdp-ged-events/2025-04.json",
+        "sha256": "11e3e7cb08fcd52a24e9233243414acbaf83db4a0049b2435b8708e9b9b4136b",
+        "bytes": 751307,
+        "role": "intel-events"
+      },
+      {
+        "path": "processed/ucdp-ged-events/2025-05.json",
+        "sha256": "8c9b7bb74afd920aa6119e93e37540fa88c92afcb88e9eb1d81c6c099e28bdd3",
+        "bytes": 780112,
+        "role": "intel-events"
+      },
+      {
+        "path": "processed/ucdp-ged-events/2025-06.json",
+        "sha256": "48a828eb8d3eae1155123403c93bd16543cc1552041847951dc43107cafc057e",
+        "bytes": 758519,
+        "role": "intel-events"
+      },
+      {
+        "path": "processed/ucdp-ged-events/2025-07.json",
+        "sha256": "9b1e86298de1d1121be3c57eb4934aafc3fa9b4898b18182af39786b36b7de44",
+        "bytes": 792094,
+        "role": "intel-events"
+      },
+      {
+        "path": "processed/ucdp-ged-events/2025-08.json",
+        "sha256": "58f7f7a5f7e556c38fcf13a7a6f67987a525dc8e8c781f9c8622aa0172f762bd",
+        "bytes": 785227,
+        "role": "intel-events"
+      },
+      {
+        "path": "processed/ucdp-ged-events/2025-09.json",
+        "sha256": "8649af0a7cb655d8f27d3458b1f2442add5876ca831e2cd781571269d13a9844",
+        "bytes": 807770,
+        "role": "intel-events"
+      },
+      {
+        "path": "processed/ucdp-ged-events/2025-10.json",
+        "sha256": "558375da813d68a05aea9bc1d7a3a90082db8b05b37d410ca500f748caff3581",
+        "bytes": 747431,
+        "role": "intel-events"
+      },
+      {
+        "path": "processed/ucdp-ged-events/2025-11.json",
+        "sha256": "6c77e88dbad9a35166b5d828fde2422adccb7918e7e32779e560aafecf676bb0",
+        "bytes": 618878,
+        "role": "intel-events"
+      },
+      {
+        "path": "processed/ucdp-ged-events/2025-12.json",
+        "sha256": "bd99f86ad671ba9579bfb01317525eeeece375e60eb725fd56be769a8b883dce",
+        "bytes": 626652,
+        "role": "intel-events"
+      }
+    ]
+  },
+  "display": {
+    "default_visible": false,
+    "default_opacity": 0.9,
+    "z_index": 40
+  },
+  "attribution": "UCDP Georeferenced Event Dataset (GED) Global version 26.1, Uppsala Conflict Data Program (CC BY 4.0)"
+}

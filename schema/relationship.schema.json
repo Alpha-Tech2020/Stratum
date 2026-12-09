@@ -42,6 +42,10 @@
     },
     "attributes": {
       "type": "object"
+    },
+    "method": {
+      "type": "string",
+      "description": "Identifier of the relationship type definition (methodology) in the layer's relationship_types."
     }
   }
 }

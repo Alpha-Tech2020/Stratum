@@ -5,6 +5,7 @@ import { MAX_COMPARE, useStratum } from "../state/store";
 import { useSeriesList } from "../data/runtime";
 import type { GeoEntity, Observation, Variable } from "../data/types";
 import type { Series } from "../analysis/series";
+import { GeopoliticsTab } from "./GeopoliticsTab";
 import { DataClassTag } from "./DataClassTag";
 import { IconClose } from "./icons";
 import { IndicatorBlock } from "./IndicatorBlock";
@@ -27,13 +28,14 @@ const CLASS_LABELS: [string, string][] = [
   ["income_group_ne", "Income group"],
 ];
 
-type Tab = "overview" | Variable["topic"] | "trends" | "sources";
+type Tab = "overview" | Variable["topic"] | "trends" | "geopolitics" | "sources";
 const TABS: [Tab, string][] = [
   ["overview", "Overview"],
   ["economy", "Economy"],
   ["demographics", "Demographics"],
   ["environment", "Environment"],
   ["trends", "Trends"],
+  ["geopolitics", "Geopolitics"],
   ["sources", "Sources"],
 ];
 const OVERVIEW_VARS = ["wdi.sp.pop.totl", "wdi.ny.gdp.mktp.cd", "wdi.ny.gdp.pcap.cd", "wdi.sp.urb.totl.in.zs"];
@@ -110,6 +112,7 @@ export function CountryProfile({ entity }: { entity: GeoEntity }) {
           <TopicSection topic={tab} entity={entity} variables={variables} series={series} onTrend={openTrend} />
         )}
         {tab === "trends" && <Trends entity={entity} variables={variables} series={series} variableId={trend} onVariable={setTrend} />}
+        {tab === "geopolitics" && <GeopoliticsTab entity={entity} />}
         {tab === "sources" && <Sources entity={entity} variables={variables} />}
       </div>
     </aside>

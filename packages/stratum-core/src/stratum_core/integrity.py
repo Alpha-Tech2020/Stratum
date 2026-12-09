@@ -29,11 +29,19 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from .validation import schema_errors
+from .columnar import ColumnarError, expand
+from .validation import records_schema_errors, schema_errors
 
 MAX_RECORD_PROBLEMS = 20  # per file, so a corrupted dataset yields a readable report
 ENTITY_FORMATS = {"stratum-entities"}
-PARTITIONED_FORMATS = {"stratum-series": "series", "stratum-events": "events"}
+PARTITIONED_FORMATS = {
+    "stratum-series": {"series"},
+    "stratum-events": {"events"},
+    "stratum-intel-events": {"intel-events"},
+    "stratum-entity-registry": {"entities", "crosswalks"},
+    "stratum-relationships": {"relationships"},
+    "stratum-event-counts": {"counts"},
+}
 POLYGON_TYPES = {"Polygon", "MultiPolygon"}
 
 
@@ -86,6 +94,9 @@ class _Checker:
         self.variable_by_id: dict[str, dict[str, Any]] = {}
         self.event_ids: dict[str, str] = {}  # event id -> file
         self.geometry_layers: list[tuple[str, str]] = []  # (manifest rel, referenced layer)
+        self.relationship_refs: list[tuple[str, str]] = []  # (file, entity)
+        self.relationship_keys: set[str] = set()
+        self.crosswalk_refs: list[tuple[str, str]] = []  # (file, entity)
 
     # -- helpers -------------------------------------------------------------------
     def problem(self, where: str, message: str) -> None:
@@ -388,21 +399,30 @@ class _Checker:
     # -- partitioned layers (series, events) -------------------------------------------
     def partitioned_layer(self, m: dict[str, Any], rel: str) -> None:
         enc = m["encoding"]
-        expected_role = PARTITIONED_FORMATS[enc["format"]]
+        allowed = PARTITIONED_FORMATS[enc["format"]]
         keys: set[str] = set()
         for part in enc["partitions"]:
             if part["key"] in keys:
                 self.problem(rel, f"duplicate partition key {part['key']}")
             keys.add(part["key"])
-            if part["role"] != expected_role:
-                self.problem(rel, f"partition {part['key']} has role {part['role']!r}; {enc['format']} needs {expected_role!r}")
+            if part["role"] not in allowed:
+                self.problem(rel, f"partition {part['key']} has role {part['role']!r}; {enc['format']} needs one of {sorted(allowed)}")
                 continue
             if self.safe_rel(part["path"], rel) is None or not (self.root / part["path"]).is_file():
                 continue
-            if expected_role == "series":
+            role = part["role"]
+            if role == "series":
                 self.series_partition(m, rel, part)
-            else:
+            elif role == "events":
                 self.events_partition(m, rel, part)
+            elif role == "intel-events":
+                self.intel_events_partition(m, rel, part)
+            elif role in ("entities", "crosswalks"):
+                self.registry_partition(m, rel, part)
+            elif role == "relationships":
+                self.relationships_partition(m, rel, part)
+            elif role == "counts":
+                self.counts_partition(m, rel, part)
         if enc["format"] == "stratum-series":
             self.geometry_layers.append((rel, enc["geometry_layer"]))
             declared = enc["variables"]
@@ -412,6 +432,14 @@ class _Checker:
             for v in declared:
                 if v not in with_part:
                     self.problem(rel, f"variable {v} has no partition")
+        if enc["format"] == "stratum-relationships":
+            preds = [t["predicate"] for t in enc["relationship_types"]]
+            if len(set(preds)) != len(preds):
+                self.problem(rel, "relationship_types lists a predicate twice")
+        if enc["format"] == "stratum-intel-events":
+            cats = [c["id"] for c in enc["event_categories"]]
+            if len(set(cats)) != len(cats):
+                self.problem(rel, "event_categories lists a category twice")
 
     def series_partition(self, m: dict[str, Any], rel: str, part: dict[str, Any]) -> None:
         path = part["path"]
@@ -519,6 +547,207 @@ class _Checker:
             self.problem(path, f"{issues - MAX_RECORD_PROBLEMS} more event problems")
         self.count("events", len(events))
 
+
+    # -- Phase 3 partitions ------------------------------------------------------------------
+    def _columnar(self, m: dict[str, Any], part: dict[str, Any], record_schema: str) -> list[dict[str, Any]] | None:
+        path = part["path"]
+        doc = self.load_json(path)
+        if doc is None:
+            return None
+        if not isinstance(doc, dict):
+            self.problem(path, "expected a columnar partition object")
+            return None
+        if not self.schema(doc, "columnar-partition.schema.json", path):
+            return None
+        if doc["layer_id"] != m["id"]:
+            self.problem(path, f"layer_id {doc['layer_id']!r} does not match manifest {m['id']!r}")
+        if doc["key"] != part["key"]:
+            self.problem(path, f"key {doc['key']!r} does not match partition {part['key']!r}")
+        if doc["record_schema"] != record_schema:
+            self.problem(path, f"record_schema {doc['record_schema']!r}; this layer needs {record_schema!r}")
+            return None
+        try:
+            records = expand(doc)
+        except ColumnarError as exc:
+            self.problem(path, f"cannot expand: {exc}")
+            return None
+        if part.get("records") is not None and part["records"] != len(records):
+            self.problem(path, f"partition records {part['records']} != {len(records)} records in the file")
+        return records
+
+    def intel_events_partition(self, m: dict[str, Any], rel: str, part: dict[str, Any]) -> None:
+        path = part["path"]
+        records = self._columnar(m, part, "intel-event")
+        if records is None:
+            return
+        cats = {c["id"] for c in m["encoding"]["event_categories"]}
+        start, end = part.get("start"), part.get("end")
+        bundled = m["access"]["mode"] == "bundled"
+        issues = 0
+
+        def issue(msg: str) -> None:
+            nonlocal issues
+            issues += 1
+            if issues <= MAX_RECORD_PROBLEMS:
+                self.problem(path, msg)
+
+        invalid = records_schema_errors(records, "intel-event.schema.json")
+        for i, ev in enumerate(records):
+            if i in invalid:
+                issue(f"[{i}] intel-event.schema.json {invalid[i]}")
+                continue
+            eid = ev["id"]
+            if eid in self.event_ids:
+                issue(f"[{i}] duplicate event id {eid} (also in {self.event_ids[eid]})")
+            self.event_ids[eid] = path
+            if eid != f"{ev['provider_id']}:{ev['provider_event_id']}":
+                issue(f"[{i}] id {eid} must be '<provider_id>:<provider_event_id>'")
+            if ev["category"] not in cats:
+                issue(f"[{i}] category {ev['category']!r} is not among the layer's event_categories")
+            if ev["provider_id"] not in m["source_ids"]:
+                issue(f"[{i}] provider {ev['provider_id']} is not among the layer's source_ids")
+            if ev["license_id"] not in m["license_ids"]:
+                issue(f"[{i}] licence {ev['license_id']} is not among the layer's license_ids")
+            if ev["data_class"] == "simulated":
+                issue(f"[{i}] 'simulated' event in a non-simulation layer")
+            if bundled and "retrieved_at" in ev:
+                issue(f"[{i}] bundled events must not carry retrieved_at (it belongs in manifest provenance)")
+            t = ev["occurred"].get("instant") or ev["occurred"].get("start")
+            if (start and t[:10] < start[:10]) or (end and t[:10] > end[:10]):
+                issue(f"[{i}] event {eid} at {t} is outside partition {part['key']} ({start} - {end})")
+            if "end" in ev["occurred"] and ev["occurred"]["end"] < ev["occurred"]["start"]:
+                issue(f"[{i}] event {eid} ends before it starts")
+            loc = ev["location"]
+            if loc["precision"] == "country" and "point" in loc:
+                issue(f"[{i}] event {eid}: country-level precision must not carry a point")
+            if loc["precision"] not in ("country", "unknown") and "point" not in loc:
+                issue(f"[{i}] event {eid}: precision {loc['precision']} requires a coded point")
+            if "point" in loc and not (-180 <= loc["point"][0] <= 180 and -90 <= loc["point"][1] <= 90):
+                issue(f"[{i}] event {eid}: point {loc['point']} is not a longitude/latitude")
+            for ent in ev.get("entities", []):
+                self.event_refs.append((path, eid, ent["id"]))
+            if loc.get("country_id"):
+                self.event_refs.append((path, eid, loc["country_id"]))
+        if issues > MAX_RECORD_PROBLEMS:
+            self.problem(path, f"{issues - MAX_RECORD_PROBLEMS} more event problems")
+        self.count("intel_events", len(records))
+
+    def registry_partition(self, m: dict[str, Any], rel: str, part: dict[str, Any]) -> None:
+        path = part["path"]
+        doc = self.load_json(path)
+        if doc is None or not self.schema(doc, "entity-registry-partition.schema.json", path):
+            return
+        if doc["layer_id"] != m["id"] or doc["key"] != part["key"]:
+            self.problem(path, f"belongs to {doc['layer_id']}/{doc['key']}, not {m['id']}/{part['key']}")
+        n = 0
+        for i, e in enumerate(doc.get("entities", [])):
+            where = f"{path}[{i}]"
+            eid = e["id"]
+            if eid in self.entities:
+                self.problem(where, f"duplicate entity id {eid} (also in layer {self.entities[eid]})")
+            self.entities.setdefault(eid, m["id"])
+            if eid.split(":", 1)[0] != e["kind"]:
+                self.problem(where, f"id {eid} does not start with its kind {e['kind']!r}")
+            if part.get("entity_kind") and e["kind"] != part["entity_kind"]:
+                self.problem(where, f"kind {e['kind']!r} differs from partition entity_kind {part['entity_kind']!r}")
+            if e["source_id"] not in m["source_ids"]:
+                self.problem(where, f"source {e['source_id']} is not among the layer's source_ids")
+            for parent in e.get("parent_ids", []):
+                self.parent_refs.append((m["id"], eid, parent))
+            n += 1
+        for cw in doc.get("crosswalks", []):
+            if cw["source_id"] not in self.source_ids:
+                self.problem(path, f"crosswalk {cw['scheme']} references unknown source {cw['source_id']}")
+            for code, eid in cw["mappings"].items():
+                self.crosswalk_refs.append((path, eid))
+            for a in cw["ambiguous"]:
+                if a["code"] in cw["mappings"]:
+                    self.problem(path, f"crosswalk {cw['scheme']}: code {a['code']} is both mapped and ambiguous")
+                if len(a["candidates"]) < 2:
+                    self.problem(path, f"crosswalk {cw['scheme']}: ambiguous code {a['code']} lists fewer than two candidates")
+                for eid in a["candidates"]:
+                    self.crosswalk_refs.append((path, eid))
+            for u in cw["unmatched"]:
+                if u["code"] in cw["mappings"]:
+                    self.problem(path, f"crosswalk {cw['scheme']}: code {u['code']} is both mapped and unmatched")
+        if part.get("records") is not None:
+            got = n if part["role"] == "entities" else sum(len(c["mappings"]) for c in doc.get("crosswalks", []))
+            if part["records"] != got:
+                self.problem(path, f"partition records {part['records']} != {got} in the file")
+        self.count("registry_entities", n)
+
+    def relationships_partition(self, m: dict[str, Any], rel: str, part: dict[str, Any]) -> None:
+        path = part["path"]
+        records = self._columnar(m, part, "relationship")
+        if records is None:
+            return
+        preds = {t["predicate"] for t in m["encoding"]["relationship_types"]}
+        issues = 0
+
+        def issue(msg: str) -> None:
+            nonlocal issues
+            issues += 1
+            if issues <= MAX_RECORD_PROBLEMS:
+                self.problem(path, msg)
+
+        invalid = records_schema_errors(records, "relationship.schema.json")
+        for i, r in enumerate(records):
+            if i in invalid:
+                issue(f"[{i}] relationship.schema.json {invalid[i]}")
+                continue
+            if r["predicate"] not in preds:
+                issue(f"[{i}] predicate {r['predicate']!r} is not defined in relationship_types")
+            if r.get("method") and r["method"] not in preds:
+                issue(f"[{i}] method {r['method']!r} is not defined in relationship_types")
+            if r["source_id"] not in m["source_ids"]:
+                issue(f"[{i}] source {r['source_id']} is not among the layer's source_ids")
+            if r["data_class"] == "simulated":
+                issue(f"[{i}] 'simulated' relationship outside a simulation layer")
+            if part.get("subject_id") and r["subject_id"] != part["subject_id"]:
+                issue(f"[{i}] subject {r['subject_id']} differs from partition subject {part['subject_id']}")
+            key = r.get("id") or json.dumps([r["subject_id"], r["predicate"], r["object_id"], r.get("valid_time")], sort_keys=True)
+            if key in self.relationship_keys:
+                issue(f"[{i}] duplicate relationship {r['subject_id']} {r['predicate']} {r['object_id']} {r.get('valid_time')}")
+            self.relationship_keys.add(key)
+            self.relationship_refs.append((path, r["subject_id"]))
+            self.relationship_refs.append((path, r["object_id"]))
+        if issues > MAX_RECORD_PROBLEMS:
+            self.problem(path, f"{issues - MAX_RECORD_PROBLEMS} more relationship problems")
+        self.count("relationships", len(records))
+
+    def counts_partition(self, m: dict[str, Any], rel: str, part: dict[str, Any]) -> None:
+        path = part["path"]
+        doc = self.load_json(path)
+        if doc is None or not self.schema(doc, "event-counts.schema.json", path):
+            return
+        found: list[str] = []
+        if doc["layer_id"] != m["id"] or doc["key"] != part["key"]:
+            found.append(f"belongs to {doc['layer_id']}/{doc['key']}, not {m['id']}/{part['key']}")
+        if doc["source_id"] not in m["source_ids"]:
+            found.append(f"source {doc['source_id']} is not among the layer's source_ids")
+        times = doc["times"]
+        if any(b <= a for a, b in zip(times, times[1:])):
+            found.append("times must be strictly increasing")
+        nt, nc = len(times), len(doc["categories"])
+        total = 0
+        for eid, triples in doc["counts"].items():
+            self.relationship_refs.append((path, eid))
+            seen: set[tuple[int, int]] = set()
+            for t, c, n in triples:
+                if t >= nt or c >= nc:
+                    found.append(f"{eid}: index ({t}, {c}) out of range")
+                    break
+                if (t, c) in seen:
+                    found.append(f"{eid}: period {times[t]} category {c} listed twice")
+                    break
+                seen.add((t, c))
+                total += n
+        if part.get("records") is not None and part["records"] != total:
+            found.append(f"partition records {part['records']} != {total} counted records")
+        for msg in found[:MAX_RECORD_PROBLEMS]:
+            self.problem(path, msg)
+        self.count("counted_records", total)
+
     # -- cross-layer -----------------------------------------------------------------
     def references(self) -> None:
         unresolved: dict[str, list[str]] = {}
@@ -542,6 +771,14 @@ class _Checker:
                 event_unresolved.setdefault(path, []).append(f"{ev}->{eid}")
         for path, refs in event_unresolved.items():
             self.problem(path, f"{len(refs)} events reference unknown entities, e.g. {', '.join(refs[:5])}")
+        for kind, refs_list in (("relationships/counts", self.relationship_refs), ("crosswalk", self.crosswalk_refs)):
+            missing: dict[str, list[str]] = {}
+            for path, eid in refs_list:
+                if eid not in self.entities:
+                    missing.setdefault(path, []).append(eid)
+            for path, refs in missing.items():
+                uniq = sorted(set(refs))
+                self.problem(path, f"{len(uniq)} {kind} references to unknown entities, e.g. {', '.join(uniq[:5])}")
         for rel, eid in self.override_refs:
             if eid not in self.entities:
                 self.problem(rel, f"entity_matching override targets unknown entity {eid}")

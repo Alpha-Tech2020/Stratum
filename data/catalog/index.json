@@ -25,6 +25,42 @@
     {
       "id": "usgs-earthquakes-live",
       "manifest": "catalog/layers/usgs-earthquakes-live.manifest.json"
+    },
+    {
+      "id": "ucdp-ged-counts",
+      "manifest": "catalog/layers/ucdp-ged-counts.manifest.json"
+    },
+    {
+      "id": "ucdp-ged-events",
+      "manifest": "catalog/layers/ucdp-ged-events.manifest.json"
+    },
+    {
+      "id": "ucdp-candidate-events",
+      "manifest": "catalog/layers/ucdp-candidate-events.manifest.json"
+    },
+    {
+      "id": "gdelt-events-7d",
+      "manifest": "catalog/layers/gdelt-events-7d.manifest.json"
+    },
+    {
+      "id": "ne-ports",
+      "manifest": "catalog/layers/ne-ports.manifest.json"
+    },
+    {
+      "id": "eia-oil-chokepoints",
+      "manifest": "catalog/layers/eia-oil-chokepoints.manifest.json"
+    },
+    {
+      "id": "stratum-entity-registry",
+      "manifest": "catalog/layers/stratum-entity-registry.manifest.json"
+    },
+    {
+      "id": "wikidata-igo-membership",
+      "manifest": "catalog/layers/wikidata-igo-membership.manifest.json"
+    },
+    {
+      "id": "unga-vote-agreement",
+      "manifest": "catalog/layers/unga-vote-agreement.manifest.json"
     }
   ]
 }

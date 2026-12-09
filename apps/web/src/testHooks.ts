@@ -1,5 +1,6 @@
 import type { GlobeEngine } from "./globe/GlobeEngine";
 import type { useStratum } from "./state/store";
+import type { IntelEventStore } from "./intel/eventStore";
 
 /**
  * Browser-test instrumentation.
@@ -9,7 +10,7 @@ import type { useStratum } from "./state/store";
  * builds the constant is `false`, the branch below is removed by the minifier, and
  * `scripts/check-production-build.mjs` fails the build if the hook name survives.
  */
-type Hooks = { engine: GlobeEngine; store: typeof useStratum };
+type Hooks = { engine: GlobeEngine; store: typeof useStratum; intel: IntelEventStore };
 
 export function installTestHooks(hooks: Hooks): () => void {
   if (!__STRATUM_TEST_HOOKS__) return () => {};

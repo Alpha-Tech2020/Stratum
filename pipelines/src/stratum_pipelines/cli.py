@@ -17,7 +17,7 @@ from pathlib import Path
 from stratum_core import check_catalog
 from stratum_core.paths import data_dir
 
-from . import natural_earth, usgs_earthquakes, world_bank_wdi
+from . import entity_registry, gdelt_events, infrastructure, natural_earth, ucdp_ged, un_voting, usgs_earthquakes, world_bank_wdi
 from .catalog import write_index
 
 # Order matters: later pipelines join to entities produced by earlier ones.
@@ -25,6 +25,11 @@ PIPELINES = {
     "natural-earth": natural_earth.build,
     "world-bank-wdi": world_bank_wdi.build,
     "usgs-earthquakes": usgs_earthquakes.build,
+    "ucdp-ged": ucdp_ged.build,
+    "entity-registry": entity_registry.build,
+    "gdelt-events": gdelt_events.build,
+    "un-voting": un_voting.build,
+    "infrastructure": infrastructure.build,
 }
 
 
@@ -38,7 +43,9 @@ def _validate(root: Path) -> int:
     s = report.stats
     print(f"catalogue valid: {s.get('layers', 0)} layers, {s.get('entities', 0)} entities, "
           f"{s.get('observations', 0)} observations, {s.get('series_observations', 0)} series observations, "
-          f"{s.get('events', 0)} events, {s.get('artefacts_verified', 0)} artefact hashes verified")
+          f"{s.get('events', 0)} events, {s.get('intel_events', 0)} intelligence events, "
+          f"{s.get('registry_entities', 0)} registry entities, {s.get('relationships', 0)} relationships, "
+          f"{s.get('counted_records', 0)} counted records, {s.get('artefacts_verified', 0)} artefact hashes verified")
     return 0
 
 

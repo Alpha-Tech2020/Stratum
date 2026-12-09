@@ -59,6 +59,68 @@
         "evidence_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
         "notes": "NOT VERIFIED: the policy page refused the build environment's automated client (HTTP 403 from its CDN), so the terms above are the expected terms, not read on 2026-12-08. Confirm in a browser before any commercial use. Credit is treated as required."
       }
+    },
+    {
+      "id": "ucdp-cc-by-4-0",
+      "name": "UCDP datasets: Creative Commons Attribution 4.0",
+      "spdx": "CC-BY-4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "commercial_use": "permitted",
+      "attribution_required": true,
+      "share_alike": false,
+      "summary": "UCDP states that all its datasets are free of charge and licensed under CC BY 4.0. Cite the dataset paper and codebook (Sundberg & Melander 2013; Högbladh 2026). Source reports cited by UCDP are often copyrighted by news agencies; only their references (publisher, date, headline) are reproduced.",
+      "verification": {
+        "status": "verified",
+        "checked_at": "2026-12-09",
+        "evidence_url": "https://ucdp.uu.se/downloads/",
+        "notes": "Read on the UCDP downloads page 2026-12-09: 'All datasets are free of charge and licensed under CC BY 4.0'. The GED 26.1 codebook (ged261.pdf) gives the required citation. Not a legal review."
+      }
+    },
+    {
+      "id": "gdelt-terms",
+      "name": "GDELT Project terms of use",
+      "url": "https://www.gdeltproject.org/about.html#termsofuse",
+      "commercial_use": "permitted",
+      "attribution_required": true,
+      "share_alike": false,
+      "summary": "All GDELT datasets are available for unlimited and unrestricted use for any academic, commercial or governmental use without fee. Redistribution in any form is permitted, but must include a citation to the GDELT Project and a link to https://www.gdeltproject.org/. The linked news articles remain the property of their publishers; only their URLs are reproduced.",
+      "verification": {
+        "status": "verified",
+        "checked_at": "2026-12-09",
+        "evidence_url": "https://www.gdeltproject.org/about.html",
+        "notes": "Terms of Use section read 2026-12-09 (www.gdeltproject.org/about.html redirects to gdeltproject.org/about.html). Not a legal review."
+      }
+    },
+    {
+      "id": "cc0-1-0",
+      "name": "Creative Commons Zero 1.0 (public domain dedication)",
+      "spdx": "CC0-1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "commercial_use": "permitted",
+      "attribution_required": false,
+      "share_alike": false,
+      "summary": "Dedicated to the public domain; no conditions. STRATUM still credits the source (Wikidata; Erik Voeten's UNGA data) as good practice.",
+      "verification": {
+        "status": "verified",
+        "checked_at": "2026-12-09",
+        "evidence_url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+        "notes": "Wikidata: 'All structured data ... is released into the public domain under Creative Commons Zero' (Wikidata:Licensing, read 2026-12-09). Harvard Dataverse doi:10.7910/DVN/LEJUQZ (UNGA Ideal Points, version 39.0, 2026-07-30): licence field 'CC0 1.0' read from the Dataverse API 2026-12-09."
+      }
+    },
+    {
+      "id": "eia-public-domain",
+      "name": "U.S. EIA copyrights and reuse (public domain)",
+      "url": "https://www.eia.gov/about/copyrights_reuse.php",
+      "commercial_use": "permitted",
+      "attribution_required": true,
+      "share_alike": false,
+      "summary": "U.S. government publications are in the public domain. EIA asks users to acknowledge EIA with the publication date, e.g. 'Source: U.S. Energy Information Administration (Mar 2026)'.",
+      "verification": {
+        "status": "verified",
+        "checked_at": "2026-12-09",
+        "evidence_url": "https://www.eia.gov/about/copyrights_reuse.php",
+        "notes": "Read 2026-12-09: 'U.S. government publications are in the public domain and are not subject to copyright protection. You may use and/or distribute any of our data ...'. Acknowledgement is requested ('should'); treated as required."
+      }
     }
   ]
 }

@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "id": "eia-oil-chokepoints",
+  "title": "World oil transit chokepoints (EIA)",
+  "description": "The seven chokepoints and the Cape of Good Hope route analysed by the U.S. Energy Information Administration, with EIA's estimates of crude oil and petroleum liquids volumes, 2020 to the first half of 2025. Points are representative locations of straits and canals, not exact positions.",
+  "category": "infrastructure",
+  "data_class": "estimated",
+  "entity_kind": "infrastructure",
+  "representation": {
+    "type": "vector",
+    "geometry": "point"
+  },
+  "encoding": {
+    "format": "stratum-entities",
+    "geometry_path": "processed/eia-oil-chokepoints/geometry.geojson",
+    "entities_path": "processed/eia-oil-chokepoints/entities.json",
+    "observations_path": "processed/eia-oil-chokepoints/observations.json"
+  },
+  "access": {
+    "mode": "bundled",
+    "notes": "EIA page and Wikidata coordinates pinned by stratum-pipelines."
+  },
+  "source_ids": [
+    "eia-chokepoints",
+    "wikidata"
+  ],
+  "license_ids": [
+    "eia-public-domain",
+    "cc0-1-0"
+  ],
+  "temporal": {
+    "type": "period",
+    "start": "2020-01-01",
+    "end": "2025-06-30",
+    "resolution": "P1Y",
+    "notes": "Annual averages 2020–2024 and the first half of 2025; Panama Canal by fiscal year (Oct–Sep)."
+  },
+  "provenance": {
+    "retrieved_at": "2026-12-09T10:29:29Z",
+    "source_version": "EIA page last updated March 3, 2026",
+    "source_url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints",
+    "pipeline": "stratum_pipelines.infrastructure",
+    "inputs": [
+      {
+        "url": "https://www.eia.gov/international/analysis/special-topics/World_Oil_Transit_Chokepoints",
+        "sha256": "8cead6dc64a7708833ee2e680606ea5d284bb1bc51ea223f99d052cecda1510b",
+        "bytes": 114737,
+        "retrieved_at": "2026-12-09T10:29:29Z"
+      },
+      {
+        "url": "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3Fitem%20%3Flabel%20%3Fcoord%20WHERE%20%7B%0A%20%20VALUES%20%3Fitem%20%7B%20wd%3AQ1051401%20wd%3AQ4092%20wd%3AQ48359%20wd%3AQ7350%20wd%3AQ79883%20wd%3AQ816210%20wd%3AQ83318%20wd%3AQ899%20%7D%0A%20%20%3Fitem%20rdfs%3Alabel%20%3Flabel%20FILTER%28lang%28%3Flabel%29%20%3D%20%22en%22%29%0A%20%20%3Fitem%20wdt%3AP625%20%3Fcoord%20.%0A%7D%20ORDER%20BY%20%3Fitem%20%3Fcoord",
+        "sha256": "c93a67555ce0b84d4485d4eb6f2e494ec79c2a1a8824425510d5fd30bf02291c",
+        "bytes": 3334,
+        "retrieved_at": "2026-12-09T10:29:34Z"
+      }
+    ],
+    "artefacts": [
+      {
+        "path": "processed/eia-oil-chokepoints/entities.json",
+        "sha256": "b9efa8d6c9e97379f779fb39401f7266b153064067f27ed01e167e2f6c849d3f",
+        "bytes": 4561,
+        "role": "entities"
+      },
+      {
+        "path": "processed/eia-oil-chokepoints/geometry.geojson",
+        "sha256": "6a9e007dc5b548f8dcc58aae802cb712425b23c7c96446cc7bcfd509f00d9283",
+        "bytes": 3025,
+        "role": "geometry"
+      },
+      {
+        "path": "processed/eia-oil-chokepoints/observations.json",
+        "sha256": "c2c90e002d996096ecfe5dff280a19083a513567a27fe35b40942736db0832f0",
+        "bytes": 36315,
+        "role": "observations"
+      }
+    ]
+  },
+  "display": {
+    "default_visible": false,
+    "default_opacity": 1,
+    "z_index": 45
+  },
+  "attribution": "Source: U.S. Energy Information Administration (March 3, 2026), World Oil Transit Chokepoints; locations: Wikidata (CC0)"
+}

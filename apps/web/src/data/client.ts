@@ -1,6 +1,8 @@
 import type {
-  CatalogIndex, EventsPartitionDoc, GeoEntity, LayerManifest, License, Observation, Partition, SeriesDoc, Source, Variable,
+  CatalogIndex, ColumnarDoc, EventCountsDoc, EventsPartitionDoc, GeoEntity, IntelEvent, LayerManifest, License, Observation, Partition,
+  RegistryPartitionDoc, Relationship, SeriesDoc, Source, Variable,
 } from "./types";
+import { expandColumnar } from "./columnar";
 import { validateAs } from "./validation";
 
 /**
@@ -30,6 +32,14 @@ export interface DataClient {
   loadSeries(manifest: LayerManifest, partition: Partition, signal?: AbortSignal): Promise<SeriesDoc>;
   /** Load one event partition (e.g. one decade). */
   loadEvents(manifest: LayerManifest, partition: Partition, signal?: AbortSignal): Promise<EventsPartitionDoc>;
+  /** Load one intelligence-event partition (columnar/1), every record validated. */
+  loadIntelEvents(manifest: LayerManifest, partition: Partition, signal?: AbortSignal): Promise<IntelEvent[]>;
+  /** Load one relationship partition (columnar/1), every record validated. */
+  loadRelationships(manifest: LayerManifest, partition: Partition, signal?: AbortSignal): Promise<Relationship[]>;
+  /** Load one entity-registry partition (entities or crosswalks). */
+  loadRegistryPartition(manifest: LayerManifest, partition: Partition, signal?: AbortSignal): Promise<RegistryPartitionDoc>;
+  /** Load one event-counts partition. */
+  loadEventCounts(manifest: LayerManifest, partition: Partition, signal?: AbortSignal): Promise<EventCountsDoc>;
 }
 
 export class DataLoadError extends Error {
@@ -131,6 +141,49 @@ export class StaticDataClient implements DataClient {
   async loadEvents(manifest: LayerManifest, partition: Partition, signal?: AbortSignal): Promise<EventsPartitionDoc> {
     if (partition.role !== "events") throw new Error(`${manifest.id}/${partition.key}: not an events partition`);
     const doc = validateAs<EventsPartitionDoc>("events-partition", await getJson(this.url(partition.path), this.fetchImpl, signal), partition.path);
+    if (doc.layer_id !== manifest.id || doc.key !== partition.key) {
+      throw new DataLoadError(`${partition.path} does not belong to ${manifest.id}/${partition.key}`, partition.path);
+    }
+    return doc;
+  }
+
+  private async columnar<T>(manifest: LayerManifest, partition: Partition, schema: "intel-event" | "relationship", signal?: AbortSignal): Promise<T[]> {
+    const doc = validateAs<ColumnarDoc>("columnar-partition", await getJson(this.url(partition.path), this.fetchImpl, signal), partition.path);
+    if (doc.layer_id !== manifest.id || doc.key !== partition.key || doc.record_schema !== schema) {
+      throw new DataLoadError(`${partition.path} does not belong to ${manifest.id}/${partition.key}`, partition.path);
+    }
+    let records: T[];
+    try {
+      records = expandColumnar<T>(doc);
+    } catch (e) {
+      throw new DataLoadError(`${partition.path}: ${(e as Error).message}`, partition.path);
+    }
+    records.forEach((r, i) => validateAs<T>(schema, r, `${partition.path}[${i}]`));
+    return records;
+  }
+
+  async loadIntelEvents(manifest: LayerManifest, partition: Partition, signal?: AbortSignal): Promise<IntelEvent[]> {
+    if (partition.role !== "intel-events") throw new Error(`${manifest.id}/${partition.key}: not an intel-events partition`);
+    return this.columnar<IntelEvent>(manifest, partition, "intel-event", signal);
+  }
+
+  async loadRelationships(manifest: LayerManifest, partition: Partition, signal?: AbortSignal): Promise<Relationship[]> {
+    if (partition.role !== "relationships") throw new Error(`${manifest.id}/${partition.key}: not a relationships partition`);
+    return this.columnar<Relationship>(manifest, partition, "relationship", signal);
+  }
+
+  async loadRegistryPartition(manifest: LayerManifest, partition: Partition, signal?: AbortSignal): Promise<RegistryPartitionDoc> {
+    if (partition.role !== "entities" && partition.role !== "crosswalks") throw new Error(`${manifest.id}/${partition.key}: not a registry partition`);
+    const doc = validateAs<RegistryPartitionDoc>("entity-registry-partition", await getJson(this.url(partition.path), this.fetchImpl, signal), partition.path);
+    if (doc.layer_id !== manifest.id || doc.key !== partition.key) {
+      throw new DataLoadError(`${partition.path} does not belong to ${manifest.id}/${partition.key}`, partition.path);
+    }
+    return doc;
+  }
+
+  async loadEventCounts(manifest: LayerManifest, partition: Partition, signal?: AbortSignal): Promise<EventCountsDoc> {
+    if (partition.role !== "counts") throw new Error(`${manifest.id}/${partition.key}: not a counts partition`);
+    const doc = validateAs<EventCountsDoc>("event-counts", await getJson(this.url(partition.path), this.fetchImpl, signal), partition.path);
     if (doc.layer_id !== manifest.id || doc.key !== partition.key) {
       throw new DataLoadError(`${partition.path} does not belong to ${manifest.id}/${partition.key}`, partition.path);
     }

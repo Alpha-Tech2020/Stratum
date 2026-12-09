@@ -15,6 +15,15 @@ authoritative; fix this file.
 | `wdi-indicators` | World Bank World Development Indicators (12 series), release 2026-11-11 | CC BY 4.0 (World Bank dataset terms) | Permitted with attribution | Bundled (pipeline snapshot, one partition per indicator) | observed / estimated per indicator | Annual, 1990–2025 |
 | `usgs-earthquakes-m6` | USGS ANSS ComCat, M ≥ 6.0 | U.S. public domain (**unverified**) | Expected permitted; credit USGS | Bundled (pipeline snapshot, partitioned by decade) | observed | 1990-01-01 – 2026-11-30 |
 | `usgs-earthquakes-live` | USGS real-time GeoJSON feed, M ≥ 4.5, past 30 days | U.S. public domain (**unverified**) | Expected permitted; credit USGS | **Interim:** fetched by browser | observed | Rolling 30 days |
+| `ucdp-ged-events` | UCDP Georeferenced Event Dataset (GED) Global 26.1 | CC BY 4.0 (verified) | Permitted with attribution | Bundled, 24 monthly partitions | observed | 2024-01-01 – 2025-12-31 |
+| `ucdp-candidate-events` | UCDP Candidate Events Dataset, 2026 monthly releases (preliminary) | CC BY 4.0 (verified) | Permitted with attribution | Bundled, 10 monthly partitions | observed (evidence: preliminary) | 2026-01-01 – 2026-10-31 |
+| `ucdp-ged-counts` | Derived from UCDP GED 26.1 (all years) | CC BY 4.0 (verified) | Permitted with attribution | Bundled, one file | observed (counts of records) | Monthly, 1989–2025 |
+| `gdelt-events-7d` | GDELT 2.0 Event Database, 15-minute export files | GDELT terms of use (verified) | Permitted; cite GDELT and link gdeltproject.org | Bundled snapshot, 7 daily partitions | estimated (evidence: reported) | 2026-12-02 – 2026-12-08 |
+| `unga-vote-agreement` | Voeten, UNGA Ideal Points: dyadic agreement scores (Dataverse v39.0) | CC0 1.0 (verified) | Permitted | Bundled, one partition per country (193) | observed | UNGA sessions 70–79 (Sep 2015 – Aug 2025) |
+| `wikidata-igo-membership` | Wikidata P463 statements for 19 curated organisations | CC0 1.0 (verified) | Permitted | Bundled, one file | reference | As stated per statement |
+| `stratum-entity-registry` | Registry: Natural Earth countries, UCDP actors, Wikidata organisations and places, crosswalks | Per source above | Permitted | Bundled, 4 partitions | reference | Snapshot |
+| `ne-ports` | Natural Earth 1:10m ports v5.1.2 | Public domain | Permitted | Bundled | reference | Static |
+| `eia-oil-chokepoints` | U.S. EIA, World Oil Transit Chokepoints (Table 1), coordinates from Wikidata | Public domain (EIA, verified); CC0 (Wikidata) | Permitted; acknowledge EIA | Bundled | estimated | Annual 2020–2024 and 1H 2025 |
 
 ### Natural Earth Admin-0 (v5.1.2)
 - **Retrieved from:** `raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_admin_0_countries.geojson`,
@@ -138,6 +147,109 @@ metadata, pydantic/httpx2, checked 2026-12-08). This is not a legal review.
   domain, credit requested) as `unverified`. Confirm in a browser before any commercial
   use.
 
+## Phase 3 sources (geopolitical intelligence)
+
+Sizes are of the bundled files (gzip as served by a static host, measured 2026-12-09).
+Nothing here is fetched by the browser from a third party: all of it is static.
+
+| Layer | Records | Raw | Gzip | Largest partition (gzip) |
+|---|---|---|---|---|
+| `ucdp-ged-events` | 55,836 events | 18.6 MB | 4.0 MB | 212 KB |
+| `ucdp-candidate-events` | 19,027 events | 7.7 MB | 1.8 MB | 211 KB |
+| `ucdp-ged-counts` | 417,578 events counted | 0.27 MB | 0.07 MB | 74 KB |
+| `gdelt-events-7d` | 2,652 events | 0.83 MB | 0.19 MB | 32 KB |
+| `unga-vote-agreement` | 369,002 relationships | 6.0 MB | 1.2 MB | 6 KB |
+| `wikidata-igo-membership` | 831 relationships | 0.11 MB | 0.05 MB | 47 KB |
+| `stratum-entity-registry` | 4,029 entities and crosswalks | 1.3 MB | 0.10 MB | 53 KB |
+| `ne-ports`, `eia-oil-chokepoints` | 1,081 ports; 8 chokepoints, 48 observations | 0.7 MB | 0.07 MB | 39 KB |
+
+Total Phase 3 data: about 35 MB raw, 7.4 MB gzip. Only the partitions a view needs are
+fetched (one month of events, one country's voting rows); startup fetches none of it.
+
+### Provider assessment
+
+| Provider | Why used | Evidence status shown | Main limits |
+|---|---|---|---|
+| UCDP GED 26.1 | Research-grade, coded from cited sources, open licence, stable IDs | `documented` | Organised violence with ≥ 1 death only; reporting bias; fatalities are estimates |
+| UCDP Candidate 2026 | Most recent UCDP coding (monthly) | `preliminary` | May be revised or removed in the annual release |
+| GDELT 2.0 | Broad near-real-time coverage of diplomatic and political events, free, no key | `reported` | Machine-coded, often wrong; follows media attention; no corrections |
+| Voeten UNGA | Standard, documented agreement scores; CC0 | n/a (relationships) | Final-passage votes only; absence handling unverified (below) |
+| Wikidata | Open membership statements with dates; CC0 | n/a (reference) | Community-edited; incomplete dates |
+| Natural Earth ports | Public domain, already the boundary source | n/a | A cartographic selection; no capacity or traffic |
+| EIA chokepoints | Authoritative, public domain | n/a (estimates) | A few periods; Panama Canal on a fiscal-year basis |
+
+Not used: **ACLED** (registration and usage terms), the **UCDP API** (needs a token),
+**GDELT GKG/DOC APIs** (not needed for events; a live feed would add a runtime
+dependency), any paid or keyed service.
+
+### UCDP GED 26.1 and Candidate Events
+- **Retrieved from:** `ucdp.uu.se/downloads/` bulk CSV (`ged261-csv.zip`) and the 2026
+  candidate monthly files; hash-pinned (`pins/ucdp.json`). The API is not used (token).
+- **Selection:** events from 2024 onwards are bundled as records (monthly partitions);
+  all years (1989–2025) contribute to `ucdp-ged-counts`. Candidate events: 2026 releases
+  to October.
+- **Mapping:** type of violence → category `organised-violence` with subcategory
+  state-based / non-state / one-sided. Sides A and B become `actor:ucdp:<id>` registry
+  entities. `where_prec` → location precision (1 exact, 2 near ≤ 25 km, 3 adm2, 4 adm1,
+  5 approximate, 6 country, 7 international); `date_prec` → time precision.
+- **Country attribution (ADR-027):** the coded point is located in present-day Natural
+  Earth boundaries; country-precision events use UCDP's Gleditsch–Ward code through a
+  reviewed crosswalk that respects territorial change (e.g. code 666 never assigns
+  Palestine; pre-independence codes are not mapped to successor states). Unattributed
+  events are counted by reason in the manifest.
+- **Licence:** CC BY 4.0, verified on the downloads page 2026-12-09. Cite as the GED
+  codebook requires.
+
+### GDELT 2.0 Event Database
+- **Retrieved from:** the 15-minute export files (`data.gdeltproject.org/gdeltv2/*.export.CSV.zip`)
+  for 2026-12-02 00:00 to 2026-12-09 00:00 UTC (672 files, none missing), hash-pinned in
+  `pins/gdelt.json`.
+- **Selection:** root events only; at least 3 sources (`NumSources`) — at 10 only 137
+  events remained for the week, which left most countries empty; 3 keeps 2,884, of
+  which 232 merge as exact duplicates (same date, actors, CAMEO base code and place).
+  The manifest records rows read and excluded at each step.
+- **Mapping:** CAMEO root codes → eight STRATUM categories (rules in the manifest).
+  Titles are built from GDELT's own actor names and CAMEO labels; no text is generated.
+- **Location:** GDELT geo type → precision. Country-level records (geo type 1) carry
+  the country centroid in GDELT; STRATUM drops it and shows them as per-country counts,
+  never as points. Countries come from `ActionGeo_CountryCode` (FIPS 10-4) through the
+  registry crosswalk. Natural Earth leaves FIPS blank for Norway, Israel, Palestine and
+  South Sudan; the crosswalk adds the FIPS codes for those units (NO, IS, WE/GZ, OD) as
+  reviewed overrides. Codes Natural Earth has no unit for (e.g. Réunion, oceans) stay
+  unattributed, and such records are listed in the feed but not drawn.
+- **Licence:** GDELT terms of use (unrestricted use with citation and link), verified
+  2026-12-09. Linked articles belong to their publishers; only URLs are stored.
+
+### UN General Assembly voting agreement (Voeten)
+- **Retrieved from:** Harvard Dataverse `doi:10.7910/DVN/LEJUQZ`, version 39.0,
+  `AgreementScores.csv`, hash-pinned. Sessions 70–79.
+- **Definition:** Lijphart's index as stated by the source (1 same vote, 0.5 one
+  abstains, 0 opposite; mean over votes). Values are published values rounded to 4
+  decimals; STRATUM does not recompute them.
+- **Unverified:** the treatment of absences and of two abstentions is taken from the
+  published definition, not from the source's code or the raw votes (UNGA-DM was not
+  reachable from the build environment). The app says so wherever the scores appear.
+- **Not an alliance:** the app states that similarity is not alliance or shared interest.
+- **Licence:** CC0 1.0 (Dataverse licence field, read 2026-12-09).
+
+### Wikidata (memberships and registry)
+- **Retrieved from:** the Wikidata Query Service with fixed SPARQL queries, responses
+  hash-pinned (`pins/entity-registry.json`). Memberships: P463 statements to 19 curated
+  organisations, with P580/P582 dates at their stated precision. Members that are not
+  Natural Earth units (historical states, people, the EU) are listed as unmatched in
+  the manifest. Also: labels and aliases for organisations and UCDP place entities.
+- **Licence:** CC0 1.0, verified 2026-12-09.
+
+### Infrastructure
+- **Ports:** Natural Earth 1:10m ports v5.1.2 (public domain). Country by point in
+  polygon (667), else the nearest country within 0.2° (411), else none (3). No capacity,
+  throughput or ranking: Natural Earth's scale rank is a map-display priority.
+- **Chokepoints:** the EIA's eight World Oil Transit Chokepoints and Table 1 volumes
+  (million barrels per day, `estimated`, with the EIA's method text). Coordinates are
+  Wikidata P625 points for each strait or canal (representative points). Chokepoints are
+  shared waterways and are not assigned to a country. EIA does not state the basis of
+  the Panama Canal 1H 2025 figure; the app shows the note.
+
 No copyleft or non-commercial licences are in use.
 
 ## Candidate sources (not integrated; licences to be verified before use)
@@ -145,7 +257,6 @@ No copyleft or non-commercial licences are in use.
 | Domain | Candidate | Expected terms (unverified) |
 |---|---|---|
 | Trade | CEPII BACI | Check terms; academic origin |
-| Conflict | UCDP GED | CC BY 4.0 |
 | Subnational | geoBoundaries | Mostly CC BY 4.0; varies per country |
 | Maritime | Marine Regions (VLIZ) EEZ | CC BY 4.0; **commercial terms to check** |
 | Climate | Copernicus ERA5 | Copernicus licence; attribution |

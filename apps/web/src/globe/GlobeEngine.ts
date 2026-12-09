@@ -12,14 +12,15 @@ import {
 import "cesium/Build/Cesium/Widgets/widgets.css";
 import { COMPARE_COLORS } from "../analysis/scale";
 import type { DataClient } from "../data/client";
-import { seriesStore } from "../data/runtime";
+import { intelStore, seriesStore } from "../data/runtime";
 import type { BBox, LayerManifest } from "../data/types";
 import { useStratum, type SelectedEvent } from "../state/store";
 import { flyHome, flyToBBox, HOME, flyToPoint } from "./camera";
 import { LayerManager } from "./layers/LayerManager";
 import { createRenderer } from "./layers/registry";
 import { EntityPolygonLayerRenderer } from "./layers/EntityPolygonLayerRenderer";
-import { isAnalysisRenderer, isEntityRenderer, isEventRenderer, type AnalysisSync } from "./layers/types";
+import { IntelEventLayerRenderer } from "./layers/IntelEventLayerRenderer";
+import { isAnalysisRenderer, isEntityRenderer, isEventRenderer, isIntelRenderer, type AnalysisSync, type IntelPick } from "./layers/types";
 import { CanvasInput } from "./pointerInput";
 
 // STRATUM runs without Cesium ion. Clear the default token so nothing is requested from ion.
@@ -110,7 +111,11 @@ export class GlobeEngine {
       if (id) this.flyToEntity(id);
     }, ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
 
-    const reportCamera = () => useStratum.getState().setCameraHeight(camera.positionCartographic.height);
+    const reportCamera = () => {
+      const h = camera.positionCartographic.height;
+      useStratum.getState().setCameraHeight(h);
+      for (const [, r] of this.layers?.loaded() ?? []) if (isIntelRenderer(r)) r.onCamera(h);
+    };
     camera.changed.addEventListener(reportCamera);
     camera.moveEnd.addEventListener(reportCamera);
     reportCamera();
@@ -127,6 +132,9 @@ export class GlobeEngine {
             polygons: (layerId, signal) => this.polygonRenderer(layerId, signal),
             state: () => analysisState(),
             onEventInfo: (layerId, info) => store().setEventInfo(layerId, info),
+            intel: intelStore,
+            entityPoint: (id) => store().entities.get(id)?.label_point,
+            cameraHeight: () => camera.positionCartographic.height,
           },
           signal,
         ),
@@ -163,8 +171,8 @@ export class GlobeEngine {
         if (s.hoveredId !== prev.hoveredId || s.selectedId !== prev.selectedId) {
           for (const [, r] of this.layers.loaded()) if (isEntityRenderer(r)) r.setHighlight(s.hoveredId, s.selectedId);
         }
-        if (s.hoveredId !== prev.hoveredId || s.hoveredEvent !== prev.hoveredEvent) {
-          scene.canvas.style.cursor = s.hoveredId || s.hoveredEvent ? "pointer" : "";
+        if (s.hoveredId !== prev.hoveredId || s.hoveredEvent !== prev.hoveredEvent || s.hoveredIntel !== prev.hoveredIntel) {
+          scene.canvas.style.cursor = s.hoveredId || s.hoveredEvent || s.hoveredIntel ? "pointer" : "";
         }
         if (s.compare !== prev.compare) {
           const colors = compareColors();
@@ -173,7 +181,9 @@ export class GlobeEngine {
         if (
           s.indicator !== prev.indicator || s.scale !== prev.scale || s.time.year !== prev.time.year ||
           s.seriesVersion !== prev.seriesVersion || s.seismic !== prev.seismic || s.compare !== prev.compare ||
-          s.selectedEvent !== prev.selectedEvent || s.hoveredEvent !== prev.hoveredEvent
+          s.selectedEvent !== prev.selectedEvent || s.hoveredEvent !== prev.hoveredEvent ||
+          s.intelTime.window !== prev.intelTime.window || s.intelFilter !== prev.intelFilter || s.intelVersion !== prev.intelVersion ||
+          s.selectedIntel !== prev.selectedIntel || s.hoveredIntel !== prev.hoveredIntel
         ) {
           const a = analysisState();
           for (const [, r] of this.layers.loaded()) if (isAnalysisRenderer(r)) r.sync(a);
@@ -197,6 +207,12 @@ export class GlobeEngine {
   }
 
   /** Load (if needed) a polygon layer, e.g. the geometry a choropleth recolours. */
+  /** Summary of an intelligence layer's last draw (tests and diagnostics), or null if not loaded. */
+  intelSummary(layerId: string): IntelEventLayerRenderer["summary"] | null {
+    for (const [id, r] of this.layers.loaded()) if (id === layerId && r instanceof IntelEventLayerRenderer) return { ...r.summary };
+    return null;
+  }
+
   private async polygonRenderer(layerId: string, signal?: AbortSignal): Promise<EntityPolygonLayerRenderer> {
     await this.layers.ensure(layerId);
     signal?.throwIfAborted();
@@ -204,23 +220,30 @@ export class GlobeEngine {
     throw new Error(`geometry layer ${layerId} is not available`);
   }
 
-  private pick(pos: Cartesian2): { entity: string | null; event: SelectedEvent | null } {
+  private pick(pos: Cartesian2): Hit {
+    const none: Hit = { entity: null, event: null, intel: null };
     const picked = this.viewer.scene.pick(pos);
-    if (!picked) return { entity: null, event: null };
+    if (!picked) return none;
     const visible = useStratum.getState().layers;
     for (const [id, r] of this.layers.loaded()) {
+      if (isIntelRenderer(r) && visible[id]?.visible) {
+        const hit = r.intelFromPick(picked);
+        if (hit) return { ...none, intel: { layerId: id, hit } };
+      }
       if (isEventRenderer(r) && visible[id]?.visible) {
         const ev = r.eventFromPick(picked);
-        if (ev) return { entity: null, event: { layerId: id, event: ev } };
+        if (ev) return { ...none, event: { layerId: id, event: ev } };
       }
     }
-    for (const [, r] of this.layers.loaded()) {
-      if (isEntityRenderer(r) && r.isShown()) {
-        const eid = r.entityIdFromPick(picked);
-        if (eid) return { entity: eid, event: null };
-      }
+    // Point entities (infrastructure) sit above country polygons: check them first.
+    const entityRenderers = [...this.layers.loaded()].filter(([, r]) => isEntityRenderer(r) && r.isShown())
+      .sort(([, a], [, b]) => b.manifest.display.z_index - a.manifest.display.z_index);
+    for (const [, r] of entityRenderers) {
+      if (!isEntityRenderer(r)) continue;
+      const eid = r.entityIdFromPick(picked);
+      if (eid) return { ...none, entity: eid };
     }
-    return { entity: null, event: null };
+    return none;
   }
 
   private pickEntity(pos: Cartesian2): string | null {
@@ -239,10 +262,11 @@ export class GlobeEngine {
       const c = Cartographic.fromCartesian(cart);
       store.setCursor({ lon: CMath.toDegrees(c.longitude), lat: CMath.toDegrees(c.latitude) });
     } else store.setCursor(null);
-    const hit = cart ? this.pick(pos) : { entity: null, event: null };
+    const hit: Hit = cart ? this.pick(pos) : { entity: null, event: null, intel: null };
     store.setHoveredEvent(hit.event);
-    store.setHovered(hit.event ? null : hit.entity);
-    store.setPointer(hit.entity || hit.event ? { x: pos.x, y: pos.y } : null);
+    store.setHoveredIntel(hit.intel ? toHovered(hit.intel.layerId, hit.intel.hit) : null);
+    store.setHovered(hit.event || hit.intel ? null : hit.entity);
+    store.setPointer(hit.entity || hit.event || hit.intel ? { x: pos.x, y: pos.y } : null);
   }
 
   private cursorAt(pos: Cartesian2) {
@@ -255,6 +279,18 @@ export class GlobeEngine {
   private handleClick(pos: Cartesian2) {
     const hit = this.pick(pos);
     const store = useStratum.getState();
+    if (hit.intel) {
+      if (this.input.isTouch) store.setCursor(this.cursorAt(pos));
+      const { layerId, hit: h } = hit.intel;
+      if (h.kind === "event") store.setSelectedIntel({ layerId, event: h.event });
+      else if (h.kind === "cluster") flyToBBox(this.viewer, h.bbox);
+      else {
+        // A country-level count opens the feed for that country (records have no point to show).
+        store.setIntelFilter({ countries: [h.countryId] });
+        store.setLeftPanel("intel");
+      }
+      return;
+    }
     if (hit.event) {
       if (this.input.isTouch) store.setCursor(this.cursorAt(pos));
       store.setSelectedEvent(hit.event);
@@ -281,6 +317,7 @@ export class GlobeEngine {
     const e = useStratum.getState().entities.get(id);
     const box = (mode === "focus" ? e?.focus_bbox ?? e?.bbox : e?.bbox) as BBox | undefined;
     if (box) flyToBBox(this.viewer, box);
+    else if (e?.label_point) flyToPoint(this.viewer, e.label_point[0], e.label_point[1]); // point entities (ports, chokepoints)
   }
 
   flyToLocation(lon: number, lat: number) {
@@ -302,12 +339,27 @@ export class GlobeEngine {
   }
 }
 
+interface Hit {
+  entity: string | null;
+  event: SelectedEvent | null;
+  intel: { layerId: string; hit: IntelPick } | null;
+}
+
+function toHovered(layerId: string, h: IntelPick): import("../state/store").HoveredIntel {
+  if (h.kind === "event") return { kind: "event", layerId, event: h.event };
+  if (h.kind === "cluster") return { kind: "cluster", layerId, count: h.count, mixed: h.mixed };
+  return { kind: "country", layerId, countryId: h.countryId, count: h.count };
+}
+
 /** Snapshot of the state analysis renderers follow. */
 function analysisState(): AnalysisSync {
   const s = useStratum.getState();
   return {
     indicator: s.indicator, scale: s.scale, year: s.time.year, seriesVersion: s.seriesVersion, seismic: s.seismic,
     compare: s.compare, selectedEventId: s.selectedEvent?.event.id ?? null, hoveredEventId: s.hoveredEvent?.event.id ?? null,
+    intelWindow: s.intelTime.window, intelFilter: s.intelFilter, intelVersion: s.intelVersion,
+    selectedIntelId: s.selectedIntel?.event.id ?? null,
+    hoveredIntelId: s.hoveredIntel?.kind === "event" ? s.hoveredIntel.event.id : null,
   };
 }
 
