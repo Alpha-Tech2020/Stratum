@@ -318,8 +318,10 @@ export const useStratum = create<StratumState>((set, get) => ({
   setApiStatus: (apiStatus) => set({ apiStatus }),
   setRenderError: (renderError) => set({ renderError }),
   setCompact: (compact) => set({ compact }),
+  // The switcher always names what the panel shows: a workspace panel selects its
+  // workspace; a tool panel (Layers, Catalogue, Sources, Display) or no panel is Explore.
   setLeftPanel: (leftPanel) =>
-    set((WORKSPACE_PANELS as readonly string[]).includes(leftPanel ?? "") ? { leftPanel, workspace: leftPanel as Workspace } : { leftPanel }),
+    set({ leftPanel, workspace: (WORKSPACE_PANELS as readonly string[]).includes(leftPanel ?? "") ? (leftPanel as Workspace) : "explore" }),
   focusSearch: () => set({ searchFocusNonce: get().searchFocusNonce + 1 }),
   setRightPanel: (rightPanel) => set({ rightPanel }),
   setIndicator: (indicator) => {
