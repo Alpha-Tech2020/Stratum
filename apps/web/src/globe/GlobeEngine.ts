@@ -63,8 +63,9 @@ export class GlobeEngine {
   private readonly skyBox: SkyBox;
   private readonly onUserInput = () => {
     this.userMoved = true;
-    // User interaction always wins over automated camera movement.
-    if (useStratum.getState().cameraFlying) this.viewer.camera.cancelFlight();
+    // User interaction always wins over automated camera movement. The flight state is
+    // cleared here rather than left to Cesium's cancel callback, so it is never stale.
+    if (useStratum.getState().cameraFlying) this.cancelFlight();
   };
 
   constructor(container: HTMLElement, creditContainer: HTMLElement, private readonly client: DataClient) {

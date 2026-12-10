@@ -21,6 +21,15 @@ async function ready(page: Page) {
     .toMatch(/ready|degraded/);
 }
 
+/** Wait until the sheets have finished entering and resizing (layout is measured at rest). */
+async function settled(page: Page) {
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll<HTMLElement>(".insp-host, .left")].every(
+      (el) => el.dataset.presence !== "entering" && el.getAnimations().length === 0,
+    ),
+  );
+}
+
 const overlap = (a: { x: number; y: number; width: number; height: number }, b: { x: number; y: number; width: number; height: number }) =>
   Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
 
@@ -52,6 +61,7 @@ test("D3: imagery credits never cover the event sheet", async ({ page }, info) =
   await page.locator(".feed-row").first().tap();
   const sheet = page.getByTestId("intel-inspector");
   await expect(sheet).toBeVisible();
+  await settled(page);
   const credits = (await page.getByTestId("credits").boundingBox())!;
   expect(credits.height).toBeGreaterThan(0);
   expect(overlap(credits, (await sheet.boundingBox())!)).toBe(0);
