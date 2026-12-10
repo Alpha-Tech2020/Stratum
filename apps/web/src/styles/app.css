@@ -1130,3 +1130,9 @@ a { color: var(--accent-ink); }
 .app.compact .timeline[data-mode="none"] { left: 50%; }
 .hero { container-type: inline-size; }
 .hero-value { font-size: clamp(20px, 7.6cqi, var(--fs-hero)); }
+/* touch: segments and capsule buttons keep 44 px inside their glass border and padding */
+@media (pointer: coarse) {
+  .ws-switch { height: var(--top-h); padding: 3px; }
+  .ws-pill { top: 3px; bottom: 3px; }
+  .map-controls { --ctl: 48px; }
+}
