@@ -113,7 +113,8 @@ test.describe("STRATUM phase 1", () => {
     await page.waitForTimeout(300);
     expect((await state(page)).hoveredId).toBeNull();
     await row.getByRole("checkbox").check();
-    // opacity
+    // opacity (behind the row's details disclosure)
+    await row.getByRole("button", { name: /details/ }).click();
     await row.getByRole("slider").fill("20");
     expect((await state(page)).layers["ne-admin0-countries"].opacity).toBeCloseTo(0.2);
     await page.waitForTimeout(800);

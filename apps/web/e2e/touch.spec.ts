@@ -65,6 +65,7 @@ test("touch: catalogue panel, layer toggle and opacity by tap", async ({ page },
   expect((await st(page)).layers["ne-admin0-countries"].visible).toBe(false);
   await row.locator(".check").tap();
   expect((await st(page)).layers["ne-admin0-countries"].visible).toBe(true);
+  await row.getByRole("button", { name: /details/ }).tap();
   await row.getByRole("slider").fill("40");
   expect((await st(page)).layers["ne-admin0-countries"].opacity).toBeCloseTo(0.4);
   await page.screenshot({ path: `e2e/.results/${info.project.name}-layers.png` });
@@ -166,9 +167,9 @@ test("touch: intelligence feed, event inspector and geopolitics tab by tap", asy
   const panel = page.getByTestId("intel-panel");
   await panel.locator('[data-layer-id="ucdp-candidate-events"] input').tap();
   await expect.poll(async () => (await S()).status).toBe("ready");
-  // controls are touch-sized
+  // controls are touch-sized (in the panel in portrait, in the timeline in landscape)
   for (const name of ["Previous window", "Latest"]) {
-    const b = (await panel.getByRole("button", { name }).boundingBox())!;
+    const b = (await page.getByRole("button", { name, exact: true }).boundingBox())!;
     expect(b.height).toBeGreaterThanOrEqual(30);
   }
   const row = page.locator(".feed-row").first();

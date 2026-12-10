@@ -206,13 +206,13 @@ test("event key, evidence breakdown and the GDELT corroboration caveat (correcti
   await expect(key).toContainText("never shows severity");
   // snapshot age is stated next to each shown dataset
   await expect(panel.getByTestId("snapshot-age").first()).toContainText(/Retrieved .* ago|Retrieved after/);
-  await expect(panel.getByTestId("latest-note")).toContainText("not a live feed");
+  await expect(page.getByTestId("latest-note")).toContainText("not a live feed"); // window controls: timeline on wide layouts
   // GDELT (reported) and UCDP candidate (preliminary) cover different weeks: choose a year window that holds both
-  await panel.getByRole("button", { name: "Year", exact: true }).click();
+  await page.getByRole("button", { name: "Year", exact: true }).click();
   await expect(page.getByTestId("evidence-breakdown")).toContainText("preliminary", { timeout: 60_000 });
   await expect(page.getByTestId("evidence-breakdown")).toContainText("reported");
   await page.getByTestId("intel-panel").locator('[data-layer-id="ucdp-candidate-events"] input').uncheck();
-  await panel.getByRole("button", { name: "Latest", exact: true }).click();
+  await page.getByRole("button", { name: "Latest", exact: true }).click();
   const row = page.locator(".feed-row").first();
   await row.click();
   const insp = page.getByTestId("intel-inspector");
