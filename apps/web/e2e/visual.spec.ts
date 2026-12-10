@@ -85,16 +85,29 @@ test("graphics quality changes rendering settings and is only changed by the use
 });
 
 test("camera: any input on the globe interrupts an automated flight", async ({ page }) => {
+  test.setTimeout(150_000);
   await ready(page);
   const box = (await page.getByTestId("globe").boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  // a deliberately long flight (8 s), so the software renderer cannot finish it first
-  await page.evaluate(() => (window as unknown as Win).__stratum!.engine.flyToLocation(174.8, -41.3, 1_200_000, 8));
+  // a deliberately long flight (20 s), so the software renderer cannot finish it first
+  await page.evaluate(() => (window as unknown as Win).__stratum!.engine.flyToLocation(174.8, -41.3, 1_200_000, 20));
   await expect.poll(async () => (await st(page)).cameraFlying, { timeout: 5000 }).toBe(true);
   await page.waitForTimeout(600);
+  // record where wheel input lands, so a failure says whether it reached the globe
+  await page.evaluate(() => {
+    const w = window as unknown as { __wheels: string[] };
+    w.__wheels = [];
+    window.addEventListener("wheel", (e) => w.__wheels.push(`${(e.target as Element).tagName}.${(e.target as Element).className}`), { capture: true, passive: true });
+  });
   // a wheel step (it does not select anything, unlike a click)
   await page.mouse.wheel(0, -40);
-  await expect.poll(async () => (await st(page)).cameraFlying, { timeout: 5000 }).toBe(false);
+  // the software renderer in CI can take seconds per frame, so input may be delivered late
+  try {
+    await expect.poll(async () => (await st(page)).cameraFlying, { timeout: 15_000 }).toBe(false);
+  } catch (e) {
+    const wheels = await page.evaluate(() => (window as unknown as { __wheels: string[] }).__wheels);
+    throw new Error(`flight not interrupted; wheel events seen: ${JSON.stringify(wheels)}\n${String(e)}`);
+  }
   // the flight stopped where it was and does not resume: the camera stays short of the target
   const h1 = (await st(page)).cameraHeight;
   await page.waitForTimeout(2500);
