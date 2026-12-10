@@ -29,30 +29,29 @@ export interface ModeStyle {
   fog: boolean;
   background: string;
   globeBase: string;
-  /** Country borders and labels. */
+  /** Country borders (names are not drawn on the globe, ADR-039). */
   borders: { stroke: string; alpha: number; fillAlpha: number };
-  labels: { color: string; alpha: number; /** multiplier on the distance at which labels appear */ reach: number };
 }
 
 export const MODES: Record<VisualMode, ModeStyle> = {
   cinematic: {
     label: "Cinematic",
-    description: "Satellite and shaded-relief imagery with sun lighting and atmosphere. Labels stay sparse until you zoom in.",
-    imagery: { brightness: 1.0, contrast: 1.08, saturation: 1.04, gamma: 1.0 },
+    description: "Satellite and shaded-relief imagery with sun lighting, deep oceans and a restrained atmosphere.",
+    imagery: { brightness: 0.98, contrast: 1.12, saturation: 1.06, gamma: 1.02 },
     lighting: true,
     nightLights: "night-side",
     stars: true,
     groundAtmosphere: true,
-    sky: { show: true, brightnessShift: -0.05, saturationShift: -0.05, hueShift: 0 },
+    // less blue haze than Cesium's default: the rim reads as atmosphere, not a glow
+    sky: { show: true, brightnessShift: -0.12, saturationShift: -0.18, hueShift: 0 },
     fog: true,
-    background: "#020306",
-    globeBase: "#0a1018",
-    borders: { stroke: "#c6d6e3", alpha: 0.42, fillAlpha: 0.0 },
-    labels: { color: "#e9eef3", alpha: 0.9, reach: 0.85 },
+    background: "#05080d",
+    globeBase: "#08111c",
+    borders: { stroke: "#e8edf2", alpha: 0.3, fillAlpha: 0.0 },
   },
   analytical: {
     label: "Analytical",
-    description: "Muted, evenly lit surface with stronger borders and labels so data overlays read clearly.",
+    description: "Muted, evenly lit surface with stronger borders so data overlays read clearly.",
     imagery: { brightness: 0.6, contrast: 1.1, saturation: 0.22, gamma: 1.12 },
     lighting: false,
     nightLights: "off",
@@ -60,10 +59,9 @@ export const MODES: Record<VisualMode, ModeStyle> = {
     groundAtmosphere: false,
     sky: { show: true, brightnessShift: -0.62, saturationShift: -0.6, hueShift: 0 },
     fog: false,
-    background: "#05070b",
+    background: "#05080d",
     globeBase: "#0d131b",
-    borders: { stroke: "#b7cddd", alpha: 0.85, fillAlpha: 0.05 },
-    labels: { color: "#dfe7ee", alpha: 0.95, reach: 1.25 },
+    borders: { stroke: "#c9d1da", alpha: 0.72, fillAlpha: 0.05 },
   },
   night: {
     label: "Night",
@@ -77,8 +75,7 @@ export const MODES: Record<VisualMode, ModeStyle> = {
     fog: true,
     background: "#010204",
     globeBase: "#03060a",
-    borders: { stroke: "#7fb6cc", alpha: 0.5, fillAlpha: 0.0 },
-    labels: { color: "#b8d4e0", alpha: 0.85, reach: 0.9 },
+    borders: { stroke: "#aab3bd", alpha: 0.34, fillAlpha: 0.0 },
   },
 };
 
@@ -136,11 +133,3 @@ export function resolutionScale(devicePixelRatio: number, q: QualityStyle): numb
 export const LIGHTING_FADE_OUT = 5.0e6;
 /** Full lighting above this height: the terminator is visible at planetary scale. */
 export const LIGHTING_FADE_IN = 1.2e7;
-
-/** Label tiers by a country's focus-extent area (square degrees): large ones appear first. */
-export function labelTier(areaDeg2: number): { near: number; far: number } {
-  if (areaDeg2 > 300) return { near: 0, far: 2.6e7 };
-  if (areaDeg2 > 40) return { near: 0, far: 1.0e7 };
-  if (areaDeg2 > 4) return { near: 0, far: 4.0e6 };
-  return { near: 0, far: 1.6e6 };
-}

@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import { useStratum } from "../state/store";
 import { usePresence } from "./primitives/Presence";
+import { IconSpinner } from "./icons";
 
 const COUNTRIES = "ne-admin0-countries";
 
 /**
- * Start-up state over the globe, until the catalogue and country boundaries are in.
- * Names what is loading (no invented percentages), never takes pointer input, and gives
- * way after 20 s whatever happens: the layer panel then shows any problem in detail.
+ * Start-up activity, until the catalogue and country boundaries are in: a small capsule
+ * under the top bar (the globe stays visible and usable). Names what is loading (no
+ * invented percentages), never takes pointer input, and gives way after 20 s whatever
+ * happens: the layer panel then shows any problem in detail.
  */
 export function Splash() {
   const catalog = useStratum((s) => s.catalogStatus);
@@ -23,10 +25,8 @@ export function Splash() {
   const step = catalog !== "ready" ? "Reading the data catalogue" : "Loading country boundaries";
   return (
     <div className="splash" data-presence={p.state} role="status" aria-live="polite" data-testid="splash">
-      <div className="splash-inner">
-        <div className="splash-word">STRATUM</div>
-        <div className="splash-step"><span className="splash-bar" aria-hidden /> {step}</div>
-      </div>
+      <IconSpinner className="spin" />
+      <span className="splash-step">{step}</span>
     </div>
   );
 }

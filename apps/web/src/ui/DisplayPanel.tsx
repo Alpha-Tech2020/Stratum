@@ -117,9 +117,10 @@ export function DisplayPanel() {
       <section className="group">
         <h3>Keyboard</h3>
         <dl className="kv-list pad keys">
-          <dt><kbd>/</kbd></dt><dd>Search</dd>
+          <dt><kbd>⌘K</kbd> <kbd>/</kbd></dt><dd>Search</dd>
+          <dt><kbd>F</kbd></dt><dd>Immersive mode (Esc leaves it)</dd>
           <dt><kbd>H</kbd></dt><dd>Planetary view</dd>
-          <dt><kbd>Esc</kbd></dt><dd>Close the inspector, then the panel</dd>
+          <dt><kbd>Esc</kbd></dt><dd>Leave immersive mode, then close the inspector, then the panel</dd>
           <dt><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Enter</kbd></dt><dd>Choose a search result</dd>
         </dl>
       </section>

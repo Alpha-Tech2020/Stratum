@@ -127,3 +127,57 @@ test("display controls are touch-sized and work by tap", async ({ page }) => {
   const q = panel.getByRole("radio", { name: "High" });
   expect((await q.boundingBox())!.height).toBeGreaterThanOrEqual(40);
 });
+
+test("compact sheets follow a drag, snap to peek, half or full, and dismiss from peek", async ({ page }, info) => {
+  test.skip(info.project.name !== "ipad-portrait", "sheets are a compact-layout feature");
+  await ready(page);
+  await page.getByTestId("rail-catalogue").tap();
+  const ws = page.getByRole("complementary", { name: "Catalogue" });
+  await expect(ws).toBeVisible();
+  await settled(page);
+  const half = (await ws.boundingBox())!;
+  const g = (await ws.getByTestId("sheet-grabber").boundingBox())!;
+  const x = g.x + g.width / 2;
+  let y = g.y + g.height / 2;
+  // drag up: the sheet grows with the pointer before release
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  for (let i = 1; i <= 6; i++) await page.mouse.move(x, y - i * 25);
+  await expect(ws).toHaveClass(/dragging/);
+  expect((await ws.boundingBox())!.height).toBeGreaterThan(half.height + 100);
+  await page.mouse.up();
+  await expect.poll(async () => (await st(page)).detent).toBe("full");
+  await expect(ws).not.toHaveClass(/dragging/);
+  // a long drag down skips half and lands on peek
+  await settled(page);
+  const gf = (await ws.getByTestId("sheet-grabber").boundingBox())!;
+  y = gf.y + gf.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  for (let i = 1; i <= 10; i++) await page.mouse.move(x, y + i * 60);
+  await page.mouse.up();
+  await expect.poll(async () => (await st(page)).detent).toBe("peek");
+  await settled(page);
+  expect((await ws.boundingBox())!.height).toBeLessThan(180);
+  // dragging down from peek closes the sheet
+  const gp = (await ws.getByTestId("sheet-grabber").boundingBox())!;
+  y = gp.y + gp.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  for (let i = 1; i <= 4; i++) await page.mouse.move(x, y + i * 20);
+  await page.mouse.up();
+  await expect.poll(async () => (await st(page)).leftPanel).toBeNull();
+});
+
+test("touch targets: top bar, map controls and timeline controls are at least 44 px", async ({ page }) => {
+  await ready(page);
+  const small: string[] = [];
+  for (const sel of [".ws-seg", ".top-tools .glass-btn", ".rail-btn", ".map-controls .glass-btn", ".cap-btn"]) {
+    for (const el of await page.locator(sel).all()) {
+      if (!(await el.isVisible())) continue;
+      const b = (await el.boundingBox())!;
+      if (b.height < 43.5 || b.width < 40) small.push(`${sel} ${Math.round(b.width)}x${Math.round(b.height)}`);
+    }
+  }
+  expect(small).toEqual([]);
+});

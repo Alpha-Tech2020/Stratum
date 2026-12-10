@@ -122,7 +122,7 @@ export function categoriesOf(manifests: LayerManifest[]): { id: string; label: s
 const CATEGORY_COLORS: Record<string, string> = {
   "organised-violence": "#d0705f",
   "conflict-security": "#d0705f",
-  protest: "#d0a95a",
+  protest: "#a9c25b", // kept clear of the champagne interface accent (ADR-039)
   diplomatic: "#7cc4d8",
   cooperation: "#6fb38a",
   agreements: "#9887ef",

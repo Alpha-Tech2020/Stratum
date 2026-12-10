@@ -3,10 +3,10 @@ import { useStratum } from "../state/store";
 import { IconSpinner } from "./icons";
 
 /**
- * Status bar: pointer position, camera altitude, data status, backend mode, the timeline
- * toggle and imagery credits. In compact layouts the credits get a row of their own
- * between the globe and the status bar, outside every sheet (defect D3: credits used to
- * float over the inspector sheet's content).
+ * Footer: a quiet line under the floating chrome with pointer position, camera altitude,
+ * data status, backend mode and imagery credits (attribution always stays visible,
+ * immersive mode included). In compact layouts the credits get a row of their own,
+ * outside every sheet (defect D3: credits used to float over the inspector sheet).
  */
 export function StatusBar({ creditRef }: { creditRef: React.RefObject<HTMLDivElement | null> }) {
   const cursor = useStratum((s) => s.cursor);
@@ -14,8 +14,6 @@ export function StatusBar({ creditRef }: { creditRef: React.RefObject<HTMLDivEle
   const layers = useStratum((s) => s.layers);
   const catalogStatus = useStratum((s) => s.catalogStatus);
   const api = useStratum((s) => s.apiStatus);
-  const timelineOpen = useStratum((s) => s.timelineOpen);
-  const toggleTimeline = useStratum((s) => s.toggleTimeline);
 
   const states = Object.values(layers);
   const loading = states.filter((l) => l.status === "loading").length;
@@ -44,7 +42,6 @@ export function StatusBar({ creditRef }: { creditRef: React.RefObject<HTMLDivEle
       >
         {api === "disabled" ? "Static mode" : `API ${api}`}
       </span>
-      <button className={`sb-btn ${timelineOpen ? "on" : ""}`} onClick={toggleTimeline} aria-pressed={timelineOpen}>Timeline</button>
       <div className="sb-credits" ref={creditRef} data-testid="credits" />
     </footer>
   );

@@ -118,14 +118,19 @@ Every later `git push` to `main` redeploys automatically.
   tapped coordinates. Double-tap a country to fly to it, or use **Frame** in the
   inspector.
 - **Search:** tap the search field, type, then tap a result.
-- **Layers, analysis, catalogue, and sources & licences:** use the rail buttons on the left.
+- **Workspaces:** **Explore**, **Intelligence**, **Analysis** and **Investigate** are in
+  the bar at the top. **Layers**, **Catalogue** and **Sources and licences** are tools
+  in the rail on the left; the gear at the top right opens **Display**.
+- **Map controls** (lower right): compass (tap to face north), zoom in and out,
+  planetary view, and immersive mode (hides the interface; tap again or press Escape
+  to return).
 - **Indicators:** in **Analysis**, choose an indicator to colour the countries; step
   years with the legend arrows or the timeline, or press **Play**.
 - **Country profile and comparison:** tap a country, switch tabs, tap **Compare** on
   two to four countries, then **Comparison**.
-- **Portrait:** the catalogue slides over the globe and the inspector is a bottom
-  sheet. Selecting a country closes the catalogue.
-- **Landscape:** panels dock beside the globe.
+- **Portrait:** panels and the inspector are bottom sheets. Drag the handle to resize
+  (small, half, full), drag down from the smallest size to close.
+- **Landscape:** panels float beside the globe.
 - **Trackpad or mouse** (Magic Keyboard): hover highlighting works as on desktop.
 
 ## Troubleshooting
@@ -254,12 +259,12 @@ tilt, double-tap framing and recovery from a lost graphics context.
 Phase 3.V additions (not yet checked on a device; Chromium emulation of an iPad Air
 11″ passes, which does not prove Safari or WebKit behaviour):
 
-21. Portrait: open **Analysis** or **Intelligence** from the rail. It opens as a sheet
+21. Portrait: open **Analysis** or **Intelligence** from the top bar. It opens as a sheet
     from the bottom; the search field stays visible and usable above it. Drag the
     grabber up and down (or tap it): the sheet switches between half and full height.
 22. Portrait, event sheet open: the imagery credits sit in their own row above the
     status bar and cover no part of the sheet.
-23. **Display** (rail, gear icon): switch **Cinematic**, **Analytical** and **Night**.
+23. **Display** (gear icon, top right): switch **Cinematic**, **Analytical** and **Night**.
     The globe's look changes; shown layers, the selection and the time cursors do not.
     In Night mode (or Cinematic with *Show on the night side* ticked) city lights
     appear if NASA GIBS loads.
@@ -276,4 +281,25 @@ Phase 3.V additions (not yet checked on a device; Chromium emulation of an iPad 
 29. Home Screen app: the search field, rail and status bar clear the clock, camera and
     home indicator in both orientations; the sheets' blur renders (Safari supports
     backdrop blur; the build environment could not test it).
+
+Spatial design additions (ADR-039; not yet checked on a device; only Chromium emulation
+was run, so Safari, WebKit and the real GPU cost of backdrop blur are unconfirmed):
+
+30. The panels, rail, top bar and timeline look like frosted dark glass over the globe
+    (the globe shows through, blurred). In **Display → Performance** they turn opaque.
+    Report whether scrolling a panel over the globe stays smooth in **Balanced**.
+31. Tap **Explore / Intelligence / Analysis / Investigate**: the gold capsule slides to
+    the chosen workspace and the matching panel opens.
+32. Portrait: drag a sheet's handle slowly: the sheet follows your finger; release near
+    the small, half or full size and it settles there. Drag down from the small size:
+    it closes. Content inside scrolls without moving the sheet.
+33. Map controls: the compass turns as you twist the globe with two fingers and taps
+    back to north; **+ / −** zoom; the expand button hides everything except the map
+    controls and credits; the rotate button (shown only then) spins the globe slowly
+    and stops as soon as you touch it.
+34. Tap a country: a thin gold border with a soft halo, no name on the globe; the
+    inspector shows the flag, three headline figures with years, and a gold outline of
+    the country.
+35. Magic Keyboard: **⌘K** focuses search; **F** toggles immersive mode; **Escape**
+    leaves it.
 

@@ -391,7 +391,7 @@ See DESIGN.md for the design language and ADR-034 to ADR-038 for the decisions.
 `globe/presentation.ts` and sets imagery grading (`RasterLayerRenderer.setGrade`),
 lighting and fade distances, atmosphere, fog, sky box, sun, resolution scale, FXAA/MSAA
 and screen-space error, then restyles polygon layers (`EntityPolygonLayerRenderer.setStyle`:
-borders and the tiered country labels). Layer visibility, selection and both time
+borders; country labels were removed in ADR-039). Layer visibility, selection and both time
 cursors are not touched. The night-lights layer (`NIGHT_LAYER`) is a normal raster layer
 whose visibility the mode sets.
 
@@ -405,8 +405,9 @@ marks the view as user-owned, after which inset changes no longer re-frame it.
 `setInsets`.
 
 ### 10.3 Shell
-`App.tsx` renders the rail, the workspace host (`aside.left`), the stage (globe, search,
-legends, timeline, splash), the inspector host (`.insp-host`) and the status bar.
+*Superseded in part by §11.* `App.tsx` renders the stage (globe) full-bleed and floats
+the top bar, rail, workspace host (`aside.left`), inspector host (`.insp-host`), legends,
+map controls, timeline, splash and footer over it.
 `usePresence` keeps a panel mounted while it animates out. Workspaces with working state
 stay mounted while hidden. In compact layouts both hosts become bottom sheets with
 `data-detent` half/full and a `SheetGrabber`.
@@ -421,3 +422,23 @@ outside clusters.
 `SearchBox` merges the store's country index with `search/assetIndex.ts`, which loads
 each manifest's `encoding.search_path` once on first focus.
 
+
+## 11. Spatial design language *(implemented, 2026-12-10)*
+See DESIGN.md and ADR-039.
+- **Store.** `workspace` (`explore | intel | analysis | investigate`) is derived from and
+  kept in step with `leftPanel` (`setWorkspace`, `setLeftPanel`); `immersive`,
+  `autoRotate` and `cameraHeading` are presentation state. `quality` is mirrored to
+  `<html data-quality>` so CSS can drop backdrop blur in Performance mode.
+- **Components.** `ui/TopBar.tsx` (wordmark, `WorkspaceSwitcher` with a measured sliding
+  capsule, search, Display), `ui/NavRail.tsx` (contextual tools), `ui/MapControls.tsx`
+  (compass from `cameraHeading`, `GlobeEngine.zoomBy`, `resetNorth`, `home`, immersive and
+  rotation toggles), `ui/Timeline.tsx` (annual and event modes; tick labels thinned to
+  the measured axis width), `ui/InspectorParts.tsx` (flag, headline figures, silhouette,
+  facts, recent events), `ui/layerCopy.ts` (friendly names, subtitles, icons, sections).
+- **Engine.** `EntityPolygonLayerRenderer` keeps outer rings per entity
+  (`outline(id)`, used for the silhouette), draws the selection halo as a wider ground
+  polyline, and scales border opacity by camera height (`setCameraHeight`, called when
+  the camera settles). Rotation is a `requestAnimationFrame` loop that any user input or
+  leaving immersive mode stops.
+- **Insets.** `useGlobeInsets` measures the top bar, timeline, rail and panels (sheets in
+  compact layout) and ignores hidden, exiting and immersive-hidden surfaces.

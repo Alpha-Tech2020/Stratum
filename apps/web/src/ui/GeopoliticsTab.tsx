@@ -15,7 +15,7 @@ import { openIntel } from "./intel/IntelFeed";
 import { openFeedFor, showAsset } from "./intel/actions";
 
 /** Colours for UCDP's three types of violence: distinct hues, none brighter (not severity). */
-export const VIOLENCE_COLORS = ["#d0705f", "#d0a95a", "#9887ef"];
+export const VIOLENCE_COLORS = ["#d0705f", "#5fb2c9", "#9887ef"];
 const FEED_DEFAULT = ["ucdp-candidate-events", "gdelt-events-7d"];
 const nf = (n: number) => n.toLocaleString("en-GB");
 

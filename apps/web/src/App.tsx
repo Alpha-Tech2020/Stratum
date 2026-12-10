@@ -14,8 +14,9 @@ import { IntelPanel } from "./ui/IntelPanel";
 import { InvestigatePanel } from "./ui/InvestigatePanel";
 import { LayerPanel } from "./ui/LayerPanel";
 import { Legend } from "./ui/Legend";
+import { MapControls } from "./ui/MapControls";
 import { NavRail } from "./ui/NavRail";
-import { SearchBox } from "./ui/SearchBox";
+import { TopBar } from "./ui/TopBar";
 import { SheetGrabber } from "./ui/Sheet";
 import { Splash } from "./ui/Splash";
 import { SourcesPanel } from "./ui/SourcesPanel";
@@ -24,7 +25,7 @@ import { Timeline } from "./ui/Timeline";
 import { Tooltip } from "./ui/Tooltip";
 import { IconClose } from "./ui/icons";
 import { usePresence } from "./ui/primitives/Presence";
-import { useTemporalEngine, useTemporalSources } from "./ui/temporal";
+import { useTemporalEngine } from "./ui/temporal";
 import { useGlobeInsets } from "./ui/useGlobeInsets";
 
 function useApiHealth() {
@@ -80,16 +81,6 @@ const PANEL: Record<Panel, () => React.ReactElement> = {
   catalogue: CataloguePanel, sources: SourcesPanel, display: DisplayPanel,
 };
 
-/** Open the timeline the first time a temporal layer becomes active (wide layouts only). */
-function useAutoTimeline() {
-  const { years } = useTemporalSources();
-  const has = years.length > 0;
-  useEffect(() => {
-    const s = useStratum.getState();
-    if (has && !s.compact) s.setTimelineOpen(true);
-  }, [has]);
-}
-
 function useKeyboard() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -97,14 +88,16 @@ function useKeyboard() {
       if (["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName) || t.isContentEditable || e.metaKey || e.ctrlKey || e.altKey) return;
       const s = useStratum.getState();
       if (e.key === "Escape") {
-        // Innermost first: a selection, then the comparison, then the open workspace.
-        if (s.selectedId || s.selectedEvent || s.selectedIntel) {
+        // Innermost first: immersive mode, a selection, then the comparison, then the open panel.
+        if (s.immersive) s.setImmersive(false);
+        else if (s.selectedId || s.selectedEvent || s.selectedIntel) {
           s.setSelected(null);
           s.setSelectedEvent(null);
           s.setSelectedIntel(null);
         } else if (s.rightPanel === "compare" && s.compare.length) s.setRightPanel("inspector");
         else if (s.leftPanel) s.setLeftPanel(null);
       } else if (e.key === "h" || e.key === "H") getEngine()?.home();
+      else if (e.key === "f" || e.key === "F") s.setImmersive(!s.immersive);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -150,11 +143,12 @@ export function App() {
   const rightPanel = useStratum((s) => s.rightPanel);
   const compareCount = useStratum((s) => s.compare.length);
   const selectedIntel = useStratum((s) => s.selectedIntel);
+  const immersive = useStratum((s) => s.immersive);
+  const setSelected = useStratum((s) => s.setSelected);
   const rightOpen = !!selectedId || !!selectedEvent || !!selectedIntel || (rightPanel === "compare" && compareCount > 0);
   useApiHealth();
   useCompactLayout();
   useTemporalEngine();
-  useAutoTimeline();
   useIntelEngine();
   useKeyboard();
   useGlobeInsets();
@@ -174,49 +168,57 @@ export function App() {
   const right = usePresence(rightOpen ? "open" : null);
   const panelTitle = left.value ? PANEL_TITLE[left.value] : "";
 
+  const closeInspector = () => {
+    const st = useStratum.getState();
+    if (st.rightPanel === "compare") st.setRightPanel("inspector");
+    setSelected(null);
+    st.setSelectedEvent(null);
+    st.setSelectedIntel(null);
+  };
+
+  // The globe fills the viewport; every other surface floats above it (ADR-039).
   return (
-    <div className={`app ${leftPanel ? "with-left" : ""} ${rightOpen ? "with-right" : ""} ${compact ? "compact" : ""}`}>
+    <div className={`app ${leftPanel ? "with-left" : ""} ${rightOpen ? "with-right" : ""} ${compact ? "compact" : ""} ${immersive ? "immersive" : ""}`}>
+      <main className="stage">
+        <GlobeView creditRef={creditRef} />
+        <Tooltip />
+      </main>
+      <TopBar />
       <NavRail />
       <aside
-        className="left"
+        className="left glass"
         aria-label={panelTitle || "Workspace"}
         data-panel={left.value ?? undefined}
         data-presence={left.state}
         data-detent={detent}
         hidden={!left.value}
       >
-        {compact && <SheetGrabber label={panelTitle} />}
+        {compact && <SheetGrabber label={panelTitle} onDismiss={() => setLeftPanel(null)} />}
         <header>
           <h2>{panelTitle}</h2>
           <button className="icon-btn" onClick={() => setLeftPanel(null)} aria-label="Collapse panel"><IconClose /></button>
         </header>
         <Workspaces active={leftPanel ?? left.value} />
       </aside>
-      <main className="stage">
-        <GlobeView creditRef={creditRef} />
-        <div className="overlay-top">
-          <SearchBox />
-        </div>
-        <div className="overlay-right">
-          <Legend />
-          <EventLegend />
-        </div>
-        <Tooltip />
-        {catalogStatus === "error" && <div className="banner err" role="alert">{catalogError}</div>}
-        {renderError && (
-          <div className="banner err" role="alert">
-            {renderError} <button className="banner-btn" onClick={() => window.location.reload()}>Reload</button>
-          </div>
-        )}
-        <Timeline />
-        <Splash />
-      </main>
       {right.value && (
-        <div className="insp-host" data-presence={right.state} data-detent={detent} hidden={!rightOpen}>
-          {compact && rightOpen && <SheetGrabber label="inspector" />}
+        <div className="insp-host glass" data-presence={right.state} data-detent={detent} hidden={!rightOpen}>
+          {compact && rightOpen && <SheetGrabber label="inspector" onDismiss={closeInspector} />}
           <Inspector />
         </div>
       )}
+      <div className="overlay-legends">
+        <Legend />
+        <EventLegend />
+      </div>
+      <MapControls />
+      <Timeline />
+      {catalogStatus === "error" && <div className="banner err" role="alert">{catalogError}</div>}
+      {renderError && (
+        <div className="banner err" role="alert">
+          {renderError} <button className="banner-btn" onClick={() => window.location.reload()}>Reload</button>
+        </div>
+      )}
+      <Splash />
       <StatusBar creditRef={creditRef} />
     </div>
   );

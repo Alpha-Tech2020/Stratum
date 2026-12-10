@@ -1,101 +1,161 @@
 # STRATUM design language
 
-Phase 3.V (ADR-034 to ADR-038). This document is the reference for anyone changing the
-interface. The values live in `apps/web/src/styles/tokens.css`; this explains how to use them.
+Spatial design language (ADR-039, building on Phase 3.V: ADR-034 to ADR-038). This is
+the reference for anyone changing the interface. Values live in
+`apps/web/src/styles/tokens.css` (mirrored for TypeScript in `src/design/tokens.ts`);
+this document explains how to use them.
 
 ## Principles
-1. **The planet is the subject.** Chrome is quiet graphite; the globe carries the colour.
-2. **Every mark means something.** Colour, shape, size and motion are used only to carry
-   information. Nothing pulses, glows or animates for effect.
-3. **Say what the data is.** Data class, source, evidence status, precision and age are
-   always one tap away, and caveats sit next to the values they qualify.
-4. **Never imply what isn't there.** No live claim for snapshots, no point for a
-   country-level record, no size or brightness that suggests severity.
-5. **Touch is first-class.** Every action has a 44 pt target on coarse pointers, and
-   nothing depends on hover.
+1. **The planet is the subject.** The globe fills the viewport and is never boxed.
+   Interface surfaces float over it as smoked glass and step back when not needed.
+2. **Spatial, not dashboard.** Few, well-placed surfaces: top navigation, a tool rail,
+   one contextual panel, the inspector, map controls and one timeline. No grids of cards.
+3. **Gold means "you".** The champagne accent marks only selection, focus and the
+   primary action. It is never a data, severity or classification colour.
+4. **Every mark means something.** Colour, shape, size and motion carry information or
+   respond to input. Nothing shimmers, pulses or animates for effect.
+5. **Say what the data is.** Data class, source, evidence status, precision and date sit
+   next to every value. No figure appears without its year and class.
+6. **Never imply what isn't there.** "Latest" names the newest bundled date (never
+   "Now"); controls exist only for what the data supports.
+7. **Touch is first-class.** 44 pt targets on coarse pointers; nothing depends on hover.
+
+## Composition
+```
+ ┌ STRATUM | Planetary Intelligence ── [Explore|Intelligence|Analysis|Investigate] ── [Search /] (⚙) ┐
+ │ ┌──┐ ┌──────────────┐                                                   ┌──────────────────┐      │
+ │ │▤ │ │ Layers   ×   │               globe (full bleed)                  │ flag Ukraine   × │      │
+ │ │⛁ │ │ …            │                                                   │ figures, facts…  │      │
+ │ │▯ │ └──────────────┘                                                   └──────────────────┘      │
+ │ └──┘  legends                                                    (⌖) (+ −) (◎) (⤢)               │
+ │       ( ▶ ) [Day|Week|Month|Year]  ──────●───── Oct 2026 ─────  [↺ Latest 2026-10-31]             │
+ └ cursor · altitude · layers · backend ··························· imagery credits ┘
+```
+- **Top navigation** (`ui/TopBar.tsx`): wordmark and mark; the workspace switcher with a
+  sliding champagne capsule; search with its shortcut hint; Display settings.
+- **Tool rail** (`ui/NavRail.tsx`): contextual tools only (Layers, Catalogue, Sources
+  and licences); workspaces are never repeated here.
+- **Contextual panel** (`.left`): opens beside the rail; its top aligns with the rail
+  and the inspector.
+- **Inspector** (`.insp-host`): right edge, same top.
+- **Map controls** (`ui/MapControls.tsx`): lower right, above the timeline.
+- **Timeline** (`ui/Timeline.tsx`): one glass surface along the bottom.
+- **Footer** (`ui/StatusBar.tsx`): status and attribution, always visible.
+
+Positions derive from layout tokens: `--edge` (16, 24 on wide screens), `--gap` (12),
+`--top-h`, `--rail-w`, `--left-w`, `--right-w`, `--timeline-h`, `--footer-h`, `--ctl`.
+Spacing follows 4 · 8 · 12 · 16 · 24 · 32 (`--sp-*`). Surfaces covering the globe are
+measured (`useGlobeInsets`) so flights frame selections in the visible area.
+
+## Material
+| Token | Value | Use |
+|---|---|---|
+| `--surface-glass` | rgba(20,26,35,.70) | Panels, rail, timeline, top controls |
+| `--surface-glass-elevated` | rgba(28,35,46,.84) | Menus, search results |
+| `--surface-glass-solid` | rgba(16,21,29,.97) | Tooltips, opaque fallback |
+| `--glass-blur` / `--glass-saturation` | 22 px / 140% | Backdrop filter |
+| `--border-glass`, `--glass-highlight` | hairline + inner top light | Edge definition |
+
+Rules: never fully transparent; never a backdrop filter inside another (nested glass
+drops its blur); no shimmer. Opaque fallback when the browser lacks `backdrop-filter`,
+under `prefers-reduced-transparency`, and in **Performance** graphics quality (blur is
+the most expensive part of the chrome on tablets).
 
 ## Colour
-| Role | Token | Use |
+| Role | Token | Value |
 |---|---|---|
-| Space, base | `--space`, `--bg` | Behind the globe; application background |
-| Surfaces | `--surface-1` … `--surface-4` | Docked panels → inputs → hover → selected |
-| Floating | `--surface-float(-solid)` | Search, legends, timeline, sheets over the globe |
-| Borders | `--border-1` … `--border-3` | Hairlines → control outlines → hover and focus |
-| Text | `--text-1` … `--text-4`, `--text-body` | Titles/values → body → captions → disabled |
-| Accent | `--accent` (ice blue) | Selection, focus, primary actions |
-| Secondary accent | `--teal` | Time cursors (annual timeline, chart cursor) |
-| Meaning only | `--ok`, `--warn`, `--err` | Success/live, estimate/partial/stale/caveat, failure |
-| Data classes | `--c-observed` … `--c-simulated` | Data-class tags |
+| Space | `--space`, `--bg` | #05080D |
+| Graphite | `--graphite`, `--graphite-2` | #10151D, #1B222C |
+| Text | `--text-1`, `--text-body`, `--text-2`, `--text-3` | #F5F5F7, #E2E5EA, #A1A8B3, #8A929E |
+| Accent (champagne) | `--accent`, `--accent-strong` | #D9B875, #F0D396 |
+| Meaning only | `--ok`, `--warn`, `--err` | live/success, estimate/partial/caveat, failure |
+| Data classes | `--c-observed` … `--c-simulated` | data-class tags |
 
-Amber, red and green never decorate. Event category colours (`intel/filter.ts`) are not
-ordered by severity, and conflict hues are no brighter than others.
+Gold is reserved: selected workspace, active tool, layer switch on, selected country
+border, timeline play button and handle, focus ring. Event category colours
+(`intel/filter.ts`) and the GED violence colours avoid gold and ochre so they can't be
+read as "selected". Estimates use orange (`--warn`), not gold.
 
 ## Type
-System UI fonts (SF Pro on Apple devices); monospace for identifiers, coordinates,
-dates and numbers, always with tabular figures. Sizes: 10 (eyebrows, ticks), 11
-(metadata), 12 (dense body), 13 (touch body), 15 (values), 19 (inspector titles).
-Inputs are 16 px on touch screens so iPadOS does not zoom on focus.
+`-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif`; monospace with
+tabular figures for identifiers and dates. Wordmark 21 (tracked .24em) · entity title
+26 · panel title 19 · key figures 20–28 (fitted to the inspector width; currency and
+unit set smaller) · body 13–15 · metadata 12–13. Sentence case everywhere except small
+section eyebrows.
 
-## Space, shape and depth
-A 4 px grid (`--sp-*`). Data surfaces (tables, charts, layer rows, ramps) are square.
-Controls use `--r-1` (3 px), menus and floating controls `--r-2` (6 px), sheets `--r-3`
-(10 px). Shadows are for floating surfaces only; backdrop blur only for small floating
-surfaces (search, legends), never for large panels.
+## Shape
+Controls `--r-control` (14), panels `--r-panel` (24), capsules `--r-pill`. Data surfaces
+(tables, charts, ramps) stay square.
 
 ## Motion
 | Token | ms | Use |
 |---|---|---|
-| `--dur-instant` | 90 | Press feedback |
-| `--dur-1` | 140 | Hover, toggles, chevrons |
-| `--dur-2` | 220 | Tabs, menus, workspace cross-fade |
-| `--dur-3` | 340 | Panels and sheets entering |
-| `--dur-4` | 440 | Splash exit |
+| `--dur-instant` | 120 | Press feedback (buttons 100–150) |
+| `--dur-1` | 200 | Hover, switches (180–220) |
+| `--dur-2` | 260 | Segmented capsules, tabs, cross-fades (220–300) |
+| `--dur-3` | 340 | Panels entering, immersive fade (280–400) |
+| `--dur-4` | 420 | Sheets (300–450) |
 
-Only `transform` and `opacity` animate (sheet height snapping is the one exception).
-Exiting elements ignore input. Durations become 0 under the system's reduced-motion
-setting or **Display → Motion → Reduced**, and camera flights become instant. Camera
-flights take 0.6–2.8 s depending on distance and altitude change.
+Easing: `--ease-standard` (0.2,0.8,0.2,1), `--ease-enter` (0.16,1,0.3,1), `--ease-exit`
+(0.4,0,1,1). Only transform and opacity animate (sheet height is the exception).
+Exiting surfaces ignore input. Everything is instant under reduced motion (system or
+Display → Motion), including camera flights; auto-rotation is then unavailable.
 
-## Layers (z-index)
-globe 0 · overlays (legends, timeline) 10 · docked panels and rail 20 · compact sheets 30
-· search 40 (always above sheets) · tooltips 50 · banners 60 · splash 70.
+## Globe
+- **No text on the globe.** Country names are not drawn; the inspector, tooltip and
+  search name places.
+- **Borders** are thin neutral lines whose opacity falls with camera distance.
+- **Selection**: champagne border, a subtle tint and a narrow soft halo (a wider
+  translucent line under the border). No label.
+- **Cinematic** mode grades imagery slightly deeper, softens the atmosphere and darkens
+  space to the palette's #05080D. Night lights stay optional, are graded neutral, and
+  load nothing at start-up.
+- **Camera**: flights frame the visible area between surfaces; drag, pinch, wheel or a
+  new selection interrupts them. The compass shows heading and resets north; zoom
+  buttons fly along the view; recentre returns to the planetary view.
 
-## Layout
-- **Wide** (landscape tablets, desktops): rail (52 px; 60 on touch) · workspace panel
-  (316 px) · globe · inspector (360 px) · status bar. Panels dock, so the globe frames
-  around them.
-- **Compact** (portrait tablets, windows under 760 px): workspaces and the inspector are
-  bottom sheets (half and full detents, a grabber to drag or tap). Search stays above
-  them; imagery credits have their own row; legends stay under the search strip (sheets cover them at full height).
-- Safe areas are respected in Home Screen mode.
+## Immersive mode
+`F` or the expand button hides the top bar, rail, panels, legends and timeline. Map
+controls (including exit), attribution, selection and layers remain; Escape exits.
+Optional slow rotation is offered only in immersive mode, stops on any input, and is
+never on by default or in normal workflows.
 
-## Components
-- **Rail**: workspaces (Layers, Analysis, Intelligence, Investigate, Catalogue), then
-  reference (Sources, Display) and Planetary view. Mouse tooltips; touch users see the
-  panel title.
-- **Search**: grouped results (countries and territories, chokepoints and routes, ports),
-  arrow keys and Enter, `/` to focus, clear button, loading and empty states.
-- **Inspector**: eyebrow (kind or category), title, identifier line, actions, tabs where
-  needed, body sections with a source on the right of each heading, then provenance
-  and limitations. Caveats use the `.caveat` block (amber rule).
-- **Event markers**: see ADR-036 and the on-globe key. Shape = evidence, fill =
-  precision, colour = category, size = state or record count only.
-- **Status bar**: pointer position, altitude, layer status (with a spinner while
-  loading), backend mode, timeline toggle, credits.
-- **Display panel**: visual mode cards, sun time, night-lights status, graphics quality,
-  motion, keyboard shortcuts.
+## Timeline
+One glass surface: champagne play button, a resolution control (Day/Week/Month/Year for
+event datasets; a static "Year" label for annual indicators, which have one resolution),
+an axis with ticks and labels thinned to fit, a handle with a date capsule, previous and
+next steps, playback speed, and **Latest** with the newest bundled date ("not a live
+feed"). A range input underneath gives keyboard (arrows, Home/End) and touch scrubbing.
+Values snap to observations; nothing is interpolated. When both an indicator and an event
+dataset are shown, a small switch chooses which the timeline drives. With no dated layer
+it collapses to a one-line explanation.
 
-## Visual modes
-| Mode | For | Character |
-|---|---|---|
-| Cinematic | Orientation, presentation | Imagery graded for depth, sun lighting, atmosphere, stars; night lights on the night side if turned on |
-| Analytical | Reading overlays | Desaturated, evenly lit, stronger borders and labels, no atmosphere |
-| Night | Low-light use, settlement patterns | Dark globe, night lights everywhere, subdued borders |
+## Compact layout (portrait iPad, narrow windows)
+Two-row top bar (brand and search; then workspaces). Panels and the inspector become
+bottom sheets with peek, half and full detents: drag the handle to resize interactively,
+release to snap (a long drag skips a detent), drag down from peek to dismiss, tap to
+toggle half/full. Content scrolls inside the sheet. The top bar always stays above
+sheets; credits have their own row; timeline and map controls give way while a sheet is
+open. Safe areas are respected in Home Screen mode.
 
-Modes never change data, layers, selection or time. The sun position is computed for
-the time the page was opened (shown in Display); the imagery is a composite, not live.
+## Layers panel
+Sections (Conflict and events, Infrastructure, Boundaries and indicators, Imagery) with
+an outline icon, friendly name and subtitle per layer, and a native switch (gold when
+on). Opacity, status, data class, source and licence live behind the row's disclosure;
+loading, partial and failed states are shown on the row itself. Evidence distinctions
+(documented / preliminary / reported) are kept in names and subtitles.
+
+## Inspector (country)
+Flag (regional-indicator emoji, rendered by the system's emoji font), name, "Country ·
+subregion", formal name, actions (Frame, Full extent, Compare), compact tabs for the
+sections STRATUM has data for. Overview leads with Population, GDP and GDP per capita
+(each with year, "latest" marker and data class), a silhouette drawn from the bundled
+boundary geometry with a champagne outline, facts (region, continent, sovereign, ISO,
+income group), and recent events when an event dataset is shown. Nothing is filled in:
+missing values show "—".
 
 ## Accessibility
-Text colours meet WCAG AA on their surfaces (`--text-4` is decorative only). Focus is a
-2 px accent ring. Every icon-only button has an accessible name. Encodings never rely on
-colour alone. Reduced motion is honoured.
+Focus is a 2 px champagne ring. Every icon-only control has an accessible name;
+tooltips repeat it for mouse users. Encodings never rely on colour alone. Text on glass
+keeps contrast because glass is at least 70% opaque graphite; the opaque fallback is
+used when transparency is reduced.

@@ -175,13 +175,13 @@ const want = (n) => !only || only.includes(n);
     await shot(page, "06-desktop-charts-trends");
   }
   if (want("timeline")) {
-    await st(page, "s.setSelected(null); s.setIndicator('wdi.ny.gdp.pcap.cd'); s.setTimelineOpen(true); s.setLeftPanel('analysis');");
+    await st(page, "s.setSelected(null); s.setIndicator('wdi.ny.gdp.pcap.cd'); s.setLeftPanel('analysis');");
     await page.waitForFunction(() => window.__stratum.store.getState().layers["wdi-indicators"].status === "ready", null, { timeout: 60_000 });
     await st(page, "window.__stratum.engine.home()");
     await page.waitForTimeout(2200);
     await settle(page);
     await shot(page, "07-desktop-timeline-choropleth");
-    await st(page, "s.setIndicator(null); s.setTimelineOpen(false);");
+    await st(page, "s.setIndicator(null);");
   }
   if (want("intel")) {
     const t0 = Date.now();
@@ -207,6 +207,14 @@ const want = (n) => !only || only.includes(n);
     await st(page, "s.setLeftPanel('catalogue')");
     await page.waitForTimeout(800);
     await shot(page, "12-desktop-catalogue");
+  }
+  // Spatial design (ADR-039) states; skipped on builds without them.
+  if (want("immersive") && (await st(page, "return typeof s.setImmersive === 'function'"))) {
+    await st(page, "s.setLeftPanel(null); s.setSelected('adm0:ne:UKR'); s.setImmersive(true);");
+    await page.waitForTimeout(800);
+    await settle(page);
+    await shot(page, "13-desktop-immersive");
+    await st(page, "s.setImmersive(false); s.setSelected(null);");
   }
   // Repeated layer activation: show/hide the UCDP layer 5 times.
   {
@@ -247,6 +255,12 @@ for (const profile of ["ipad-portrait", "ipad-landscape"]) {
   }
   await selectCountry(page, "adm0:ne:BRA");
   await shot(page, `22-${profile}-country-inspector`);
+  if (profile === "ipad-portrait" && want("sheet")) {
+    await st(page, "s.setSheetDetent('full')");
+    await page.waitForTimeout(900);
+    await shot(page, `25-${profile}-expanded-sheet`);
+    await st(page, "s.setSheetDetent('half')");
+  }
   await st(page, "s.setSelected(null)");
   await showIntel(page);
   await shot(page, `23-${profile}-intelligence`);

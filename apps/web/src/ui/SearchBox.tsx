@@ -34,6 +34,8 @@ function groupOf(e: GeoEntity): Group {
  * there and opens the inspector. On touch layouts the field and its results sit above
  * every panel and sheet (defect D1).
  */
+const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+
 export function SearchBox() {
   const placeIndex = useStratum((s) => s.searchIndex);
   const nonce = useStratum((s) => s.searchFocusNonce);
@@ -84,7 +86,8 @@ export function SearchBox() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName)) {
+      const cmdK = (e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === "k";
+      if (cmdK || (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName))) {
         e.preventDefault();
         input.current?.focus();
       }
@@ -161,7 +164,7 @@ export function SearchBox() {
             <IconClose />
           </button>
         ) : (
-          <kbd className="kbd-hint">/</kbd>
+          <kbd className="kbd-hint" title="Also /">{IS_MAC ? "⌘K" : "Ctrl K"}</kbd>
         )}
       </div>
       {showList && (

@@ -39,7 +39,10 @@ test("optional layers stay unloaded while the default globe is usable", async ({
   expect((await layer(page, BLUE_MARBLE))?.status).toBe("idle");
   expect(gibs).toEqual([]); // nothing requested for a layer that is not shown
   expect(await imageryCount(page)).toBe(1);
-  await expect(page.locator(`[data-layer-id="${BLUE_MARBLE}"] .layer-status`)).toHaveText("Not loaded");
+  const row = page.locator(`[data-layer-id="${BLUE_MARBLE}"]`);
+  await expect(row).toHaveAttribute("data-status", "idle");
+  await row.getByRole("button", { name: /details/ }).click();
+  await expect(row.locator(".layer-state")).toHaveText("Not loaded");
 });
 
 test("showing an optional layer loads it; hiding it releases it; showing it again reloads", async ({ page }) => {

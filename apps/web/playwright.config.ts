@@ -50,7 +50,7 @@ export default defineConfig({
     },
   },
   projects: [
-    { name: "desktop", testMatch: /[\\/](smoke|lifecycle|analysis|intel|visual)\.spec\.ts$/, use: { viewport: { width: 1600, height: 900 } } },
+    { name: "desktop", testMatch: /[\\/](smoke|lifecycle|analysis|intel|visual|spatial)\.spec\.ts$/, use: { viewport: { width: 1600, height: 900 } } },
     // iPad Air 11" (M3) CSS viewport: 820 x 1180
     { name: "ipad-portrait", testMatch: /touch(-visual)?\.spec\.ts/, use: ipad(820, 1180) },
     { name: "ipad-landscape", testMatch: /touch(-visual)?\.spec\.ts/, use: ipad(1180, 820) },

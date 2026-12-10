@@ -5,7 +5,9 @@
 import {
   Activity, Anchor, BookOpen, ChartLine, ChevronDown, ChevronRight, CircleAlert, Clock, Crosshair, Expand, Globe, Info, Layers,
   LibraryBig, ListFilter, LoaderCircle, Moon, Pause, Play, Radar, ScanSearch, Search, Settings2, SkipBack, SkipForward, Sun,
-  Telescope, Waypoints, X, type LucideProps,
+  Telescope, Waypoints, X, Settings, Plus, Minus, LocateFixed, Navigation2, Maximize2, Minimize2, Database, Mountain,
+  ImageIcon, Map as MapIcon, Swords, ShieldCheck, Newspaper, Network, Landmark, ChevronLeft, RotateCcw, Ellipsis, RefreshCw,
+  Orbit, type LucideProps,
 } from "lucide-react";
 
 const STROKE = 1.6;
@@ -41,6 +43,31 @@ export const IconSun = mk(Sun, 15);
 export const IconMoon = mk(Moon, 15);
 export const IconTelescope = mk(Telescope, 15);
 export const IconChevronDown = mk(ChevronDown, 14);
+export const IconSettings = mk(Settings, 20);
+export const IconPlus = mk(Plus, 18);
+export const IconMinus = mk(Minus, 18);
+export const IconRecentre = mk(LocateFixed, 18);
+export const IconCompass = mk(Navigation2, 17);
+export const IconImmersive = mk(Maximize2, 17);
+export const IconExitImmersive = mk(Minimize2, 17);
+export const IconDatabase = mk(Database, 20);
+export const IconTerrain = mk(Mountain, 18);
+export const IconImage = mk(ImageIcon, 18);
+export const IconBoundaries = mk(MapIcon, 18);
+export const IconConflict = mk(Swords, 18);
+export const IconDocumented = mk(ShieldCheck, 18);
+export const IconMedia = mk(Newspaper, 18);
+export const IconNetwork = mk(Network, 18);
+export const IconInstitution = mk(Landmark, 18);
+export const IconBack = mk(ChevronLeft, 16);
+export const IconLatest = mk(RotateCcw, 14);
+export const IconMore = mk(Ellipsis, 18);
+export const IconRefresh = mk(RefreshCw, 14);
+export const IconOrbit = mk(Orbit, 17);
+export const IconRailLayers = mk(Layers, 21);
+export const IconRailSources = mk(BookOpen, 20);
+export const IconCompare = mk(ChartLine, 20);
+export const IconChevronRight = mk(ChevronRight, 14);
 
 export function IconSpinner(p: LucideProps) {
   return <LoaderCircle size={14} strokeWidth={STROKE} aria-hidden className="spin" {...p} />;

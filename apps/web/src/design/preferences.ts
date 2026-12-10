@@ -52,3 +52,9 @@ export function applyMotionAttr(m: MotionPref) {
   if (m === "system") delete document.documentElement.dataset.motion;
   else document.documentElement.dataset.motion = m;
 }
+
+/** Reflect the graphics quality on <html data-quality> (Performance uses opaque glass without blur). */
+export function applyQualityAttr(q: GraphicsQuality) {
+  if (typeof document === "undefined") return;
+  document.documentElement.dataset.quality = q;
+}

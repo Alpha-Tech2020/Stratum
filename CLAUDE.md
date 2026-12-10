@@ -86,7 +86,10 @@ point `PLAYWRIGHT_CHROME_PATH` at a full Chrome to make tests pass.
   talks to it through the Zustand store and `getEngine()`.
 - `requestRenderMode` is on, so call `scene.requestRender()` after changing anything
   visual.
-- UI: dark, restrained, no gradients, glows or decorative animation. Take every colour,
+- UI: dark, restrained, spatial (ADR-039): smoked-glass surfaces float over a full-bleed
+  globe, with an opaque fallback; no gradients, shimmer or decorative animation, and the
+  only glow is the narrow halo under a selected country. Champagne gold is reserved for
+  selection, focus and the primary action, never for data. Take every colour,
   size, radius, duration and z-index from `styles/tokens.css` (ADR-034): data surfaces stay
   square, controls and floating surfaces use the radius tokens. Motion is functional only
   (transform/opacity, token durations) and must respect reduced motion. Icons come from

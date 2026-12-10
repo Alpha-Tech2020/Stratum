@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { adaptiveDuration, insetBBox, offsetCentre, padBBox } from "../globe/camera";
-import { labelTier, MODES, QUALITY, resolutionScale } from "../globe/presentation";
+import { MODES, QUALITY, resolutionScale } from "../globe/presentation";
 import { clusterSize, countryBoxOffset, declutter, EVIDENCE_SHAPE, markerSize, placeClusters } from "../intel/markers";
 import { snapshotAge } from "../intel/freshness";
 import { DEFAULT_PREFS, loadPrefs, savePrefs, VISUAL_MODES, QUALITIES } from "./preferences";
@@ -55,9 +55,6 @@ describe("visual modes and graphics quality", () => {
     expect(resolutionScale(3, QUALITY.high)).toBeGreaterThan(resolutionScale(3, QUALITY.balanced));
     expect(resolutionScale(1, QUALITY.high)).toBe(1);
   });
-  it("labels small countries only when closer than large ones", () => {
-    expect(labelTier(5000).far).toBeGreaterThan(labelTier(10).far);
-  });
 });
 
 describe("display preferences", () => {
@@ -80,8 +77,14 @@ describe("motion tokens", () => {
     expect(ms("dur-1")).toBe(DURATION[1]);
     expect(ms("dur-2")).toBe(DURATION[2]);
     expect(ms("dur-3")).toBe(DURATION[3]);
-    expect(DURATION[1]).toBeGreaterThanOrEqual(100);
-    expect(DURATION[1]).toBeLessThanOrEqual(180);
+    // toggles 180-220 ms, segmented controls 220-300 ms, panels 280-400 ms (ADR-039)
+    expect(DURATION.instant).toBeGreaterThanOrEqual(100);
+    expect(DURATION.instant).toBeLessThanOrEqual(150);
+    expect(DURATION[1]).toBeGreaterThanOrEqual(180);
+    expect(DURATION[1]).toBeLessThanOrEqual(220);
+    expect(DURATION[2]).toBeGreaterThanOrEqual(220);
+    expect(DURATION[2]).toBeLessThanOrEqual(300);
+    expect(DURATION[3]).toBeGreaterThanOrEqual(280);
     expect(DURATION[3]).toBeLessThanOrEqual(450);
     expect(css).toMatch(/prefers-reduced-motion: reduce[\s\S]*--dur-3: 0ms/);
   });

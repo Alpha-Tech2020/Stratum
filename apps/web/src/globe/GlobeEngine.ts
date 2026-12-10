@@ -65,7 +65,9 @@ export class GlobeEngine {
     this.userMoved = true;
     // User interaction always wins over automated camera movement. The flight state is
     // cleared here rather than left to Cesium's cancel callback, so it is never stale.
-    if (useStratum.getState().cameraFlying) this.cancelFlight();
+    const st = useStratum.getState();
+    if (st.cameraFlying) this.cancelFlight();
+    if (st.autoRotate) st.setAutoRotate(false);
   };
 
   constructor(container: HTMLElement, creditContainer: HTMLElement, private readonly client: DataClient) {
@@ -146,7 +148,11 @@ export class GlobeEngine {
     const reportCamera = (settled: boolean) => {
       const h = camera.positionCartographic.height;
       useStratum.getState().setCameraHeight(h);
-      for (const [, r] of this.layers?.loaded() ?? []) if (isIntelRenderer(r)) r.onCamera(h, settled);
+      useStratum.getState().setCameraHeading(Math.round(CMath.toDegrees(camera.heading)) % 360);
+      for (const [, r] of this.layers?.loaded() ?? []) {
+        if (isIntelRenderer(r)) r.onCamera(h, settled);
+        else if (settled && r instanceof EntityPolygonLayerRenderer) r.setCameraHeight(h);
+      }
     };
     camera.changed.addEventListener(() => reportCamera(false));
     camera.moveEnd.addEventListener(() => reportCamera(true));
@@ -208,6 +214,7 @@ export class GlobeEngine {
           scene.canvas.style.cursor = s.hoveredId || s.hoveredEvent || s.hoveredIntel ? "pointer" : "";
         }
         if (s.visualMode !== prev.visualMode || s.quality !== prev.quality || s.nightLights !== prev.nightLights) this.applyPresentation();
+        if (s.autoRotate !== prev.autoRotate) this.setRotation(s.autoRotate);
         if (s.compare !== prev.compare) {
           const colors = compareColors();
           for (const [, r] of this.layers.loaded()) if (r instanceof EntityPolygonLayerRenderer) r.setCompared(colors);
@@ -249,6 +256,9 @@ export class GlobeEngine {
       scene.skyAtmosphere.hueShift = mode.sky.hueShift;
       scene.skyAtmosphere.perFragmentAtmosphere = q.perFragmentAtmosphere;
     }
+    // ground haze follows the sky grading, so the limb and the surface agree
+    globe.atmosphereSaturationShift = mode.sky.saturationShift;
+    globe.atmosphereBrightnessShift = mode.sky.brightnessShift * 0.5;
     this.viewer.resolutionScale = resolutionScale(window.devicePixelRatio || 1, q);
     scene.postProcessStages.fxaa.enabled = q.fxaa;
     try {
@@ -271,13 +281,13 @@ export class GlobeEngine {
     const mode = MODES[useStratum.getState().visualMode];
     if (r instanceof RasterLayerRenderer) {
       if (r.manifest.id === NIGHT_LAYER) {
-        r.setGrade({ brightness: 1.15, contrast: 1.1, saturation: 0.9, gamma: 1 }, mode.nightLights === "night-side" ? "night-side" : "full");
+        r.setGrade({ brightness: 1.1, contrast: 1.15, saturation: 0.28, gamma: 1 }, mode.nightLights === "night-side" ? "night-side" : "full");
       } else r.setGrade(mode.imagery);
     } else if (r instanceof EntityPolygonLayerRenderer) {
       r.setStyle({
         stroke: mode.borders.stroke, alpha: mode.borders.alpha, fillAlpha: mode.borders.fillAlpha,
-        labelColor: mode.labels.color, labelAlpha: mode.labels.alpha, labelReach: mode.labels.reach,
       });
+      r.setCameraHeight(this.viewer.camera.positionCartographic.height);
     }
   }
 
@@ -471,8 +481,83 @@ export class GlobeEngine {
     flyHome(this.viewer, this.flight());
   }
 
+  /**
+   * Zoom along the view direction by a factor of the camera height (< 1 in, > 1 out), as a
+   * short flight that any input interrupts. It is the user's own move: no reframing after.
+   */
+  zoomBy(factor: number) {
+    const cam = this.viewer.camera;
+    const h = cam.positionCartographic.height;
+    const target = Math.min(45_000_000, Math.max(2_000, h * factor));
+    const step = Cartesian3.multiplyByScalar(cam.direction, h - target, new Cartesian3());
+    const destination = Cartesian3.add(cam.position, step, new Cartesian3());
+    this.framing = null;
+    const opts = this.flight({ duration: 0.45 });
+    this.userMoved = true;
+    cam.cancelFlight();
+    cam.flyTo({
+      destination,
+      orientation: { heading: cam.heading, pitch: cam.pitch, roll: cam.roll },
+      duration: opts.instant ? 0 : 0.45,
+      complete: opts.onComplete,
+      cancel: opts.onCancel,
+    });
+  }
+
+  /** Turn the view back to north up (compass), keeping position and tilt. */
+  resetNorth() {
+    const cam = this.viewer.camera;
+    const opts = this.flight({ duration: 0.5 });
+    this.userMoved = true;
+    cam.cancelFlight();
+    cam.flyTo({
+      destination: Cartesian3.clone(cam.position),
+      orientation: { heading: 0, pitch: cam.pitch, roll: 0 },
+      duration: opts.instant ? 0 : 0.5,
+      complete: opts.onComplete,
+      cancel: opts.onCancel,
+    });
+  }
+
+  /** Outer rings of an entity (from whichever country layer holds it), for the inspector silhouette. */
+  entityOutline(id: string): Float64Array[] | undefined {
+    for (const [, r] of this.layers?.loaded() ?? []) {
+      if (r instanceof EntityPolygonLayerRenderer) {
+        const o = r.outline(id);
+        if (o) return o;
+      }
+    }
+    return undefined;
+  }
+
+  private rotateRaf = 0;
+  /**
+   * Slow planetary rotation (immersive mode only): about one turn in four minutes around
+   * the Earth's axis. Never runs under reduced motion; any input stops it (onUserInput).
+   */
+  private setRotation(on: boolean) {
+    cancelAnimationFrame(this.rotateRaf);
+    this.rotateRaf = 0;
+    if (!on || prefersReducedMotion()) {
+      if (on) useStratum.getState().setAutoRotate(false);
+      return;
+    }
+    this.cancelFlight();
+    let last = performance.now();
+    const tick = (t: number) => {
+      if (this.viewer.isDestroyed() || !useStratum.getState().autoRotate) return;
+      const dt = Math.min(0.1, (t - last) / 1000);
+      last = t;
+      this.viewer.camera.rotate(Cartesian3.UNIT_Z, -CMath.toRadians(1.5) * dt);
+      this.viewer.scene.requestRender();
+      this.rotateRaf = requestAnimationFrame(tick);
+    };
+    this.rotateRaf = requestAnimationFrame(tick);
+  }
+
   destroy() {
     cancelAnimationFrame(this.rafId);
+    cancelAnimationFrame(this.rotateRaf);
     this.resizeObserver?.disconnect();
     for (const t of ["pointerdown", "wheel", "touchstart"] as const) this.viewer.scene.canvas.removeEventListener(t, this.onUserInput);
     this.input.dispose();

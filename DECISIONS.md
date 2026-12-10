@@ -496,3 +496,45 @@ reduced motion makes flights instant.
 **Consequences.** The compact layout no longer covers search with a panel; Escape
 closes the selection, then the comparison, then the workspace.
 
+
+## ADR-039 Spatial design language (2026-12-10)
+**Context.** The founder asked for a spatial, immersive interface in the spirit of
+Apple's platform design, with a reference image: the globe full-bleed, floating glass
+surfaces, a champagne accent, a single bottom timeline and no text on the globe. The
+Phase 3.V shell docked panels beside a narrowed canvas and used an ice-blue accent.
+**Decision.**
+- *Composition.* The globe always fills the viewport. Surfaces float over it: a top bar
+  (wordmark, workspace switcher, search, Display), a rail of contextual tools (Layers,
+  Catalogue, Sources and licences; never workspaces), one contextual panel, the
+  inspector, map controls, one timeline and a footer for status and attribution.
+  Workspaces (Explore, Intelligence, Analysis, Investigate) live only in the top bar;
+  Explore means "no workspace panel". The panel-aware framing of ADR-038 now measures
+  floating surfaces instead of relying on a narrowed canvas.
+- *Material.* Glass is graphite at 70–97% opacity with a 22 px backdrop blur; nested
+  glass never blurs twice; an opaque fallback applies without `backdrop-filter`, under
+  `prefers-reduced-transparency` and in Performance quality. ADR-034's "no glows" is
+  amended for one case: a narrow translucent halo under the selected country's border.
+- *Colour.* Champagne (#D9B875 / #F0D396) replaces ice blue and is reserved for
+  selection, focus and the primary action. Category colours that were close to gold
+  (protest, GED state-based violence) moved away from it; estimates stay orange.
+- *Globe.* Country name labels are removed: names appear in the tooltip, inspector and
+  search. Borders thin out with distance; the selection gets a gold border, tint and
+  halo. Cinematic grading is slightly deeper, with a softer atmosphere.
+- *Timeline.* One surface for both clocks (ADR-031 unchanged): the Intelligence
+  workspace drives the event window, other workspaces the annual cursor, with a switch
+  when both are available. Resolutions appear only where the data supports them;
+  **Latest** names the newest bundled date and is never called "Now".
+- *Immersive mode* hides the chrome but keeps exit, attribution, map controls, layers
+  and the selection. Slow rotation exists only there, is off by default, stops on any
+  input and is unavailable under reduced motion.
+- *Compact layout.* Sheets gain a peek detent, follow the finger while dragged and
+  dismiss when dragged down from peek.
+- *Not adopted from the reference:* a Systems workspace, notifications, window
+  controls, Energy and Trade inspector tabs, and Capital and Area facts. STRATUM has no
+  data or function behind them, and the non-negotiables forbid controls without
+  function and invented values.
+**Consequences.** The look is a token change plus a new shell; data, layers, analysis
+and evidence handling are unchanged. Backdrop blur costs GPU time on tablets: it is
+user-switchable through Graphics quality and unverified on a device (DEPLOYMENT.md
+items 30–35). Tests that relied on the rail's workspace buttons now find them in the top
+bar under the same test ids.

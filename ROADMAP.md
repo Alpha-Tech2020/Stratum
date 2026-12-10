@@ -105,6 +105,20 @@ Design in DESIGN.md and ARCHITECTURE.md §10, ADR-034 to ADR-038.
 - NASA GIBS (Blue Marble and Black Marble) unreachable from the build environment; night lights unverified in a browser.
 - Countries still live in the Zustand store (ADR-025 amendment); moving them into the registry is a Phase 4 prerequisite.
 
+## Spatial design transformation ✅ (2026-12-10, part of the Phase 3.V PR, pending review)
+Design in DESIGN.md, ARCHITECTURE.md §11 and ADR-039.
+- [x] Glass material, champagne accent and type scale as tokens, with opaque fallbacks
+- [x] Top bar with workspace switcher; contextual tool rail; floating panels aligned to one top line
+- [x] Layers panel with sections, friendly names, switches and details on demand
+- [x] Country inspector: flag, headline figures with dates and classes, silhouette, facts, recent events
+- [x] One bottom timeline for both clocks with Latest; map controls; immersive mode with optional rotation
+- [x] Globe: no country labels, distance-aware borders, gold selection with halo
+- [x] Compact sheets with peek, half and full detents, interactive drag and swipe to dismiss
+
+**Open items:**
+- Owner's device check of DEPLOYMENT.md items 30–35 (glass cost and look in Safari, sheets, map controls).
+- WebKit was not available in the build environment; no Safari behaviour is claimed.
+
 ## Phase 4: Economic Engine
 - Prerequisite: country entities move from the Zustand store into the entity registry (ADR-025 amendment)
 - Bilateral trade flows (relationships, time-bounded), network renderer (arcs), concentration metrics

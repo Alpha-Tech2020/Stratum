@@ -6,13 +6,6 @@ import {
   GeometryInstance,
   GroundPolylineGeometry,
   GroundPolylinePrimitive,
-  DistanceDisplayCondition,
-  HorizontalOrigin,
-  LabelCollection,
-  LabelStyle,
-  NearFarScalar,
-  VerticalOrigin,
-  type Label,
   PerInstanceColorAppearance,
   PolygonGeometry,
   PolygonHierarchy,
@@ -23,17 +16,16 @@ import {
 import type { EntityLayerData } from "../../data/client";
 import type { LayerManifest } from "../../data/types";
 import type { EntityLayerRenderer, StatusSink } from "./types";
-import { labelTier } from "../presentation";
+import { GLOBE_COLORS } from "../../design/tokens";
 
-/** Presentation of borders and labels (set by the visual mode; never data). */
+/**
+ * Presentation of borders (set by the visual mode; never data). Country names are not
+ * drawn on the globe: places are named by hover, search and the inspector (ADR-039).
+ */
 export interface PolygonStyle {
   stroke: string;
   alpha: number;
   fillAlpha: number;
-  labelColor: string;
-  labelAlpha: number;
-  /** Multiplier on the camera distance at which each label tier appears. */
-  labelReach: number;
 }
 
 type Ring = number[][];
@@ -48,7 +40,7 @@ export interface ThematicFill {
 
 const FILL_BASE = 0.05;
 const FILL_HOVER = 0.22;
-const FILL_SELECTED = 0.32;
+const FILL_SELECTED = 0.16;
 
 function ringToPositions(ring: Ring): Cartesian3[] {
   const coords = ring.length > 1 && ring[0]![0] === ring[ring.length - 1]![0] && ring[0]![1] === ring[ring.length - 1]![1]
@@ -105,10 +97,13 @@ export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
   private strokeColor: Color;
   private strokeAlpha = 0.7;
   private fillBase = FILL_BASE;
-  private readonly accent = Color.fromCssColorString("#8ad0e6");
-  private labels?: LabelCollection;
-  private labelRows: { label: Label; far: number }[] = [];
-  private labelStyle = { color: Color.fromCssColorString("#e9eef3"), alpha: 0.85, reach: 1 };
+  private readonly accent = Color.fromCssColorString(GLOBE_COLORS.accent);
+  /** Outer rings per entity (lon, lat pairs), for the selection glow and the inspector silhouette. */
+  private rings = new Map<string, Float64Array[]>();
+  /** Soft champagne halo under the selected country's border (one small primitive). */
+  private glow?: GroundPolylinePrimitive;
+  /** Border emphasis by camera distance: borders recede at planetary scale. */
+  private distanceFactor = 1;
   private ready = false;
   private visible = true;
   private thematic: { fill: ThematicFill; colors: Map<string, Color>; noData: Color } | null = null;
@@ -133,7 +128,6 @@ export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
     const borderInstances: GeometryInstance[] = [];
     let skipped = 0;
     const { features } = this.data.geometry;
-    this.buildLabels(viewer, this.data.entities);
     this.data = undefined; // geometry instances copy what they need
     for (const feature of features) {
       const eid = String(feature.id ?? (feature.properties as { entity_id?: string } | null)?.entity_id);
@@ -146,6 +140,9 @@ export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
           skipped++;
           return;
         }
+        const flat = new Float64Array(outer.length * 2);
+        outer.forEach((pt, i) => { flat[i * 2] = pt[0]!; flat[i * 2 + 1] = pt[1]!; });
+        this.rings.set(eid, [...(this.rings.get(eid) ?? []), flat]);
         try {
           const id = `${eid}|${pi}`;
           fillInstances.push(
@@ -206,62 +203,54 @@ export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
     onStatus(skipped ? "degraded" : "ready", skipped ? `${skipped} polygon parts could not be built` : undefined);
   }
 
-  /**
-   * Country names at their label points, disclosed progressively: the largest countries
-   * appear at planetary distance, smaller ones only as the camera descends, which keeps
-   * labels from piling up (Cesium has no label collision handling).
-   */
-  private buildLabels(viewer: Viewer, entities: EntityLayerData["entities"]) {
-    this.labels = viewer.scene.primitives.add(new LabelCollection()) as LabelCollection;
-    for (const e of entities) {
-      if (!e.label_point) continue;
-      const b = (e.focus_bbox ?? e.bbox) as number[] | undefined;
-      const area = b ? Math.abs((b[2]! - b[0]! + (b[2]! < b[0]! ? 360 : 0)) * (b[3]! - b[1]!)) : 0;
-      const { far } = labelTier(area);
-      const label = this.labels.add({
-        position: Cartesian3.fromDegrees(e.label_point[0], e.label_point[1]),
-        text: e.name,
-        font: "500 12px ui-sans-serif, -apple-system, system-ui, sans-serif",
-        style: LabelStyle.FILL_AND_OUTLINE,
-        outlineWidth: 3,
-        outlineColor: Color.fromCssColorString("#030508").withAlpha(0.85),
-        horizontalOrigin: HorizontalOrigin.CENTER,
-        verticalOrigin: VerticalOrigin.CENTER,
-        disableDepthTestDistance: 4.0e6,
-        translucencyByDistance: new NearFarScalar(far * 0.72, 1, far, 0),
-        id: `${e.id}|label`,
-      });
-      this.labelRows.push({ label, far });
-    }
-    this.styleLabels();
-  }
-
-  private styleLabels() {
-    const { color, alpha, reach } = this.labelStyle;
-    for (const { label, far } of this.labelRows) {
-      const f = far * reach;
-      label.fillColor = color.withAlpha(alpha);
-      label.distanceDisplayCondition = new DistanceDisplayCondition(0, f);
-      label.translucencyByDistance = new NearFarScalar(f * 0.72, 1, f, 0);
-    }
-    if (this.labels) this.labels.show = this.visible || this.thematic !== null;
-    this.viewer?.scene.requestRender();
-  }
-
-  /** Border, fill and label presentation for the current visual mode. */
+  /** Border and fill presentation for the current visual mode. */
   setStyle(style: PolygonStyle) {
     this.strokeColor = Color.fromCssColorString(style.stroke);
     this.strokeAlpha = style.alpha;
     this.fillBase = style.fillAlpha;
-    this.labelStyle = { color: Color.fromCssColorString(style.labelColor), alpha: style.labelAlpha, reach: style.labelReach };
-    this.styleLabels();
     this.applyAll();
+  }
+
+  /** Borders recede at planetary distance and firm up as the camera descends. */
+  setCameraHeight(h: number) {
+    const f = h > 1.6e7 ? 0.6 : h > 6e6 ? 0.8 : 1;
+    if (f === this.distanceFactor) return;
+    this.distanceFactor = f;
+    this.applyAll();
+  }
+
+  /** Outer rings of an entity's polygons as [lon, lat] pairs (largest first). */
+  outline(id: string): Float64Array[] | undefined {
+    const rs = this.rings.get(id);
+    return rs ? [...rs].sort((a, b) => b.length - a.length) : undefined;
+  }
+
+  private updateGlow() {
+    const v = this.viewer;
+    if (!v || v.isDestroyed()) return;
+    if (this.glow) {
+      v.scene.primitives.remove(this.glow);
+      this.glow = undefined;
+    }
+    const rs = this.selected && (this.visible || this.thematic) ? this.rings.get(this.selected) : undefined;
+    if (!rs?.length) return v.scene.requestRender();
+    const color = ColorGeometryInstanceAttribute.fromColor(this.accent.withAlpha(0.3));
+    const glow = new GroundPolylinePrimitive({
+      geometryInstances: rs.filter((r) => r.length >= 8).map((r) => new GeometryInstance({
+        geometry: new GroundPolylineGeometry({ positions: Cartesian3.fromDegreesArray(Array.from(r)), width: 5, arcType: ArcType.RHUMB }),
+        attributes: { color },
+      })),
+      appearance: new PolylineColorAppearance({ translucent: true }),
+      asynchronous: true,
+    });
+    this.glow = v.scene.primitives.add(glow) as GroundPolylinePrimitive;
+    whenReady(v, glow).catch(() => undefined);
   }
 
   entityIdFromPick(picked: unknown): string | null {
     const p = picked as { primitive?: unknown; id?: unknown } | undefined;
     if (!p || typeof p.id !== "string") return null;
-    if (p.primitive !== this.fill && p.primitive !== this.borders && !(this.labels && p.id.endsWith("|label"))) return null;
+    if (p.primitive !== this.fill && p.primitive !== this.borders) return null;
     return p.id.split("|")[0] ?? null;
   }
 
@@ -280,10 +269,10 @@ export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
             : cmp ?? this.strokeColor.withAlpha(Math.max(0.35, this.strokeAlpha * (this.visible ? o : 0.6)));
       return { fill: eid === this.hovered && data ? Color.lerp(fill, Color.WHITE.withAlpha(fill.alpha), 0.18, new Color()) : fill, stroke };
     }
-    if (eid === this.selected) return { fill: this.accent.withAlpha(FILL_SELECTED * Math.max(o, 0.4)), stroke: this.accent.withAlpha(Math.max(o, 0.6)) };
+    if (eid === this.selected) return { fill: this.accent.withAlpha(FILL_SELECTED * Math.max(o, 0.4)), stroke: this.accent.withAlpha(Math.max(o, 0.75)) };
     if (eid === this.hovered) return { fill: Color.WHITE.withAlpha(FILL_HOVER * Math.max(o, 0.4)), stroke: Color.WHITE.withAlpha(0.9 * Math.max(o, 0.5)) };
     if (cmp) return { fill: cmp.withAlpha(0.18 * Math.max(o, 0.5)), stroke: cmp };
-    return { fill: this.fillColor.withAlpha(this.fillBase * o), stroke: this.strokeColor.withAlpha(this.strokeAlpha * o) };
+    return { fill: this.fillColor.withAlpha(this.fillBase * o), stroke: this.strokeColor.withAlpha(this.strokeAlpha * this.distanceFactor * o) };
   }
 
   /** Recolour fills from data without rebuilding geometry (null restores the plain style). */
@@ -292,7 +281,7 @@ export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
       ? { fill, colors: new Map([...fill.colors].map(([id, c]) => [id, Color.fromCssColorString(c)])), noData: Color.fromCssColorString(fill.noData) }
       : null;
     this.applyShow();
-    this.styleLabels();
+    this.updateGlow();
     this.applyAll();
   }
 
@@ -339,6 +328,7 @@ export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
     const prev = [this.hovered, this.selected];
     this.hovered = hoveredId;
     this.selected = selectedId;
+    if (prev[1] !== selectedId) this.updateGlow();
     for (const id of new Set([...prev, hoveredId, selectedId])) this.apply(id);
     this.viewer?.scene.requestRender();
   }
@@ -346,7 +336,7 @@ export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
   setVisible(visible: boolean) {
     this.visible = visible;
     this.applyShow();
-    this.styleLabels();
+    this.updateGlow();
     this.applyAll();
   }
 
@@ -359,11 +349,11 @@ export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
     if (this.viewer && !this.viewer.isDestroyed()) {
       if (this.fill) this.viewer.scene.primitives.remove(this.fill);
       if (this.borders) this.viewer.scene.primitives.remove(this.borders);
-      if (this.labels) this.viewer.scene.primitives.remove(this.labels);
+      if (this.glow) this.viewer.scene.primitives.remove(this.glow);
       this.viewer.scene.requestRender();
     }
-    this.labels = undefined;
-    this.labelRows = [];
+    this.glow = undefined;
+    this.rings.clear();
     this.fill = undefined;
     this.borders = undefined;
     this.ready = false;
