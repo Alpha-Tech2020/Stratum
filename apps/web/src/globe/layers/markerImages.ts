@@ -1,3 +1,4 @@
+import { GLOBE_COLORS } from "../../design/tokens";
 import { clusterSize, markerSize, SHAPE_PATH, type MarkerSpec } from "../../intel/markers";
 
 /**
@@ -45,13 +46,18 @@ export function markerImage(spec: MarkerSpec): { image: HTMLCanvasElement; size:
     if (spec.state === "selected") {
       ctx.save();
       ctx.lineWidth = 6.5;
-      ctx.strokeStyle = "rgba(233,238,243,0.95)";
+      ctx.strokeStyle = GLOBE_COLORS.accent; // champagne: the selection colour (ADR-039)
       ctx.stroke(path);
       ctx.restore();
     }
     if (spec.hollow) {
       ctx.fillStyle = withAlpha(spec.color, 0.14);
       ctx.fill(path);
+      // dark keyline under the coloured outline: hollow (imprecise) markers stay legible
+      // over bright desert, snow and Landsat imagery (3.V.2)
+      ctx.lineWidth = 4.4;
+      ctx.strokeStyle = withAlpha(DARK, 0.7);
+      ctx.stroke(path);
       ctx.lineWidth = 2.6;
       ctx.strokeStyle = spec.color;
       ctx.stroke(path);

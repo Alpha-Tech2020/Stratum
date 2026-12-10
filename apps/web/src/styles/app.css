@@ -1145,3 +1145,6 @@ a { color: var(--accent-ink); }
 .sb-more::after { content: ""; position: absolute; inset: -8px; }
 /* the wordmark sits on the globe, not on glass: a soft shadow keeps it legible over bright imagery */
 .brand { text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55); }
+/* indicator opacity row aligns with the panel's text column (it ran edge to edge) */
+.layer-opacity.ind-opacity { margin: 2px var(--sp-5) var(--sp-2); }
+.layer-opacity.ind-opacity .lbl { width: 52px; color: var(--text-2); }
