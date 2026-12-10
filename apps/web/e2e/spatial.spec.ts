@@ -94,6 +94,21 @@ test("no country names on the globe by default; the selection is gold with a hal
   expect(outline.length).toBeGreaterThan(0);
 });
 
+test("a country is hoverable and selectable inside its borders, not only on them", async ({ page }) => {
+  await ready(page);
+  // Chad's interior, well away from any border; regression for fully transparent fills
+  // being skipped by Cesium's pick pass (only border lines could be picked).
+  await act(page, "const C = e.viewer.camera; C.setView({ destination: C.position.constructor.fromDegrees(18.6, 15.4, 5_000_000) }); e.viewer.scene.requestRender();");
+  await page.waitForTimeout(800);
+  const box = (await page.locator(".cesium-widget canvas").boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.move(x - 4, y - 4);
+  await page.mouse.move(x, y);
+  await expect.poll(() => page.evaluate(() => (window as unknown as Win).__stratum!.store.getState().hoveredId), { timeout: 20_000 }).toBe("adm0:ne:TCD");
+  await page.mouse.click(x, y);
+  await expect.poll(() => page.evaluate(() => (window as unknown as Win).__stratum!.store.getState().selectedId)).toBe("adm0:ne:TCD");
+});
+
 test("display settings: country names and lighting are presentation only", async ({ page }) => {
   await ready(page);
   await act(page, "s.setSelected('adm0:ne:UKR');");

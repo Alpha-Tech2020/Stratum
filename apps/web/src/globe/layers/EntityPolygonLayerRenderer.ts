@@ -49,6 +49,13 @@ export interface ThematicFill {
 const FILL_BASE = 0.05;
 const FILL_HOVER = 0.22;
 const FILL_SELECTED = 0.16;
+/**
+ * Lowest fill alpha drawn. Cesium's pick pass discards fully transparent fragments, so a
+ * fill of 0 (the Cinematic style) made countries hoverable and selectable only on their
+ * border lines (found in 3.V.2). 2/255 is invisible over imagery but keeps the whole
+ * country pickable.
+ */
+export const PICKABLE_ALPHA = 2 / 255;
 
 function ringToPositions(ring: Ring): Cartesian3[] {
   const coords = ring.length > 1 && ring[0]![0] === ring[ring.length - 1]![0] && ring[0]![1] === ring[ring.length - 1]![1]
@@ -324,7 +331,7 @@ export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
     if (eid === this.selected) return { fill: this.accent.withAlpha(FILL_SELECTED * Math.max(o, 0.4)), stroke: this.accent.withAlpha(Math.max(o, 0.75)) };
     if (eid === this.hovered) return { fill: Color.WHITE.withAlpha(FILL_HOVER * Math.max(o, 0.4)), stroke: Color.WHITE.withAlpha(0.9 * Math.max(o, 0.5)) };
     if (cmp) return { fill: cmp.withAlpha(0.18 * Math.max(o, 0.5)), stroke: cmp };
-    return { fill: this.fillColor.withAlpha(this.fillBase * o), stroke: this.strokeColor.withAlpha(this.strokeAlpha * this.distanceFactor * o) };
+    return { fill: this.fillColor.withAlpha(Math.max(PICKABLE_ALPHA, this.fillBase * o)), stroke: this.strokeColor.withAlpha(this.strokeAlpha * this.distanceFactor * o) };
   }
 
   /** Recolour fills from data without rebuilding geometry (null restores the plain style). */
