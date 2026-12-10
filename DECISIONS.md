@@ -288,6 +288,17 @@ a plain class loaded on demand, not Zustand state.
 **Consequences.** Unresolved codes are visible in records (`unresolved`) and manifests
 instead of being guessed. A wrong curated identifier fails the build (Wikidata labels
 are asserted).
+**Amendment (2026-12-10, Phase 3 correction 9): recorded deviation.** The registry
+covers actors, organisations and places, but *country* entities (`adm0:ne:*`) still
+live in the Zustand store's `entities` map, loaded with the country polygon layer, and
+ports and chokepoints join that map when their layers load. This departs from
+"registry separate from the store": country names, codes and parents are read from two
+places (`useRegistry().name()` falls back to the store). Moving countries into the
+registry touches selection, the choropleth, comparison and every inspector, so Phase
+3.V does not do it; it is listed in ROADMAP.md as a Phase 4 prerequisite. Until then,
+nothing new may put entity records in React state, and search reads ports and
+chokepoints from compact per-layer search indexes (ADR-037) instead of loading their
+layers into the store.
 
 ## ADR-026 Intelligence events: one versioned schema, columnar partitions (2026-12-09)
 **Decision.** `schema/intel-event.schema.json` (`intel-event/1.0`) is the single record
@@ -349,6 +360,13 @@ records whose schema is a flat object (`properties`, `required`,
 damaged records). The integrity tests damage a copy of the catalogue that leaves out the
 three largest layers; the committed catalogue is still checked in full.
 **Consequences.** `stratum-data validate` takes ~16 s for the full catalogue.
+**Amendment (2026-12-10, Phase 3 correction 6).** Equivalence is now a test, not a
+claim: `test_validation_equivalence.py` applies seeded mutations (wrong types, missing
+and extra properties, out-of-range values, bad enums and formats) to real GDELT, UCDP
+and USGS records and EIA observations and asserts that `records_schema_errors` and
+per-record validation flag exactly the same records. The same 686 cases are written to
+`schema/tests/validation-equivalence.json`, and `validation.equivalence.test.ts` checks
+that the browser's Ajv validators return the same verdicts as Python.
 
 ## ADR-031 Event window independent of the annual cursor (2026-12-09)
 **Context.** Phase 2 has one annual cursor (`time.year`) shared by indicators, profiles
@@ -400,3 +418,81 @@ with no invented capacity or ranking.
 crosswalk adds reviewed codes where Natural Earth leaves FIPS blank (Norway, Israel,
 Palestine, South Sudan), following the WDI `XKX` precedent (ADR-025); units with no FIPS
 code of their own stay unmatched.
+
+## ADR-034 Design system and the amended UI convention (2026-12-10)
+**Context.** Phase 3.V asks for a premium, restrained visual identity. Earlier phases
+used ad-hoc values in one stylesheet and the rule "square corners, no gradients, glows
+or decorative animation".
+**Decision.** `apps/web/src/styles/tokens.css` is the single source of colours
+(obsidian and graphite surfaces, ice-blue accent, teal for the time cursor; amber, red
+and green only for meaning), type sizes and weights, a 4 px spacing scale, radii,
+elevation, motion durations and easings, z-index layers and layout sizes;
+`src/design/tokens.ts` mirrors what TypeScript needs. The convention is amended, not
+dropped: data surfaces (tables, charts, layer rows, choropleth ramps) stay square;
+controls get a 3 px radius and floating surfaces 6–10 px; floating surfaces over the
+globe may use a soft shadow and backdrop blur. Still no gradients, glows or decorative
+animation. Motion is functional only (transform and opacity; 140/220/340/440 ms), is
+zero under `prefers-reduced-motion` or the user's Display choice, and never blocks
+input. Icons come from Lucide (ISC), imported only through `ui/icons.tsx`. Numbers use
+tabular figures.
+**Consequences.** Restyling is a token change. Component rules written before the
+tokens use aliases (`--panel`, `--line`, `--muted`) that point at tokens.
+
+## ADR-035 Visual modes and graphics quality are presentation only (2026-12-10)
+**Decision.** Three visual modes (Cinematic, Analytical, Night) and three graphics
+levels (Performance, Balanced, High) are tables in `globe/presentation.ts` applied by
+`GlobeEngine.applyPresentation()`. A mode changes imagery grading, sun lighting,
+atmosphere, fog, stars, border and label styling and night lights (NASA Black Marble
+2016: always in Night mode; in Cinematic only on the night side and only if the user
+turns them on, so no optional remote layer loads by default); it never changes which layers the user has on,
+the selection, the annual cursor or the event window. Quality sets the resolution cap,
+FXAA or MSAA, terrain/imagery screen-space error and per-fragment atmosphere. Both are
+the user's choice, stored locally (`stratum.display.v1`); STRATUM never switches quality
+by itself. Sun lighting uses the time the page was opened (frozen; "Update to now" in
+Display) and the interface says the imagery is a composite, not live. Terrain stays
+off: there is no free, keyless terrain service that meets the licence rules without
+Cesium ion.
+**Consequences.** Night lights add one optional remote layer (`nasa-black-marble`,
+NASA GIBS, unverified from the build environment, failing to the darkened basemap).
+Frame rates measured in CI are SwiftShader numbers and say nothing about a device's GPU.
+
+## ADR-036 Event markers: shape for evidence, fill for precision, colour for category (2026-12-10)
+**Context.** ADR-032 drew every event as a dot coloured by category, so evidence status
+was invisible on the globe and approximate locations looked exact.
+**Decision.** One vocabulary in `intel/markers.ts`, used by the renderer and the legend:
+shape = evidence status (documented circle, preliminary diamond, reported triangle,
+disputed square, inferred hexagon); filled = place known, hollow ring = only an area is
+known; colour = category. Size encodes state (hover, selected) and, for clusters, the
+record count on a capped logarithmic scale; it never encodes fatalities or severity.
+Clusters show their category mix as a ring with the count inside; overlapping clusters
+merge (`declutter`) and the selected event is drawn apart from clusters, so labels
+never overprint (defect D4). Country-level records stay count boxes, never points.
+**Consequences.** The globe distinguishes a preliminary UCDP candidate from a GDELT
+report without colour. A legend (`EventLegend`) appears whenever an event layer is shown.
+
+## ADR-037 Compact search metadata for infrastructure (2026-12-10)
+**Context.** Ports and chokepoints could be found only after their layers were shown.
+**Decision.** Infrastructure pipelines also write `search.json` (`search-index` schema:
+id, name, category, lon, lat, parent) listed as `encoding.search_path` and as a
+manifest artefact with role `search`; the integrity check requires each row to repeat
+its entity's fields exactly. The browser loads these indexes on first use of search
+(22 KB gzip for ports) and shows grouped results; choosing one shows the layer and
+selects the record when it arrives. This is search metadata, not a second entity
+registry (see the ADR-025 amendment).
+**Consequences.** Search finds Rotterdam or the Strait of Hormuz with every layer off.
+
+## ADR-038 Shell: workspaces, sheets and panel-aware framing (2026-12-10)
+**Decision.** Wide layouts keep docked panels (the canvas narrows, so framing is
+automatic). Compact layouts (portrait tablets, narrow windows) use bottom sheets with
+half and full detents for both workspaces and the inspector; the search strip stays
+above every sheet (defect D1) and imagery credits get their own row between the stage
+and the status bar (defect D3). The Analysis, Intelligence and Investigate workspaces
+stay mounted once opened, so switching keeps filters, scroll positions and tabs.
+Floating UI that covers the canvas (search, timeline, sheets) is measured and passed to
+`GlobeEngine.setInsets`; automated flights frame selections in the visible part and are
+retargeted when a sheet opens. Any pointer, wheel or touch input on the globe cancels an
+automated flight. Flight time adapts to distance (0.6–2.8 s), north stays up, and
+reduced motion makes flights instant.
+**Consequences.** The compact layout no longer covers search with a panel; Escape
+closes the selection, then the comparison, then the workspace.
+

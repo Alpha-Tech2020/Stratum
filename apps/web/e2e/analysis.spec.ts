@@ -186,9 +186,13 @@ test("seismic: cached snapshot loads by decade and an event can be inspected", a
     .toBeLessThan(2_600_000);
   await page.waitForTimeout(500);
   const box = (await page.getByTestId("globe").boundingBox())!;
-  // the epicentre is at the centre of the view; a slow software renderer may need a second pick
+  // Panel-aware framing (ADR-038): the epicentre is at the centre of the part of the view
+  // not covered by floating UI (search, timeline); a slow software renderer may need a second pick.
+  const ins = await page.evaluate(() => (window as unknown as Win).__stratum!.engine.getInsets());
+  const cx = box.x + ins.left + (box.width - ins.left - ins.right) / 2;
+  const cy = box.y + ins.top + (box.height - ins.top - ins.bottom) / 2;
   await expect.poll(async () => {
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.click(cx, cy);
     return (await store(page)).selectedEvent;
   }, { timeout: 60_000, intervals: [1500, 3000] }).toBe("official20110311054624120_30");
   const insp = page.getByRole("complementary", { name: "Inspector" });

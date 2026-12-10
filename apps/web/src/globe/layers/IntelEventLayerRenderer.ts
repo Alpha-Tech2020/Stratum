@@ -1,12 +1,11 @@
-import {
-  Cartesian2, Cartesian3, Color, HorizontalOrigin, LabelCollection, LabelStyle, NearFarScalar, PointPrimitiveCollection,
-  VerticalOrigin, type Viewer,
-} from "cesium";
+import { BillboardCollection, Cartesian2, Cartesian3, Color, NearFarScalar, type Viewer } from "cesium";
 import type { IntelEvent, LayerManifest } from "../../data/types";
 import { cellDegrees, clusterPoints } from "../../intel/cluster";
 import type { IntelEventStore } from "../../intel/eventStore";
-import { AREA_PRECISIONS, categoryColor, matchesIntel } from "../../intel/filter";
+import { categoryColor, matchesIntel } from "../../intel/filter";
+import { composition, countryBoxOffset, declutter, EVIDENCE_SHAPE, isAreaPrecision } from "../../intel/markers";
 import { extentWindow, latestWindow, windowInterval, type TimeWindow } from "../../intel/time";
+import { clusterImage, countryBoxImage, markerImage } from "./markerImages";
 import type { AnalysisRenderer, AnalysisSync, IntelLayerRenderer, IntelPick, StatusSink } from "./types";
 import type { LayerStatus } from "../../state/store";
 
@@ -23,22 +22,25 @@ type PickId =
   | { k: "c"; members: number[]; bbox: [number, number, number, number] }
   | { k: "n"; countryId: string; count: number };
 
-const DARK = Color.fromCssColorString("#05070a");
-const NEUTRAL = Color.fromCssColorString("#cdd5dd");
+/** Markers grow a little when close and shrink a little at planetary scale (never by data). */
+const SCALE_BY_DISTANCE = new NearFarScalar(1.0e6, 1.1, 2.4e7, 0.78);
 
 /**
- * Intelligence events from one dataset (one layer) as GPU-batched primitives.
+ * Intelligence events from one dataset (one layer) as one GPU-batched billboard collection.
+ * Marker vocabulary (intel/markers.ts, ADR-036): shape = evidence status, colour =
+ * category, filled = a place is known, hollow = only an area is known.
  *
  * Geographic uncertainty is explicit:
- * - exact / near / settlement precision: filled point in the category colour;
- * - district, province, approximate area, international waters: hollow ring (only an
+ * - exact / near / settlement precision: filled marker in the category colour;
+ * - district, province, approximate area, international waters: hollow marker (only an
  *   area is known; the point is representative);
  * - country-level records: not drawn as points at all, but counted in a box at the
  *   country's label point;
  * - records without any location are listed in the feed only.
  *
- * Points are grid-clustered by camera height; a cluster shows how many records are drawn
- * there in a neutral colour, never a severity. Data comes from IntelEventStore (shared
+ * Points are grid-clustered by camera height, then clusters closer than half a cell are
+ * merged so counts never overlap (D4). A cluster shows how many records are drawn there and
+ * their category mix as a ring, never a severity. Data comes from IntelEventStore (shared
  * with the feed), so the globe and the feed always show the same filtered records.
  */
 /**
@@ -55,8 +57,7 @@ export class IntelEventLayerRenderer implements AnalysisRenderer, IntelLayerRend
   /** Rebuilt from the shared store in milliseconds; free GPU memory while hidden. */
   readonly releaseWhenHidden = true;
   private viewer?: Viewer;
-  private points?: PointPrimitiveCollection;
-  private labels?: LabelCollection;
+  private marks?: BillboardCollection;
   private shownEvents: IntelEvent[] = [];
   private opacity: number;
   private visible = true;
@@ -92,8 +93,7 @@ export class IntelEventLayerRenderer implements AnalysisRenderer, IntelLayerRend
     if (w) await this.deps.store.ensure(this.manifest, w, signal);
     signal?.throwIfAborted();
     if (this.destroyed) return;
-    this.points = viewer.scene.primitives.add(new PointPrimitiveCollection()) as PointPrimitiveCollection;
-    this.labels = viewer.scene.primitives.add(new LabelCollection()) as LabelCollection;
+    this.marks = viewer.scene.primitives.add(new BillboardCollection({ scene: viewer.scene })) as BillboardCollection;
     this.height = this.deps.cameraHeight();
     this.redraw(true);
   }
@@ -125,7 +125,7 @@ export class IntelEventLayerRenderer implements AnalysisRenderer, IntelLayerRend
   }
 
   private redraw(force: boolean) {
-    if (!this.points || !this.labels || this.destroyed) return;
+    if (!this.marks || this.destroyed) return;
     const s = this.last ?? this.deps.state();
     const w = this.window();
     const iv = w ? windowInterval(w) : null;
@@ -136,8 +136,7 @@ export class IntelEventLayerRenderer implements AnalysisRenderer, IntelLayerRend
     this.drawnKey = key;
     const events = this.deps.store.events(this.manifest.id).filter((e) => matchesIntel(e, s.intelFilter, iv));
     this.shownEvents = events;
-    this.points.removeAll();
-    this.labels.removeAll();
+    this.marks.removeAll();
     this.ids = new WeakSet();
     if (!this.visible) {
       this.viewer?.scene.requestRender();
@@ -156,61 +155,66 @@ export class IntelEventLayerRenderer implements AnalysisRenderer, IntelLayerRend
       } else if (e.location.point) located.push({ lon: e.location.point[0], lat: e.location.point[1], idx: i });
       else sum.unplaced++;
     });
-    const selected = new Set([s.selectedIntelId, s.hoveredIntelId].filter(Boolean));
-    for (const c of clusterPoints(located, this.cell)) {
+    const selectedId = s.selectedIntelId;
+    const hoveredId = s.hoveredIntelId;
+    // The selected record is drawn on its own, outside any cluster, so it is never hidden or overlapped.
+    const free = located.filter((p) => events[p.idx]!.id !== selectedId);
+    const sel = located.find((p) => events[p.idx]!.id === selectedId);
+    const minDeg = this.cell * 0.5;
+    const clusters = declutter(clusterPoints(free, this.cell), minDeg);
+    for (const c of clusters) {
       if (c.members.length === 1) {
-        this.addEvent(events[c.members[0]!]!, c.members[0]!, a, selected.has(events[c.members[0]!]!.id));
+        const i = c.members[0]!;
+        this.addEvent(events[i]!, i, a, events[i]!.id === hoveredId ? "hover" : "normal");
         continue;
       }
       const n = c.members.length;
       sum.clusters++;
-      const pos = Cartesian3.fromDegrees(c.lon, c.lat, LIFT);
-      const id: PickId = { k: "c", members: c.members, bbox: c.bbox };
-      this.ids.add(id);
-      this.points.add({
-        position: pos, pixelSize: Math.min(26, 12 + 3 * Math.log10(n)), color: NEUTRAL.withAlpha(0.18 * a),
-        outlineColor: NEUTRAL.withAlpha(0.85 * a), outlineWidth: 1.5, disableDepthTestDistance: NO_DEPTH_WITHIN, id,
-      });
-      this.labels.add({
-        position: pos, text: String(n), font: "11px ui-monospace, Menlo, monospace", fillColor: Color.WHITE.withAlpha(a),
-        style: LabelStyle.FILL, horizontalOrigin: HorizontalOrigin.CENTER, verticalOrigin: VerticalOrigin.CENTER,
-        disableDepthTestDistance: NO_DEPTH_WITHIN, id,
-      });
-      // Keep the selected record visible even inside a cluster.
-      for (const m of c.members) if (selected.has(events[m]!.id)) this.addEvent(events[m]!, m, a, true);
+      const parts = composition(c.members.map((m) => events[m]!.category)).map((p) => ({ color: categoryColor(p.category), fraction: p.fraction }));
+      const near = sel ? Math.hypot(sel.lon - c.lon, sel.lat - c.lat) < minDeg : false;
+      const { image, size } = clusterImage(n, parts, false);
+      this.marks.add({
+        position: Cartesian3.fromDegrees(c.lon, c.lat, LIFT), image, width: size, height: size,
+        // A selected record inside this cluster's footprint is drawn at its own position; the count moves aside.
+        pixelOffset: near ? new Cartesian2(0, -size * 0.9) : undefined,
+        scaleByDistance: SCALE_BY_DISTANCE, disableDepthTestDistance: NO_DEPTH_WITHIN,
+        id: this.track({ k: "c", members: c.members, bbox: c.bbox }),
+      }).color = this.alpha(a);
     }
+    if (sel) this.addEvent(events[sel.idx]!, sel.idx, a, "selected");
     for (const [countryId, count] of byCountry) {
       const p = this.deps.entityPoint(countryId)!;
       sum.countryMarkers++;
       sum.countryRecords += count;
-      this.labels.add({
-        position: Cartesian3.fromDegrees(p[0], p[1], LIFT), text: `${count}`, font: "11px ui-monospace, Menlo, monospace",
-        fillColor: NEUTRAL.withAlpha(a), showBackground: true, backgroundColor: DARK.withAlpha(0.8 * a),
-        backgroundPadding: new Cartesian2(5, 3), horizontalOrigin: HorizontalOrigin.CENTER, verticalOrigin: VerticalOrigin.CENTER,
-        pixelOffset: new Cartesian2(0, 14), disableDepthTestDistance: NO_DEPTH_WITHIN,
-        translucencyByDistance: new NearFarScalar(1.5e6, 1, 3.0e7, 0.85),
+      const { image, width, height } = countryBoxImage(count);
+      this.marks.add({
+        position: Cartesian3.fromDegrees(p[0], p[1], LIFT), image, width, height,
+        pixelOffset: new Cartesian2(0, countryBoxOffset({ lon: p[0], lat: p[1] }, clusters, minDeg)),
+        translucencyByDistance: new NearFarScalar(1.5e6, 1, 3.0e7, 0.85), disableDepthTestDistance: NO_DEPTH_WITHIN,
         id: this.track({ k: "n", countryId, count }),
-      });
+      }).color = this.alpha(a);
     }
     this.reportStatus();
     this.viewer?.scene.requestRender();
   }
 
-  private addEvent(e: IntelEvent, i: number, a: number, highlighted: boolean) {
-    const color = Color.fromCssColorString(categoryColor(e.category));
-    const area = AREA_PRECISIONS.has(e.location.precision);
-    if (area) this.summary.rings++;
+  private alpha(a: number) {
+    return new Color(1, 1, 1, a);
+  }
+
+  private addEvent(e: IntelEvent, i: number, a: number, state: "normal" | "hover" | "selected") {
+    const hollow = isAreaPrecision(e.location.precision);
+    if (hollow) this.summary.rings++;
     else this.summary.points++;
-    const id = this.track({ k: "e", i });
-    this.points!.add({
+    const { image, size } = markerImage({ shape: EVIDENCE_SHAPE[e.evidence_status] ?? "circle", color: categoryColor(e.category), hollow, state });
+    this.marks!.add({
       position: Cartesian3.fromDegrees(e.location.point![0], e.location.point![1], LIFT),
-      pixelSize: area ? 13 : 7,
-      color: area ? color.withAlpha(0.08 * a) : color.withAlpha(0.9 * a),
-      outlineColor: highlighted ? Color.WHITE : area ? color.withAlpha(0.9 * a) : DARK.withAlpha(0.8 * a),
-      outlineWidth: highlighted ? 2.5 : area ? 1.5 : 1,
-      disableDepthTestDistance: NO_DEPTH_WITHIN,
-      id,
-    });
+      image, width: size, height: size,
+      scaleByDistance: SCALE_BY_DISTANCE,
+      disableDepthTestDistance: state === "selected" ? Number.POSITIVE_INFINITY : NO_DEPTH_WITHIN,
+      eyeOffset: state === "normal" ? undefined : new Cartesian3(0, 0, -10),
+      id: this.track({ k: "e", i }),
+    }).color = this.alpha(a);
   }
 
   private track(id: PickId): PickId {
@@ -247,12 +251,10 @@ export class IntelEventLayerRenderer implements AnalysisRenderer, IntelLayerRend
     if (this.destroyed) return;
     this.destroyed = true;
     if (this.viewer && !this.viewer.isDestroyed()) {
-      if (this.points) this.viewer.scene.primitives.remove(this.points);
-      if (this.labels) this.viewer.scene.primitives.remove(this.labels);
+      if (this.marks) this.viewer.scene.primitives.remove(this.marks);
       this.viewer.scene.requestRender();
     }
-    this.points = undefined;
-    this.labels = undefined;
+    this.marks = undefined;
     this.shownEvents = [];
     this.onStatus = undefined;
   }

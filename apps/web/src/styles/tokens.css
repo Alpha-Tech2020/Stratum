@@ -1,0 +1,160 @@
+/*
+ * STRATUM design tokens (Phase 3.V, ADR-034).
+ *
+ * The single source of visual values. Components use these custom properties only; no
+ * raw colours, durations or z-indices appear elsewhere in the stylesheets, except the
+ * few documented in app.css next to the rule that needs them. TypeScript reads motion
+ * and breakpoint values from src/design/tokens.ts, which mirrors this file.
+ *
+ * Palette: obsidian and graphite surfaces, ice-blue and teal accents. Amber, red and
+ * green are reserved for meaning (estimate, error, success/live); they are never used
+ * decoratively. Contrast: text-1 to text-3 meet WCAG AA (≥4.5:1) on every surface;
+ * text-4 is for disabled controls and separators only.
+ */
+:root {
+  color-scheme: dark;
+
+  /* ---- background and surfaces ---- */
+  --space: #030508;            /* behind the globe */
+  --bg: #05070b;               /* application base */
+  --surface-1: #0a0e14;        /* docked panels, status bar, rail */
+  --surface-2: #0f141c;        /* cards, inputs, segmented controls */
+  --surface-3: #151b25;        /* hover, pressed, elevated rows */
+  --surface-4: #1c2430;        /* selected rows, active chips */
+  --surface-float: rgba(10, 14, 20, 0.86);   /* floating over the globe */
+  --surface-float-solid: rgba(10, 14, 20, 0.97); /* floating, no backdrop blur available */
+  --scrim: rgba(3, 5, 8, 0.55);
+
+  /* ---- borders ---- */
+  --border-1: rgba(160, 182, 206, 0.09);   /* hairlines inside panels */
+  --border-2: rgba(160, 182, 206, 0.16);   /* control outlines, panel edges */
+  --border-3: rgba(160, 182, 206, 0.28);   /* hover, focus ring base */
+
+  /* ---- text ---- */
+  --text-1: #e9eef3;    /* primary: titles, values */
+  --text-body: #d3dbe2; /* body text in panels */
+  --text-2: #b4bec9;    /* secondary: body, labels */
+  --text-3: #87929e;    /* muted: captions, metadata (5.6:1 on surface-1) */
+  --text-4: #56606b;    /* disabled, separators (decorative only) */
+  --text-on-accent: #04121a;
+
+  /* ---- accents ---- */
+  --accent: #8ad0e6;           /* ice blue: selection, focus, primary actions */
+  --accent-strong: #b5e4f2;
+  --accent-soft: rgba(138, 208, 230, 0.13);
+  --accent-line: rgba(138, 208, 230, 0.45);
+  --teal: #5ec4b4;             /* secondary accent: temporal cursor, live-data affordances */
+  --teal-soft: rgba(94, 196, 180, 0.14);
+
+  /* ---- semantic (meaning only) ---- */
+  --ok: #72c495;
+  --warn: #e2b462;    /* amber: estimates, partial loads, staleness */
+  --err: #e47f6c;     /* red: failures */
+  --ok-soft: rgba(114, 196, 149, 0.12);
+  --warn-soft: rgba(226, 180, 98, 0.12);
+  --err-soft: rgba(228, 127, 108, 0.12);
+
+  /* ---- data classes (schema: observed, estimated, reference, simulated) ---- */
+  --c-observed: #8ad0e6;
+  --c-estimated: #e2b462;
+  --c-reference: #a7b1bd;
+  --c-simulated: #b99ddc;
+
+  /* ---- evidence status (shape carries the distinction; colour is secondary) ---- */
+  --ev-documented: #dfe6ec;
+  --ev-preliminary: #c9d3dc;
+  --ev-reported: #a7b1bd;
+
+  /* ---- typography ---- */
+  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fs-2xs: 10px;   /* eyebrows, axis ticks */
+  --fs-xs: 11px;    /* metadata, notes */
+  --fs-sm: 12px;    /* body (dense) */
+  --fs-md: 13px;    /* body (touch), inputs */
+  --fs-lg: 15px;    /* emphasised values */
+  --fs-xl: 19px;    /* inspector titles */
+  --fs-2xl: 24px;   /* hero values */
+  --lh-tight: 1.2;
+  --lh-body: 1.45;
+  --tracking-eyebrow: 0.09em;
+
+  /* ---- spacing (4 px grid) ---- */
+  --sp-0: 2px;
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* ---- radii: data elements stay square; controls and floating surfaces are softened ---- */
+  --r-0: 0;
+  --r-1: 3px;     /* chips, tags, inputs, buttons */
+  --r-2: 6px;     /* cards, menus, floating controls */
+  --r-3: 10px;    /* floating panels, sheets */
+  --r-pill: 999px;
+
+  /* ---- elevation ---- */
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  --shadow-2: 0 6px 18px rgba(0, 0, 0, 0.38), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  --shadow-3: 0 18px 48px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+  --blur-float: 14px;   /* backdrop blur: only small floating surfaces (search, legend, menus) */
+
+  /* ---- motion ---- */
+  --dur-instant: 90ms;   /* press feedback */
+  --dur-1: 140ms;        /* small feedback: hover, toggles */
+  --dur-2: 220ms;        /* standard: tabs, menus, sections */
+  --dur-3: 340ms;        /* panels, sheets */
+  --dur-4: 440ms;        /* workspace changes, splash */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);        /* entering: fast start, soft landing */
+  --ease-in: cubic-bezier(0.55, 0, 0.75, 0.2);       /* leaving */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);     /* moving between two states */
+  --ease-spring: cubic-bezier(0.32, 1.25, 0.6, 1);   /* sheet snap: one small overshoot */
+
+  /* ---- layering ---- */
+  --z-globe: 0;
+  --z-overlay: 10;    /* legend, event legend, timeline */
+  --z-panel: 20;      /* docked panels, rail */
+  --z-sheet: 30;      /* compact sheets */
+  --z-search: 40;     /* search and its results stay above panels (defect D1) */
+  --z-tooltip: 50;
+  --z-toast: 60;
+  --z-splash: 70;
+
+  /* ---- layout ---- */
+  --rail-w: 52px;
+  --left-w: 316px;
+  --right-w: 360px;
+  --status-h: 28px;
+  --search-h: 36px;
+  --touch-min: 44px;
+}
+
+/* Touch screens: larger targets and type (Apple HIG minimum 44 pt). */
+@media (pointer: coarse) {
+  :root {
+    --rail-w: 60px;
+    --status-h: 36px;
+    --search-h: 46px;
+  }
+}
+
+@media (max-width: 1280px) {
+  :root { --left-w: 300px; --right-w: 340px; }
+}
+
+/* Reduced motion: the system preference, or the user's choice in Display (data-motion). */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) {
+    --dur-instant: 0ms; --dur-1: 0ms; --dur-2: 0ms; --dur-3: 0ms; --dur-4: 0ms;
+  }
+}
+:root[data-motion="reduce"] {
+  --dur-instant: 0ms; --dur-1: 0ms; --dur-2: 0ms; --dur-3: 0ms; --dur-4: 0ms;
+}

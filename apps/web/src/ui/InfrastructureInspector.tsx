@@ -16,7 +16,7 @@ const LABELS: Record<string, string> = {
   eia_name: "Name in EIA table", coordinate_source: "Coordinates from",
 };
 const humanKey = (k: string) => LABELS[k] ?? k.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
-const HIDDEN = new Set(["category"]);
+const HIDDEN = new Set(["category", "country_method"]);
 
 /**
  * Inspector for an infrastructure asset (port, chokepoint). Shows what the source
@@ -65,6 +65,12 @@ export function InfrastructureInspector({ entity }: { entity: GeoEntity }) {
                   {parents.length
                     ? parents.map((p) => <button key={p} className="link-btn" onClick={() => setSelected(p)}>{registry.name(p)}</button>)
                     : category === "port" ? "Not attributed (outside every Natural Earth country polygon)" : "Shared waterway: not attributed to a country"}
+                  {parents.length > 0 && a.country_inferred === true && (
+                    <span className="inferred" title="Not stated by the source: STRATUM assigned the country from the port's location" data-testid="country-inferred">inferred</span>
+                  )}
+                  {parents.length > 0 && a.country_inferred === true && (
+                    <span className="dd-note">Natural Earth does not give a port's country. STRATUM assigned it from the port's location (method: {String(a.country_method ?? "not recorded")}); near borders, coasts, enclaves or disputed areas this can be wrong.</span>
+                  )}
                 </td>
               </tr>
               {Object.entries(entity.identifiers ?? {}).map(([k, v]) => (
@@ -73,11 +79,27 @@ export function InfrastructureInspector({ entity }: { entity: GeoEntity }) {
                   <td className="mono">{k === "wikidata" ? <a href={`https://www.wikidata.org/wiki/${v}`} target="_blank" rel="noreferrer">{v}</a> : String(v)}</td>
                 </tr>
               ))}
-              {Object.entries(a).filter(([k, v]) => !HIDDEN.has(k) && (typeof v === "string" || typeof v === "number")).map(([k, v]) => (
+              {Object.entries(a).filter(([k, v]) => !HIDDEN.has(k) && !(k === "note" && Array.isArray(a.components)) && (typeof v === "string" || typeof v === "number")).map(([k, v]) => (
                 <tr key={k}><th>{humanKey(k)}</th><td className={typeof v === "number" ? "mono" : ""}>{String(v)}</td></tr>
               ))}
             </tbody>
           </table>
+          {Array.isArray(a.components) && (
+            <div className="components" data-testid="infra-components">
+              <p className="caveat"><b>Combined source row.</b> {String(a.note ?? "")}</p>
+              <table className="kv">
+                <caption>Components of this row</caption>
+                <tbody>
+                  {(a.components as Record<string, string>[]).map((c) => (
+                    <tr key={c.name}>
+                      <th>{c.name}{c.wikidata && <> <a className="mono" href={`https://www.wikidata.org/wiki/${c.wikidata}`} target="_blank" rel="noreferrer">{c.wikidata}</a></>}</th>
+                      <td>On the globe: {c.drawn}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
           {category === "port" && (
             <p className="note">Natural Earth gives a port's name and location only. STRATUM has no capacity, throughput or traffic data for ports and does not rank them. Scale rank is Natural Earth's map-display priority, not a measure of size or importance.</p>
           )}

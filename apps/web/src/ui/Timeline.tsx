@@ -2,6 +2,7 @@ import { PLAYBACK_SPEEDS, stepYear } from "../analysis/time";
 import { useSeries } from "../data/runtime";
 import { INDICATOR_LAYER, useStratum } from "../state/store";
 import { useTemporalSources } from "./temporal";
+import { IconNext, IconPause, IconPlay, IconPrev } from "./icons";
 
 /**
  * Time cursor: one shared year for the globe, legend, inspector and comparison. Steps
@@ -33,24 +34,24 @@ export function Timeline() {
   return (
     <section className="timeline" aria-label="Timeline" data-testid="timeline">
       <div className="tl-head">
-        <span>Time</span>
+        <span>Annual time</span>
         {years.length ? (
           <>
             <div className="tl-controls">
-              <button onClick={() => prev !== null && setYear(prev)} disabled={prev === null} aria-label="Previous observation year">‹ Prev</button>
+              <button onClick={() => prev !== null && setYear(prev)} disabled={prev === null} aria-label="Previous observation year"><IconPrev /> Prev</button>
               <span className="tl-year mono" data-testid="timeline-year">{year ?? "—"}</span>
-              <button onClick={() => next !== null && setYear(next)} disabled={next === null} aria-label="Next observation year">Next ›</button>
+              <button onClick={() => next !== null && setYear(next)} disabled={next === null} aria-label="Next observation year">Next <IconNext /></button>
               <button className={time.playing ? "on" : ""} onClick={() => {
                 if (!time.playing && next === null && min !== undefined) setYear(min);
                 setPlaying(!time.playing);
               }} aria-pressed={time.playing} data-testid="play">
-                {time.playing ? "Pause" : "Play"}
+                {time.playing ? <><IconPause /> Pause</> : <><IconPlay /> Play</>}
               </button>
               <select value={time.speed} onChange={(e) => setSpeed(Number(e.target.value))} aria-label="Playback speed">
                 {PLAYBACK_SPEEDS.map((s, i) => <option key={s.label} value={i}>{s.label}</option>)}
               </select>
             </div>
-            <span className="tl-hint">Annual observations: each step is one calendar year, not a continuous measurement.</span>
+            <span className="tl-hint">Annual observations: each step is one calendar year, not a continuous measurement. Event datasets use their own window (Intelligence panel), not this year.</span>
           </>
         ) : (
           <span className="tl-hint">Select an indicator or a cached event layer (Analysis panel) to use the time cursor.</span>

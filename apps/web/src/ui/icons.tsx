@@ -1,37 +1,51 @@
-const base = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
+/**
+ * Icons: Lucide (ISC licence), one stroke weight and size scale across the app. Components
+ * import from here, never from lucide-react directly, so the set stays consistent.
+ */
+import {
+  Activity, Anchor, BookOpen, ChartLine, ChevronDown, ChevronRight, CircleAlert, Clock, Crosshair, Expand, Globe, Info, Layers,
+  LibraryBig, ListFilter, LoaderCircle, Moon, Pause, Play, Radar, ScanSearch, Search, Settings2, SkipBack, SkipForward, Sun,
+  Telescope, Waypoints, X, type LucideProps,
+} from "lucide-react";
 
-export const IconLayers = () => (
-  <svg {...base}><path d="M12 3 3 8l9 5 9-5-9-5Z" /><path d="m3 13 9 5 9-5" /></svg>
-);
-export const IconSources = () => (
-  <svg {...base}><path d="M6 3h9l3 3v15H6z" /><path d="M9 10h6M9 14h6M9 18h4" /></svg>
-);
-export const IconSearch = () => (
-  <svg {...base}><circle cx="11" cy="11" r="6" /><path d="m20 20-4.5-4.5" /></svg>
-);
-export const IconGlobe = () => (
-  <svg {...base}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z" /></svg>
-);
-export const IconClose = () => (
-  <svg {...base} width={14} height={14}><path d="M6 6l12 12M18 6 6 18" /></svg>
-);
+const STROKE = 1.6;
+const mk = (C: React.ComponentType<LucideProps>, size = 18) =>
+  function Icon(p: LucideProps) {
+    return <C size={size} strokeWidth={STROKE} aria-hidden {...p} />;
+  };
+
+export const IconLayers = mk(Layers);
+export const IconChart = mk(ChartLine);
+export const IconIntel = mk(Radar);
+export const IconInvestigate = mk(ScanSearch);
+export const IconCatalogue = mk(LibraryBig);
+export const IconSources = mk(BookOpen);
+export const IconSearch = mk(Search);
+export const IconGlobe = mk(Globe);
+export const IconDisplay = mk(Settings2);
+export const IconClose = mk(X, 16);
+export const IconFrame = mk(Crosshair, 15);
+export const IconExtent = mk(Expand, 15);
+export const IconPlay = mk(Play, 14);
+export const IconPause = mk(Pause, 14);
+export const IconPrev = mk(SkipBack, 14);
+export const IconNext = mk(SkipForward, 14);
+export const IconClock = mk(Clock, 14);
+export const IconPort = mk(Anchor, 15);
+export const IconRoute = mk(Waypoints, 15);
+export const IconInfo = mk(Info, 14);
+export const IconAlert = mk(CircleAlert, 14);
+export const IconFilter = mk(ListFilter, 14);
+export const IconActivity = mk(Activity, 14);
+export const IconSun = mk(Sun, 15);
+export const IconMoon = mk(Moon, 15);
+export const IconTelescope = mk(Telescope, 15);
+export const IconChevronDown = mk(ChevronDown, 14);
+
+export function IconSpinner(p: LucideProps) {
+  return <LoaderCircle size={14} strokeWidth={STROKE} aria-hidden className="spin" {...p} />;
+}
+
 export const IconChevron = ({ open }: { open: boolean }) => (
-  <svg {...base} width={12} height={12} style={{ transform: open ? "rotate(90deg)" : undefined, transition: "transform 120ms" }}>
-    <path d="m9 6 6 6-6 6" />
-  </svg>
-);
-export const IconChart = () => (
-  <svg {...base}><path d="M4 20V4M4 20h16" /><path d="m7 15 4-5 3 3 5-6" /></svg>
-);
-export const IconCatalogue = () => (
-  <svg {...base}><path d="M4 5h16M4 10h16M4 15h10M4 20h7" /><circle cx="18" cy="18" r="2.5" /><path d="m20 20 1.5 1.5" /></svg>
-);
-export const IconCompare = () => (
-  <svg {...base}><path d="M5 20V9M10 20V4M15 20v-8M20 20V7" /></svg>
-);
-export const IconIntel = () => (
-  <svg {...base}><path d="M4 6h10M4 12h16M4 18h12" /><circle cx="18" cy="6" r="2" /></svg>
-);
-export const IconInvestigate = () => (
-  <svg {...base}><path d="M4 20h16" /><path d="M6 17v-5M10 17V8M14 17v-3" /><circle cx="17.5" cy="7.5" r="3" /><path d="m20 10 1.5 1.5" /></svg>
+  <ChevronRight size={13} strokeWidth={STROKE} aria-hidden className={`chev ${open ? "open" : ""}`} />
 );

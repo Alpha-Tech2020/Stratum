@@ -5,8 +5,11 @@ import {
   Color,
   Ion,
   Math as CMath,
+  JulianDate,
   ScreenSpaceEventHandler,
   ScreenSpaceEventType,
+  SkyBox,
+  Sun,
   Viewer,
 } from "cesium";
 import "cesium/Build/Cesium/Widgets/widgets.css";
@@ -15,7 +18,10 @@ import type { DataClient } from "../data/client";
 import { intelStore, seriesStore } from "../data/runtime";
 import type { BBox, LayerManifest } from "../data/types";
 import { useStratum, type SelectedEvent } from "../state/store";
-import { flyHome, flyToBBox, HOME, flyToPoint } from "./camera";
+import { flyHome, flyToBBox, HOME, flyToPoint, NO_INSETS, type FlightOptions, type Insets } from "./camera";
+import { LIGHTING_FADE_IN, LIGHTING_FADE_OUT, MODES, QUALITY, resolutionScale } from "./presentation";
+import { RasterLayerRenderer } from "./layers/RasterLayerRenderer";
+import { GLOBE_COLORS, prefersReducedMotion } from "../design/tokens";
 import { LayerManager } from "./layers/LayerManager";
 import { createRenderer } from "./layers/registry";
 import { EntityPolygonLayerRenderer } from "./layers/EntityPolygonLayerRenderer";
@@ -25,6 +31,12 @@ import { CanvasInput } from "./pointerInput";
 
 // STRATUM runs without Cesium ion. Clear the default token so nothing is requested from ion.
 Ion.defaultAccessToken = "";
+
+/** Night-lights imagery layer, shown by the Cinematic (night side) and Night visual modes. */
+export const NIGHT_LAYER = "nasa-black-marble";
+
+/** The last automated framing, so it can be repeated when panels change the visible area. */
+type Framing = { kind: "entity"; id: string; mode: "focus" | "extent" } | { kind: "point"; lon: number; lat: number; height: number };
 
 /**
  * Owns the Cesium Viewer and all layer renderers. React components talk to it via the
@@ -42,6 +54,18 @@ export class GlobeEngine {
   private readonly input: CanvasInput;
   private lastTap: { id: string; t: number } | null = null;
   private resizeObserver?: ResizeObserver;
+  private insets: Insets = NO_INSETS;
+  private framing: Framing | null = null;
+  /** The user moved the camera since the last automated framing: do not re-frame for them. */
+  private userMoved = false;
+  /** Scene time for sun lighting: the moment the app loaded (shown in Display), not a live feed. */
+  sunTime = JulianDate.now();
+  private readonly skyBox: SkyBox;
+  private readonly onUserInput = () => {
+    this.userMoved = true;
+    // User interaction always wins over automated camera movement.
+    if (useStratum.getState().cameraFlying) this.viewer.camera.cancelFlight();
+  };
 
   constructor(container: HTMLElement, creditContainer: HTMLElement, private readonly client: DataClient) {
     this.viewer = new Viewer(container, {
@@ -63,20 +87,26 @@ export class GlobeEngine {
       skyBox: false,
     });
     const { scene, camera } = this.viewer;
-    scene.backgroundColor = Color.fromCssColorString("#05070a");
+    scene.backgroundColor = Color.fromCssColorString(GLOBE_COLORS.space);
     scene.globe.baseColor = Color.fromCssColorString("#0b1118");
-    scene.globe.showGroundAtmosphere = true;
-    if (scene.skyAtmosphere) scene.skyAtmosphere.brightnessShift = -0.35;
+    // Sun lighting uses the scene clock, frozen at load time (requestRenderMode, no animation).
+    this.viewer.clock.currentTime = this.sunTime;
+    this.viewer.clock.shouldAnimate = false;
+    scene.globe.lightingFadeOutDistance = LIGHTING_FADE_OUT;
+    scene.globe.lightingFadeInDistance = LIGHTING_FADE_IN;
+    scene.globe.dynamicAtmosphereLighting = true;
+    scene.globe.dynamicAtmosphereLightingFromSun = true;
+    // Bundled with CesiumJS (Tycho-2 star catalogue renders); drawn only in modes that want stars.
+    this.skyBox = SkyBox.createEarthSkyBox();
+    scene.sun = new Sun();
     scene.screenSpaceCameraController.minimumZoomDistance = 2_000;
     scene.screenSpaceCameraController.maximumZoomDistance = 45_000_000;
     this.viewer.cesiumWidget.screenSpaceEventHandler.removeInputAction(ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
     camera.setView({ destination: Cartesian3.fromDegrees(HOME.lon, HOME.lat, HOME.height) });
     camera.percentageChanged = 0.01;
 
-    // Sharp rendering on high-density displays (e.g. iPad, 2x) without exceeding 2x.
+    // Pixel density follows the graphics quality setting (applyPresentation).
     this.viewer.useBrowserRecommendedResolution = false;
-    const dpr = window.devicePixelRatio || 1;
-    this.viewer.resolutionScale = dpr > 2 ? 2 / dpr : 1;
 
     this.input = new CanvasInput(scene.canvas, {
       // Only a mouse or pen leaving the globe clears hover and cursor; a finger lifting
@@ -99,6 +129,7 @@ export class GlobeEngine {
       scene.requestRender();
     });
     this.resizeObserver.observe(container);
+    for (const t of ["pointerdown", "wheel", "touchstart"] as const) scene.canvas.addEventListener(t, this.onUserInput, { passive: true });
 
     this.handler = new ScreenSpaceEventHandler(scene.canvas);
     this.handler.setInputAction((m: { endPosition: Cartesian2 }) => {
@@ -140,6 +171,7 @@ export class GlobeEngine {
         ),
       attach: async (r, onStatus, signal) => {
         await r.attach(this.viewer, onStatus, signal);
+        this.styleRenderer(r);
         if (isEntityRenderer(r)) {
           r.setHighlight(store().hoveredId, store().selectedId);
           if (r instanceof EntityPolygonLayerRenderer) r.setCompared(compareColors());
@@ -174,6 +206,7 @@ export class GlobeEngine {
         if (s.hoveredId !== prev.hoveredId || s.hoveredEvent !== prev.hoveredEvent || s.hoveredIntel !== prev.hoveredIntel) {
           scene.canvas.style.cursor = s.hoveredId || s.hoveredEvent || s.hoveredIntel ? "pointer" : "";
         }
+        if (s.visualMode !== prev.visualMode || s.quality !== prev.quality || s.nightLights !== prev.nightLights) this.applyPresentation();
         if (s.compare !== prev.compare) {
           const colors = compareColors();
           for (const [, r] of this.layers.loaded()) if (r instanceof EntityPolygonLayerRenderer) r.setCompared(colors);
@@ -191,6 +224,103 @@ export class GlobeEngine {
         }
       }),
     );
+    this.applyPresentation();
+  }
+
+  /** Apply the visual mode and graphics quality (presentation only; data and layers are untouched). */
+  applyPresentation() {
+    const { visualMode, quality } = useStratum.getState();
+    const mode = MODES[visualMode];
+    const q = QUALITY[quality];
+    const { scene } = this.viewer;
+    const globe = scene.globe;
+    scene.backgroundColor = Color.fromCssColorString(mode.background);
+    globe.baseColor = Color.fromCssColorString(mode.globeBase);
+    globe.enableLighting = mode.lighting;
+    globe.showGroundAtmosphere = mode.groundAtmosphere;
+    scene.fog.enabled = mode.fog;
+    scene.skyBox = mode.stars ? this.skyBox : (undefined as unknown as SkyBox);
+    if (scene.sun) scene.sun.show = mode.lighting;
+    if (scene.skyAtmosphere) {
+      scene.skyAtmosphere.show = mode.sky.show;
+      scene.skyAtmosphere.brightnessShift = mode.sky.brightnessShift;
+      scene.skyAtmosphere.saturationShift = mode.sky.saturationShift;
+      scene.skyAtmosphere.hueShift = mode.sky.hueShift;
+      scene.skyAtmosphere.perFragmentAtmosphere = q.perFragmentAtmosphere;
+    }
+    this.viewer.resolutionScale = resolutionScale(window.devicePixelRatio || 1, q);
+    scene.postProcessStages.fxaa.enabled = q.fxaa;
+    try {
+      scene.msaaSamples = (scene as unknown as { context?: { webgl2?: boolean } }).context?.webgl2 ? q.msaa : 1;
+    } catch {
+      /* MSAA unsupported: keep the default */
+    }
+    globe.maximumScreenSpaceError = q.maximumScreenSpaceError;
+    // Night lights: the modes that use them show the layer; Analytical hides it.
+    const night = useStratum.getState().layers[NIGHT_LAYER];
+    // Night mode is an explicit choice of night lights; in Cinematic they are opt-in.
+    const wantNight = mode.nightLights === "full" || (mode.nightLights === "night-side" && useStratum.getState().nightLights);
+    if (night && night.visible !== wantNight) useStratum.getState().setLayer(NIGHT_LAYER, { visible: wantNight });
+    for (const [, r] of this.layers?.loaded() ?? []) this.styleRenderer(r);
+    scene.requestRender();
+  }
+
+  /** Mode-dependent styling of one renderer (imagery grading, borders, labels). */
+  private styleRenderer(r: import("./layers/types").LayerRenderer) {
+    const mode = MODES[useStratum.getState().visualMode];
+    if (r instanceof RasterLayerRenderer) {
+      if (r.manifest.id === NIGHT_LAYER) {
+        r.setGrade({ brightness: 1.15, contrast: 1.1, saturation: 0.9, gamma: 1 }, mode.nightLights === "night-side" ? "night-side" : "full");
+      } else r.setGrade(mode.imagery);
+    } else if (r instanceof EntityPolygonLayerRenderer) {
+      r.setStyle({
+        stroke: mode.borders.stroke, alpha: mode.borders.alpha, fillAlpha: mode.borders.fillAlpha,
+        labelColor: mode.labels.color, labelAlpha: mode.labels.alpha, labelReach: mode.labels.reach,
+      });
+    }
+  }
+
+  /** Screen margins covered by floating UI (sheets, search): automated framing avoids them. */
+  setInsets(insets: Insets) {
+    const prev = this.insets;
+    if (prev.top === insets.top && prev.right === insets.right && prev.bottom === insets.bottom && prev.left === insets.left) return;
+    this.insets = insets;
+    // Keep the selection in view when a panel or sheet changes the visible area, unless the
+    // user has moved the camera themselves since it was framed.
+    const f = this.framing;
+    const st = useStratum.getState();
+    if (!f || this.userMoved) return;
+    const stillSelected = f.kind === "entity" ? st.selectedId === f.id : !!st.selectedIntel || !!st.selectedEvent || !!st.selectedId;
+    if (!stillSelected) return;
+    // A flight under way is retargeted (it continues from where the camera is now).
+    this.reframe(f, st.cameraFlying ? undefined : 0.5);
+  }
+
+  getInsets(): Insets {
+    return this.insets;
+  }
+
+  private flightSeq = 0;
+
+  private flight(extra: Partial<FlightOptions> = {}): FlightOptions {
+    // Starting a flight cancels the previous one; only the latest flight's end clears the flag.
+    const seq = ++this.flightSeq;
+    const done = () => seq === this.flightSeq && useStratum.getState().setCameraFlying(false);
+    this.userMoved = false;
+    useStratum.getState().setCameraFlying(true);
+    return { insets: this.insets, instant: prefersReducedMotion(), onComplete: done, onCancel: done, ...extra };
+  }
+
+  private reframe(f: Framing, duration?: number) {
+    if (f.kind === "entity") this.flyToEntity(f.id, f.mode, duration);
+    else this.flyToLocation(f.lon, f.lat, f.height, duration);
+  }
+
+  /** Stop an automated flight where it is (also happens on any user input on the globe). */
+  cancelFlight() {
+    this.flightSeq++;
+    this.viewer.camera.cancelFlight();
+    useStratum.getState().setCameraFlying(false);
   }
 
   /**
@@ -198,6 +328,7 @@ export class GlobeEngine {
    * others' failures; the rest load when first shown (or via `requestLayer`).
    */
   loadLayers(manifests: LayerManifest[]): Promise<void> {
+    this.applyPresentation(); // the mode decides whether night-lights imagery starts visible
     return this.layers.start(manifests);
   }
 
@@ -283,7 +414,10 @@ export class GlobeEngine {
       if (this.input.isTouch) store.setCursor(this.cursorAt(pos));
       const { layerId, hit: h } = hit.intel;
       if (h.kind === "event") store.setSelectedIntel({ layerId, event: h.event });
-      else if (h.kind === "cluster") flyToBBox(this.viewer, h.bbox);
+      else if (h.kind === "cluster") {
+        this.framing = null;
+        flyToBBox(this.viewer, h.bbox, this.flight());
+      }
       else {
         // A country-level count opens the feed for that country (records have no point to show).
         store.setIntelFilter({ countries: [h.countryId] });
@@ -313,24 +447,33 @@ export class GlobeEngine {
     store.setSelected(id);
   }
 
-  flyToEntity(id: string, mode: "focus" | "extent" = "focus") {
+  flyToEntity(id: string, mode: "focus" | "extent" = "focus", duration?: number) {
     const e = useStratum.getState().entities.get(id);
     const box = (mode === "focus" ? e?.focus_bbox ?? e?.bbox : e?.bbox) as BBox | undefined;
-    if (box) flyToBBox(this.viewer, box);
-    else if (e?.label_point) flyToPoint(this.viewer, e.label_point[0], e.label_point[1]); // point entities (ports, chokepoints)
+    if (box) {
+      flyToBBox(this.viewer, box, this.flight({ duration }));
+      this.framing = { kind: "entity", id, mode };
+    } else if (e?.label_point) {
+      // point entities (ports, chokepoints)
+      flyToPoint(this.viewer, e.label_point[0], e.label_point[1], 1_200_000, this.flight({ duration }));
+      this.framing = { kind: "point", lon: e.label_point[0], lat: e.label_point[1], height: 1_200_000 };
+    }
   }
 
-  flyToLocation(lon: number, lat: number) {
-    flyToPoint(this.viewer, lon, lat);
+  flyToLocation(lon: number, lat: number, height = 1_800_000, duration?: number) {
+    flyToPoint(this.viewer, lon, lat, height, this.flight({ duration }));
+    this.framing = { kind: "point", lon, lat, height };
   }
 
   home() {
-    flyHome(this.viewer);
+    this.framing = null;
+    flyHome(this.viewer, this.flight());
   }
 
   destroy() {
     cancelAnimationFrame(this.rafId);
     this.resizeObserver?.disconnect();
+    for (const t of ["pointerdown", "wheel", "touchstart"] as const) this.viewer.scene.canvas.removeEventListener(t, this.onUserInput);
     this.input.dispose();
     this.unsub.forEach((u) => u());
     this.layers.destroy();

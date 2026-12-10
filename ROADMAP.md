@@ -88,7 +88,25 @@ Design in ARCHITECTURE.md §9, ADR-025 to ADR-033.
 - GDELT is a snapshot; a scheduled refresh needs the owner's approval.
 - Not started: disputed-boundary variants, regional aggregation.
 
+## Phase 3.V: Visual identity, graphics and experience ✅ (2026-12-10, PR pending review)
+Design in DESIGN.md and ARCHITECTURE.md §10, ADR-034 to ADR-038.
+- [x] Design tokens (colour, type, spacing, radii, elevation, motion, layers); Lucide icons; reduced-motion support
+- [x] Visual modes (Cinematic, Analytical, Night) and graphics quality (Performance, Balanced, High), user-chosen and stored locally
+- [x] Sun lighting with a stated scene time; optional NASA Black Marble 2016 night lights (not live)
+- [x] Camera: adaptive duration, north-up, interruptible by any input, panel-aware framing, instant under reduced motion
+- [x] Shell: nav rail with tooltips, compact sheets with detents, workspaces kept mounted, splash naming what loads
+- [x] Search grouped by countries, chokepoints and ports; ports and chokepoints found without their layers (compact search metadata)
+- [x] Event markers: evidence by shape, precision by fill, category by colour; legend; decluttered clusters
+- [x] Phase 3 corrections 1–9 and defects D1–D4, each with a regression test
+- Tests: see the PR
+
+**Open items:**
+- Owner's device check of the Phase 3.V items in DEPLOYMENT.md (iPad sheets, orientation change, standalone mode, Safari backdrop blur).
+- NASA GIBS (Blue Marble and Black Marble) unreachable from the build environment; night lights unverified in a browser.
+- Countries still live in the Zustand store (ADR-025 amendment); moving them into the registry is a Phase 4 prerequisite.
+
 ## Phase 4: Economic Engine
+- Prerequisite: country entities move from the Zustand store into the entity registry (ADR-025 amendment)
 - Bilateral trade flows (relationships, time-bounded), network renderer (arcs), concentration metrics
 - Supply-chain graph prototypes (NetworkX), with documented methodology
 

@@ -29,6 +29,15 @@
       "notes": "Fetched tile-by-tile by the browser (interim). Imagery loading confirmed by the owner on a physical iPad Air M3 (Vercel preview, 2026-12-08). Not reachable from the build environment, so automated tests cannot check it."
     },
     {
+      "id": "nasa-gibs-black-marble",
+      "name": "NASA Black Marble night lights, 2016 (VIIRS, via GIBS)",
+      "publisher": "NASA Earth Observatory / NASA ESDIS GIBS",
+      "homepage": "https://www.earthdata.nasa.gov/gibs",
+      "license_id": "nasa-esdis-open-data",
+      "citation": "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).",
+      "notes": "A 2016 composite of cloud-free VIIRS Day/Night Band observations: a still picture of artificial light, not live and not current. Fetched tile-by-tile by the browser (interim, like Blue Marble). GIBS is not reachable from the build environment, so the layer identifier and tile URL could not be checked there: confirm on a device. If tiles fail, the layer reports Unavailable and the Night and Cinematic modes fall back to the darkened basemap."
+    },
+    {
       "id": "world-bank-wdi",
       "name": "World Development Indicators",
       "publisher": "The World Bank",

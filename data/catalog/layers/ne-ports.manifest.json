@@ -13,7 +13,8 @@
   "encoding": {
     "format": "stratum-entities",
     "geometry_path": "processed/ne-ports/geometry.geojson",
-    "entities_path": "processed/ne-ports/entities.json"
+    "entities_path": "processed/ne-ports/entities.json",
+    "search_path": "processed/ne-ports/search.json"
   },
   "access": {
     "mode": "bundled",
@@ -31,7 +32,7 @@
     "notes": "Natural Earth 5.1.2 release date; the port list itself is undated and may be out of date."
   },
   "provenance": {
-    "retrieved_at": "2026-12-09T10:27:41Z",
+    "retrieved_at": "2026-12-10T14:32:04Z",
     "source_version": "Natural Earth 5.1.2 (ne_10m_ports)",
     "source_published": "2022-05-13",
     "source_url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_ports.geojson",
@@ -41,14 +42,14 @@
         "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_ports.geojson",
         "sha256": "c5a5028f5187a5e1b9fe7f0fab99804a8be7482099a2365d404fb7e9dd6b5457",
         "bytes": 279075,
-        "retrieved_at": "2026-12-09T10:27:41Z"
+        "retrieved_at": "2026-12-10T14:32:04Z"
       }
     ],
     "artefacts": [
       {
         "path": "processed/ne-ports/entities.json",
-        "sha256": "674d52071a8a2b488fc1568efc13ba4b25a782fe1a464d7e165fdd874e721b01",
-        "bytes": 431638,
+        "sha256": "0a6edc6206f4fd15081d8fc9e4dd06f84bdf71f7fefc03924651a3a238a16651",
+        "bytes": 457582,
         "role": "entities"
       },
       {
@@ -56,6 +57,12 @@
         "sha256": "dc78efe8a453d34cd22abbc090d9c6dd3343f9cc257f54faf3b4c5060a8d0c2c",
         "bytes": 228224,
         "role": "geometry"
+      },
+      {
+        "path": "processed/ne-ports/search.json",
+        "sha256": "9b820c67073cf898aa9e7b777bb2851328950d997d3f5468587844607b781037",
+        "bytes": 89879,
+        "role": "search"
       }
     ]
   },

@@ -23,6 +23,7 @@ authoritative; fix this file.
 | `wikidata-igo-membership` | Wikidata P463 statements for 19 curated organisations | CC0 1.0 (verified) | Permitted | Bundled, one file | reference | As stated per statement |
 | `stratum-entity-registry` | Registry: Natural Earth countries, UCDP actors, Wikidata organisations and places, crosswalks | Per source above | Permitted | Bundled, 4 partitions | reference | Snapshot |
 | `ne-ports` | Natural Earth 1:10m ports v5.1.2 | Public domain | Permitted | Bundled | reference | Static |
+| `nasa-black-marble` | NASA Black Marble 2016 night lights (VIIRS) via GIBS | NASA ESDIS data use policy | Permitted; acknowledge NASA | **Optional:** fetched by browser only in Night mode, or in Cinematic when the user turns night lights on; **unverified** (GIBS unreachable from the build environment) | observed | 2016 annual composite (not live) |
 | `eia-oil-chokepoints` | U.S. EIA, World Oil Transit Chokepoints (Table 1), coordinates from Wikidata | Public domain (EIA, verified); CC0 (Wikidata) | Permitted; acknowledge EIA | Bundled | estimated | Annual 2020–2024 and 1H 2025 |
 
 ### Natural Earth Admin-0 (v5.1.2)
@@ -65,6 +66,17 @@ authoritative; fix this file.
   verified (recorded as a note in the register).
 - **Target:** proxied and cached by the STRATUM API (ADR-006).
 
+### NASA GIBS Black Marble (night lights, Phase 3.V)
+- Tile template: `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png`.
+- A 2016 annual composite of night-time lights. The interface calls it a composite and
+  never live imagery. In Night mode it covers the whole globe; in Cinematic it is opt-in
+  (Display) and drawn only on the night side of the sun terminator.
+- **Unverified:** neither the tile URL nor the product's licence page could be reached
+  from the build environment (`gibs.earthdata.nasa.gov` and `earthdata.nasa.gov` are
+  blocked there). Same policy as Blue Marble (NASA ESDIS, CC0 unless marked). If tiles
+  fail, the layer reports *Unavailable* and the darkened basemap remains. Confirm on a
+  device (DEPLOYMENT.md, item 23).
+
 ## Software dependencies
 
 Licences below come from installed package metadata on 2026-12-08 (`httpx2`: PyPI
@@ -76,6 +88,7 @@ metadata, pydantic/httpx2, checked 2026-12-08). This is not a legal review.
 | react, react-dom | 19.3.x | MIT |
 | zustand | 5.1.x | MIT |
 | ajv, ajv-formats | 8.20 / 3.0 | MIT |
+| lucide-react | 1.89 | ISC (icons; Phase 3.V) |
 | vite, @vitejs/plugin-react, vite-plugin-static-copy, vitest | 8.4 / 6.3 / 4.1 / 5.1 | MIT |
 | typescript | 5.9 | Apache-2.0 |
 | @playwright/test | 1.63 | Apache-2.0 |
@@ -208,6 +221,14 @@ dependency), any paid or keyed service.
   events remained for the week, which left most countries empty; 3 keeps 2,884, of
   which 232 merge as exact duplicates (same date, actors, CAMEO base code and place).
   The manifest records rows read and excluded at each step.
+- **Source counts are not corroboration (Phase 3 correction 2):** `NumSources` counts
+  the articles that mention an event during the first 15 minutes it is seen. Articles
+  often repeat one wire report or one another, so "at least 3 sources" is a filter on
+  media attention, not independent confirmation, and the events remain `reported`. The
+  event inspector states this next to the source list.
+- **Freshness (correction 7):** the bundle is a snapshot; the Intelligence panel and the
+  event inspector show its retrieval time and age against the viewer's clock, and mark
+  it stale after 7 days. "Latest" means the newest bundled data, never a live feed.
 - **Mapping:** CAMEO root codes → eight STRATUM categories (rules in the manifest).
   Titles are built from GDELT's own actor names and CAMEO labels; no text is generated.
 - **Location:** GDELT geo type → precision. Country-level records (geo type 1) carry
@@ -244,11 +265,20 @@ dependency), any paid or keyed service.
 - **Ports:** Natural Earth 1:10m ports v5.1.2 (public domain). Country by point in
   polygon (667), else the nearest country within 0.2° (411), else none (3). No capacity,
   throughput or ranking: Natural Earth's scale rank is a map-display priority.
+  Natural Earth does not state a port's country, so every assignment is marked
+  `country_inferred: true` and shown as **inferred** with its method (correction 5).
+- **Search metadata (ADR-037):** both layers also write `search.json` (id, name,
+  category, point, parent) so search finds them before their layers load.
 - **Chokepoints:** the EIA's eight World Oil Transit Chokepoints and Table 1 volumes
   (million barrels per day, `estimated`, with the EIA's method text). Coordinates are
   Wikidata P625 points for each strait or canal (representative points). Chokepoints are
   shared waterways and are not assigned to a country. EIA does not state the basis of
   the Panama Canal 1H 2025 figure; the app shows the note.
+- **Suez Canal and SUMED (correction 4):** EIA reports them as one row whose volumes
+  cannot be split. The record no longer carries the Suez Canal's Wikidata identifier as
+  if it identified the row; it lists two components instead: the Suez Canal (Q899,
+  drawn as the representative point) and the SUMED pipeline (Ain Sukhna on the Gulf of
+  Suez to Sidi Kerir on the Mediterranean; not drawn, no geometry bundled).
 
 No copyleft or non-commercial licences are in use.
 

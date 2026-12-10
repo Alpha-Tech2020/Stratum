@@ -5,6 +5,7 @@ import { EMPTY_FILTER, type IntelFilter } from "../intel/filter";
 import type { Resolution, TimeWindow } from "../intel/time";
 import { EntitySearchIndex } from "../search/searchIndex";
 import type { EventLayerInfo } from "../globe/layers/EventPointLayerRenderer";
+import { applyMotionAttr, loadPrefs, savePrefs, type GraphicsQuality, type MotionPref, type VisualMode } from "../design/preferences";
 
 /** `idle` = not loaded (nothing fetched or held); layers load when shown. */
 export type LayerStatus = "idle" | "loading" | "ready" | "degraded" | "error";
@@ -16,7 +17,9 @@ export interface LayerState {
   message?: string;
 }
 
-export type LeftPanel = "layers" | "analysis" | "intel" | "investigate" | "catalogue" | "sources" | null;
+export type LeftPanel = "layers" | "analysis" | "intel" | "investigate" | "catalogue" | "sources" | "display" | null;
+/** Compact layout: height of the bottom sheet. */
+export type SheetDetent = "half" | "full";
 export type RightPanel = "inspector" | "compare";
 
 /** The layer that renders WDI indicators as a choropleth. */
@@ -119,6 +122,14 @@ interface StratumState {
   intelVersion: number;
   /** Bumped when the entity registry finishes loading (data lives in EntityRegistry). */
   registryVersion: number;
+  /** Presentation only (ADR-035): never changes data, layers, selection or time. */
+  visualMode: VisualMode;
+  nightLights: boolean;
+  quality: GraphicsQuality;
+  motion: MotionPref;
+  sheetDetent: SheetDetent;
+  /** An automated camera flight is in progress (user input cancels it). */
+  cameraFlying: boolean;
 
   setCatalog(c: Catalog): void;
   setCatalogError(msg: string): void;
@@ -163,7 +174,18 @@ interface StratumState {
   setHoveredIntel(h: HoveredIntel | null): void;
   bumpIntel(): void;
   bumpRegistry(): void;
+  setVisualMode(m: VisualMode): void;
+  setNightLights(on: boolean): void;
+  setQuality(q: GraphicsQuality): void;
+  setMotion(m: MotionPref): void;
+  setSheetDetent(d: SheetDetent): void;
+  setCameraFlying(f: boolean): void;
 }
+
+const prefs = loadPrefs();
+const currentPrefs = (s: { visualMode: VisualMode; quality: GraphicsQuality; motion: MotionPref; nightLights: boolean }) =>
+  ({ visualMode: s.visualMode, quality: s.quality, motion: s.motion, nightLights: s.nightLights });
+applyMotionAttr(prefs.motion);
 
 export const useStratum = create<StratumState>((set, get) => ({
   catalogStatus: "loading",
@@ -201,6 +223,12 @@ export const useStratum = create<StratumState>((set, get) => ({
   hoveredIntel: null,
   intelVersion: 0,
   registryVersion: 0,
+  visualMode: prefs.visualMode,
+  nightLights: prefs.nightLights,
+  quality: prefs.quality,
+  motion: prefs.motion,
+  sheetDetent: "half",
+  cameraFlying: false,
 
   setCatalog: (catalog) =>
     set({
@@ -340,4 +368,23 @@ export const useStratum = create<StratumState>((set, get) => ({
   },
   bumpIntel: () => set({ intelVersion: get().intelVersion + 1 }),
   bumpRegistry: () => set({ registryVersion: get().registryVersion + 1 }),
+  setVisualMode: (visualMode) => {
+    set({ visualMode });
+    savePrefs(currentPrefs(get()));
+  },
+  setQuality: (quality) => {
+    set({ quality });
+    savePrefs(currentPrefs(get()));
+  },
+  setMotion: (motion) => {
+    applyMotionAttr(motion);
+    set({ motion });
+    savePrefs(currentPrefs(get()));
+  },
+  setNightLights: (nightLights) => {
+    set({ nightLights });
+    savePrefs(currentPrefs(get()));
+  },
+  setSheetDetent: (sheetDetent) => set({ sheetDetent }),
+  setCameraFlying: (cameraFlying) => get().cameraFlying !== cameraFlying && set({ cameraFlying }),
 }));

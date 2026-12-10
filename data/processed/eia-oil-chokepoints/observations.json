@@ -591,7 +591,7 @@
       "data_class": "estimated",
       "source_id": "eia-chokepoints",
       "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
-      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA reports the Suez Canal and the SUMED pipeline together; the point is the Suez Canal's Wikidata coordinate."
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA reports the Suez Canal and the SUMED pipeline as one combined row; its volumes cannot be split between them. The point is the Suez Canal's Wikidata coordinate. The SUMED pipeline is a separate route (Ain Sukhna on the Gulf of Suez to Sidi Kerir on the Mediterranean) and is not drawn."
     },
     {
       "entity_id": "infrastructure:eia:suez-canal-sumed",
@@ -607,7 +607,7 @@
       "data_class": "estimated",
       "source_id": "eia-chokepoints",
       "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
-      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA reports the Suez Canal and the SUMED pipeline together; the point is the Suez Canal's Wikidata coordinate."
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA reports the Suez Canal and the SUMED pipeline as one combined row; its volumes cannot be split between them. The point is the Suez Canal's Wikidata coordinate. The SUMED pipeline is a separate route (Ain Sukhna on the Gulf of Suez to Sidi Kerir on the Mediterranean) and is not drawn."
     },
     {
       "entity_id": "infrastructure:eia:suez-canal-sumed",
@@ -623,7 +623,7 @@
       "data_class": "estimated",
       "source_id": "eia-chokepoints",
       "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
-      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA reports the Suez Canal and the SUMED pipeline together; the point is the Suez Canal's Wikidata coordinate."
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA reports the Suez Canal and the SUMED pipeline as one combined row; its volumes cannot be split between them. The point is the Suez Canal's Wikidata coordinate. The SUMED pipeline is a separate route (Ain Sukhna on the Gulf of Suez to Sidi Kerir on the Mediterranean) and is not drawn."
     },
     {
       "entity_id": "infrastructure:eia:suez-canal-sumed",
@@ -639,7 +639,7 @@
       "data_class": "estimated",
       "source_id": "eia-chokepoints",
       "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
-      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA reports the Suez Canal and the SUMED pipeline together; the point is the Suez Canal's Wikidata coordinate."
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA reports the Suez Canal and the SUMED pipeline as one combined row; its volumes cannot be split between them. The point is the Suez Canal's Wikidata coordinate. The SUMED pipeline is a separate route (Ain Sukhna on the Gulf of Suez to Sidi Kerir on the Mediterranean) and is not drawn."
     },
     {
       "entity_id": "infrastructure:eia:suez-canal-sumed",
@@ -655,7 +655,7 @@
       "data_class": "estimated",
       "source_id": "eia-chokepoints",
       "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
-      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA reports the Suez Canal and the SUMED pipeline together; the point is the Suez Canal's Wikidata coordinate."
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA reports the Suez Canal and the SUMED pipeline as one combined row; its volumes cannot be split between them. The point is the Suez Canal's Wikidata coordinate. The SUMED pipeline is a separate route (Ain Sukhna on the Gulf of Suez to Sidi Kerir on the Mediterranean) and is not drawn."
     },
     {
       "entity_id": "infrastructure:eia:suez-canal-sumed",
@@ -671,7 +671,7 @@
       "data_class": "estimated",
       "source_id": "eia-chokepoints",
       "method": "EIA Table 1 (EIA Short-Term Energy Outlook, February 2026, and EIA analysis based on Vortexa tanker tracking and Panama Canal Authority data).",
-      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA reports the Suez Canal and the SUMED pipeline together; the point is the Suez Canal's Wikidata coordinate."
+      "notes": "Average daily volume over the period. Not a ranking, and not an indicator of current disruption. EIA reports the Suez Canal and the SUMED pipeline as one combined row; its volumes cannot be split between them. The point is the Suez Canal's Wikidata coordinate. The SUMED pipeline is a separate route (Ain Sukhna on the Gulf of Suez to Sidi Kerir on the Mediterranean) and is not drawn."
     },
     {
       "entity_id": "infrastructure:eia:turkish-straits",

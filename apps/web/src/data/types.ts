@@ -56,6 +56,8 @@ export interface LayerManifest {
     geometry_path?: string;
     entities_path?: string;
     observations_path?: string;
+    /** Compact name index (search without loading the layer). */
+    search_path?: string;
   };
   access: { mode: "bundled" | "api" | "remote_client"; notes?: string };
   entity_kind?: EntityKind;

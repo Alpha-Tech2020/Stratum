@@ -122,9 +122,7 @@
       "id": "infrastructure:eia:suez-canal-sumed",
       "kind": "infrastructure",
       "name": "Suez Canal and SUMED Pipeline",
-      "identifiers": {
-        "wikidata": "Q899"
-      },
+      "identifiers": {},
       "label_point": [
         32.3442,
         30.705
@@ -135,7 +133,19 @@
         "category": "chokepoint",
         "eia_name": "Suez Canal and SUMED Pipeline",
         "coordinate_source": "Wikidata Q899 (P625)",
-        "note": "EIA reports the Suez Canal and the SUMED pipeline together; the point is the Suez Canal's Wikidata coordinate."
+        "note": "EIA reports the Suez Canal and the SUMED pipeline as one combined row; its volumes cannot be split between them. The point is the Suez Canal's Wikidata coordinate. The SUMED pipeline is a separate route (Ain Sukhna on the Gulf of Suez to Sidi Kerir on the Mediterranean) and is not drawn.",
+        "components": [
+          {
+            "name": "Suez Canal",
+            "wikidata": "Q899",
+            "drawn": "yes (representative point)"
+          },
+          {
+            "name": "SUMED pipeline",
+            "drawn": "no: Ain Sukhna (Gulf of Suez) to Sidi Kerir (Mediterranean); no geometry is bundled"
+          }
+        ],
+        "point_reference": "Wikidata Q899 (Suez Canal), one component of this combined row"
       }
     },
     {

@@ -380,3 +380,44 @@ is hash-pinned. Validation was made fast enough to check every record on every b
 - No disputed-boundary variants, maritime zones or trade networks (later phases or backlog).
 - Entities from the country layer still live in the Zustand store; the registry holds
   the new kinds only.
+
+## 10. Phase 3.V: visual identity and experience *(implemented, 2026-12-10)*
+See DESIGN.md for the design language and ADR-034 to ADR-038 for the decisions.
+
+### 10.1 Presentation pipeline
+`design/preferences.ts` stores the visual mode, graphics quality and motion preference
+(localStorage `stratum.display.v1`); the store exposes them and `GlobeEngine` subscribes.
+`applyPresentation()` reads `MODES[mode]` and `QUALITY[quality]` from
+`globe/presentation.ts` and sets imagery grading (`RasterLayerRenderer.setGrade`),
+lighting and fade distances, atmosphere, fog, sky box, sun, resolution scale, FXAA/MSAA
+and screen-space error, then restyles polygon layers (`EntityPolygonLayerRenderer.setStyle`:
+borders and the tiered country labels). Layer visibility, selection and both time
+cursors are not touched. The night-lights layer (`NIGHT_LAYER`) is a normal raster layer
+whose visibility the mode sets.
+
+### 10.2 Camera
+`globe/camera.ts` is pure where it can be: `insetBBox`, `offsetCentre` and
+`adaptiveDuration` are unit-tested. `GlobeEngine.flight()` tags each flight with a
+sequence number so only the latest flight's completion clears `cameraFlying`;
+`onUserInput` (pointerdown, wheel, touchstart on the canvas) cancels a running flight and
+marks the view as user-owned, after which inset changes no longer re-frame it.
+`ui/useGlobeInsets.ts` measures floating UI with ResizeObserver/MutationObserver and calls
+`setInsets`.
+
+### 10.3 Shell
+`App.tsx` renders the rail, the workspace host (`aside.left`), the stage (globe, search,
+legends, timeline, splash), the inspector host (`.insp-host`) and the status bar.
+`usePresence` keeps a panel mounted while it animates out. Workspaces with working state
+stay mounted while hidden. In compact layouts both hosts become bottom sheets with
+`data-detent` half/full and a `SheetGrabber`.
+
+### 10.4 Event markers
+`IntelEventLayerRenderer` draws everything with one `BillboardCollection`; images come from
+`layers/markerImages.ts` (canvas, cached, drawn at 2×) using the shapes in
+`intel/markers.ts`. Clusters are decluttered after gridding; the selected event is drawn
+outside clusters.
+
+### 10.5 Search
+`SearchBox` merges the store's country index with `search/assetIndex.ts`, which loads
+each manifest's `encoding.search_path` once on first focus.
+

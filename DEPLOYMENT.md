@@ -172,6 +172,13 @@ Every later `git push` to `main` redeploys automatically.
   The report did not list its other checks or map them to the numbered checklist
   below, so no other item is recorded here as individually confirmed. Send the full
   list to record each one.
+
+  *Discrepancy, recorded rather than resolved (Phase 3 correction 8):* when the report
+  was made, the checklist had **12** numbered items (1–7 from Phase 1, 8–12 from Phase
+  2), so "14 checks" cannot be one result per item. The two extra checks may be
+  sub-steps (for example portrait and landscape counted separately) or checks outside
+  the list. Until the owner sends the list, only the four named checks above and the
+  seven Phase 1 checks count as device-verified; items 7, 9 and 11 stay unconfirmed.
 - **Verified in the build environment:**
   - Production build, unit tests and all browser tests pass, with browser tests on
     Playwright's default headless Chromium shell (the same browser as CI): desktop, and
@@ -192,8 +199,9 @@ Every later `git push` to `main` redeploys automatically.
   The checklist below records what to confirm; report results to update this section.
 
 ### First-launch checklist on iPad
-1. The status bar shows **6 layers** with no red, or **1 unavailable** if Blue Marble
-   failed, and **Static mode**.
+1. The status bar shows **Static mode** and the layer count (16 layers since Phase
+   3.V) with no red, or **2 unavailable** if NASA GIBS (Blue Marble, Black Marble)
+   cannot be reached.
 2. The globe rotates with one finger, zooms with pinch, and tilts with two fingers.
 3. Tapping a country highlights it and opens the inspector.
 4. Searching `japan` flies to Japan.
@@ -204,8 +212,8 @@ Every later `git push` to `main` redeploys automatically.
    the clock or battery indicator.
 
 Phase 2 additions (items 8, 10 and 12 confirmed on the owner's iPad Air M3, 2026-12-09;
-items 9 and 11 are covered by the owner's "14 checks, all passed" report but were not
-named individually):
+items 9 and 11 may be among the owner's "14 checks, all passed" but were not named, so
+they are not recorded as confirmed; see the discrepancy note above):
 
 8. **Analysis** → *GDP per capita*: countries are coloured, the legend shows the year
    and coverage; **‹ / ›** and the timeline change the year; **Play** steps smoothly.
@@ -242,3 +250,30 @@ which does not prove Safari behaviour):
 
 Still unconfirmed on a device from earlier phases: Home Screen (standalone) mode, two-finger
 tilt, double-tap framing and recovery from a lost graphics context.
+
+Phase 3.V additions (not yet checked on a device; Chromium emulation of an iPad Air
+11″ passes, which does not prove Safari or WebKit behaviour):
+
+21. Portrait: open **Analysis** or **Intelligence** from the rail. It opens as a sheet
+    from the bottom; the search field stays visible and usable above it. Drag the
+    grabber up and down (or tap it): the sheet switches between half and full height.
+22. Portrait, event sheet open: the imagery credits sit in their own row above the
+    status bar and cover no part of the sheet.
+23. **Display** (rail, gear icon): switch **Cinematic**, **Analytical** and **Night**.
+    The globe's look changes; shown layers, the selection and the time cursors do not.
+    In Night mode (or Cinematic with *Show on the night side* ticked) city lights
+    appear if NASA GIBS loads.
+24. **Display** → Graphics **Performance / Balanced / High**: the image sharpness
+    changes; the app stays responsive. Report whether High is smooth on the iPad.
+25. Search `rotterdam` with every layer off: a **Ports** group appears; tapping it
+    turns on Ports and opens the port sheet with an **inferred** country tag.
+26. Tap a search result, then touch the globe while the camera is moving: the
+    movement stops at once and the globe follows your finger.
+27. With **Reduce Motion** on in iPadOS Settings (Accessibility → Motion), panels
+    appear without sliding and the camera jumps instead of flying.
+28. Rotate the iPad with a sheet open: the sheet becomes a docked panel (and back),
+    keeping the selection, the feed position and the workspace's filters.
+29. Home Screen app: the search field, rail and status bar clear the clock, camera and
+    home indicator in both orientations; the sheets' blur renders (Safari supports
+    backdrop blur; the build environment could not test it).
+

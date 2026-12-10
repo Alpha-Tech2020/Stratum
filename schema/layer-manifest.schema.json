@@ -161,6 +161,10 @@
         "observations_path": {
           "type": "string"
         },
+        "search_path": {
+          "type": "string",
+          "description": "Compact name index (id, name, category, point, parent) so search can find the layer's entities without loading or showing the layer. Must be listed in provenance.artefacts with role 'search'."
+        },
         "adapter": {
           "enum": [
             "usgs-earthquake-geojson"

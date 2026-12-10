@@ -1,23 +1,31 @@
 import { useEffect, useRef } from "react";
 import { API_BASE } from "./config";
-import { useStratum } from "./state/store";
-import { GlobeView } from "./ui/GlobeView";
+import { COMPACT_QUERY } from "./design/tokens";
+import { getEngine } from "./globe/GlobeEngine";
+import { useIntelEngine } from "./intel/useIntelEngine";
+import { useStratum, type LeftPanel } from "./state/store";
 import { AnalysisPanel } from "./ui/AnalysisPanel";
 import { CataloguePanel } from "./ui/CataloguePanel";
+import { DisplayPanel } from "./ui/DisplayPanel";
+import { EventLegend } from "./ui/EventLegend";
+import { GlobeView } from "./ui/GlobeView";
 import { Inspector } from "./ui/Inspector";
 import { IntelPanel } from "./ui/IntelPanel";
 import { InvestigatePanel } from "./ui/InvestigatePanel";
-import { useIntelEngine } from "./intel/useIntelEngine";
-import { Legend } from "./ui/Legend";
-import { useTemporalEngine, useTemporalSources } from "./ui/temporal";
-import { Tooltip } from "./ui/Tooltip";
 import { LayerPanel } from "./ui/LayerPanel";
+import { Legend } from "./ui/Legend";
 import { NavRail } from "./ui/NavRail";
 import { SearchBox } from "./ui/SearchBox";
+import { SheetGrabber } from "./ui/Sheet";
+import { Splash } from "./ui/Splash";
 import { SourcesPanel } from "./ui/SourcesPanel";
 import { StatusBar } from "./ui/StatusBar";
 import { Timeline } from "./ui/Timeline";
+import { Tooltip } from "./ui/Tooltip";
 import { IconClose } from "./ui/icons";
+import { usePresence } from "./ui/primitives/Presence";
+import { useTemporalEngine, useTemporalSources } from "./ui/temporal";
+import { useGlobeInsets } from "./ui/useGlobeInsets";
 
 function useApiHealth() {
   const setApiStatus = useStratum((s) => s.setApiStatus);
@@ -49,9 +57,7 @@ function useApiHealth() {
   }, [setApiStatus]);
 }
 
-/** Compact layout: portrait tablets and narrow windows. Panels overlay the globe. */
-const COMPACT_QUERY = "(max-width: 1100px) and (orientation: portrait), (max-width: 760px)";
-
+/** Compact layout (portrait tablets, narrow windows): workspaces and the inspector become bottom sheets. */
 function useCompactLayout() {
   const setCompact = useStratum((s) => s.setCompact);
   useEffect(() => {
@@ -64,9 +70,15 @@ function useCompactLayout() {
   }, [setCompact]);
 }
 
-const PANEL_TITLE = {
-  layers: "Layers", analysis: "Analysis", intel: "Intelligence", investigate: "Investigate", catalogue: "Catalogue", sources: "Sources and licences",
-} as const;
+type Panel = Exclude<LeftPanel, null>;
+const PANEL_TITLE: Record<Panel, string> = {
+  layers: "Layers", analysis: "Analysis", intel: "Intelligence", investigate: "Investigate",
+  catalogue: "Catalogue", sources: "Sources and licences", display: "Display",
+};
+const PANEL: Record<Panel, () => React.ReactElement> = {
+  layers: LayerPanel, analysis: AnalysisPanel, intel: IntelPanel, investigate: InvestigatePanel,
+  catalogue: CataloguePanel, sources: SourcesPanel, display: DisplayPanel,
+};
 
 /** Open the timeline the first time a temporal layer becomes active (wide layouts only). */
 function useAutoTimeline() {
@@ -78,6 +90,52 @@ function useAutoTimeline() {
   }, [has]);
 }
 
+function useKeyboard() {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName) || t.isContentEditable || e.metaKey || e.ctrlKey || e.altKey) return;
+      const s = useStratum.getState();
+      if (e.key === "Escape") {
+        // Innermost first: a selection, then the comparison, then the open workspace.
+        if (s.selectedId || s.selectedEvent || s.selectedIntel) {
+          s.setSelected(null);
+          s.setSelectedEvent(null);
+          s.setSelectedIntel(null);
+        } else if (s.rightPanel === "compare" && s.compare.length) s.setRightPanel("inspector");
+        else if (s.leftPanel) s.setLeftPanel(null);
+      } else if (e.key === "h" || e.key === "H") getEngine()?.home();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+}
+
+/** Workspaces with working state (feed scroll, filters, chart choices) worth keeping. */
+const KEEP_MOUNTED = new Set<Panel>(["analysis", "intel", "investigate"]);
+
+/**
+ * These workspaces stay mounted once opened (hidden when another is shown), so switching
+ * between them keeps filters, scroll positions and tabs; nothing is reloaded.
+ */
+function Workspaces({ active }: { active: Panel | null }) {
+  const visited = useRef(new Set<Panel>());
+  for (const id of visited.current) if (id !== active && !KEEP_MOUNTED.has(id)) visited.current.delete(id);
+  if (active) visited.current.add(active);
+  return (
+    <>
+      {[...visited.current].map((id) => {
+        const P = PANEL[id];
+        return (
+          <div key={id} className="ws" data-ws={id} hidden={id !== active}>
+            <P />
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
 export function App() {
   const creditRef = useRef<HTMLDivElement>(null);
   const leftPanel = useStratum((s) => s.leftPanel);
@@ -87,51 +145,53 @@ export function App() {
   const catalogError = useStratum((s) => s.catalogError);
   const compact = useStratum((s) => s.compact);
   const renderError = useStratum((s) => s.renderError);
-  useApiHealth();
-  useCompactLayout();
-  useTemporalEngine();
-  useAutoTimeline();
-  useIntelEngine();
+  const detent = useStratum((s) => s.sheetDetent);
   const selectedEvent = useStratum((s) => s.selectedEvent);
   const rightPanel = useStratum((s) => s.rightPanel);
   const compareCount = useStratum((s) => s.compare.length);
   const selectedIntel = useStratum((s) => s.selectedIntel);
   const rightOpen = !!selectedId || !!selectedEvent || !!selectedIntel || (rightPanel === "compare" && compareCount > 0);
+  useApiHealth();
+  useCompactLayout();
+  useTemporalEngine();
+  useAutoTimeline();
+  useIntelEngine();
+  useKeyboard();
+  useGlobeInsets();
 
-  // In compact layout the inspector sheet and catalogue overlay compete for space:
-  // selecting something closes the catalogue overlay.
+  // Compact: the inspector sheet and a workspace sheet would compete for the same space,
+  // so selecting something puts the workspace away. It stays mounted (state is kept) and
+  // reopens from the rail where it was left.
   useEffect(() => {
     if (compact && rightOpen) useStratum.getState().setLeftPanel(null);
   }, [compact, rightOpen]);
-
+  // A new sheet opens at the half detent, leaving the globe usable above it.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !["INPUT", "TEXTAREA"].includes((e.target as HTMLElement).tagName)) {
-        useStratum.getState().setSelected(null);
-        useStratum.getState().setSelectedEvent(null);
-        useStratum.getState().setSelectedIntel(null);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+    useStratum.getState().setSheetDetent("half");
+  }, [leftPanel, rightOpen]);
+
+  const left = usePresence(leftPanel);
+  const right = usePresence(rightOpen ? "open" : null);
+  const panelTitle = left.value ? PANEL_TITLE[left.value] : "";
 
   return (
     <div className={`app ${leftPanel ? "with-left" : ""} ${rightOpen ? "with-right" : ""} ${compact ? "compact" : ""}`}>
       <NavRail />
-      {leftPanel && (
-        <aside className="left" aria-label={PANEL_TITLE[leftPanel]} data-panel={leftPanel}>
-          <header>
-            <h2>{PANEL_TITLE[leftPanel]}</h2>
-            <button className="icon-btn" onClick={() => setLeftPanel(null)} aria-label="Collapse panel"><IconClose /></button>
-          </header>
-          {leftPanel === "layers" ? <LayerPanel />
-            : leftPanel === "analysis" ? <AnalysisPanel />
-              : leftPanel === "intel" ? <IntelPanel />
-                : leftPanel === "investigate" ? <InvestigatePanel />
-                  : leftPanel === "catalogue" ? <CataloguePanel /> : <SourcesPanel />}
-        </aside>
-      )}
+      <aside
+        className="left"
+        aria-label={panelTitle || "Workspace"}
+        data-panel={left.value ?? undefined}
+        data-presence={left.state}
+        data-detent={detent}
+        hidden={!left.value}
+      >
+        {compact && <SheetGrabber label={panelTitle} />}
+        <header>
+          <h2>{panelTitle}</h2>
+          <button className="icon-btn" onClick={() => setLeftPanel(null)} aria-label="Collapse panel"><IconClose /></button>
+        </header>
+        <Workspaces active={leftPanel ?? left.value} />
+      </aside>
       <main className="stage">
         <GlobeView creditRef={creditRef} />
         <div className="overlay-top">
@@ -139,6 +199,7 @@ export function App() {
         </div>
         <div className="overlay-right">
           <Legend />
+          <EventLegend />
         </div>
         <Tooltip />
         {catalogStatus === "error" && <div className="banner err" role="alert">{catalogError}</div>}
@@ -148,8 +209,14 @@ export function App() {
           </div>
         )}
         <Timeline />
+        <Splash />
       </main>
-      <Inspector />
+      {right.value && (
+        <div className="insp-host" data-presence={right.state} data-detent={detent} hidden={!rightOpen}>
+          {compact && rightOpen && <SheetGrabber label="inspector" />}
+          <Inspector />
+        </div>
+      )}
       <StatusBar creditRef={creditRef} />
     </div>
   );

@@ -11,6 +11,10 @@
       "manifest": "catalog/layers/nasa-blue-marble.manifest.json"
     },
     {
+      "id": "nasa-black-marble",
+      "manifest": "catalog/layers/nasa-black-marble.manifest.json"
+    },
+    {
       "id": "ne-admin0-countries",
       "manifest": "catalog/layers/ne-admin0-countries.manifest.json"
     },

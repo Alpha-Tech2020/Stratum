@@ -10,7 +10,11 @@ import {
   WebMercatorTilingScheme,
 } from "cesium";
 import type { LayerManifest } from "../../data/types";
+import type { ImageryGrade } from "../presentation";
 import type { LayerRenderer, StatusSink } from "./types";
+
+/** Night-lights placement: only where the scene's sun lighting says it is night, or everywhere. */
+export type NightPlacement = "night-side" | "full";
 
 /** Failed tiles tolerated before a layer with no successful tiles is reported as failed. */
 const FAIL_THRESHOLD = 6;
@@ -23,6 +27,8 @@ export class RasterLayerRenderer implements LayerRenderer {
   private ok = 0;
   private failed = 0;
   private onStatus: StatusSink = () => {};
+  private grade: ImageryGrade = { brightness: 1, contrast: 1, saturation: 1, gamma: 1 };
+  private night: NightPlacement | null = null;
 
   constructor(readonly manifest: LayerManifest) {}
 
@@ -59,6 +65,11 @@ export class RasterLayerRenderer implements LayerRenderer {
   private report() {
     if (this.ok === 0 && this.failed >= FAIL_THRESHOLD) {
       this.onStatus("error", `${this.failed} tile requests failed; source unreachable`);
+      // Nothing from this source is drawn, so its credit must not be listed either.
+      if (this.layer) {
+        this.layer.show = false;
+        this.viewer?.scene.requestRender();
+      }
     } else if (this.failed > 0) {
       this.onStatus("degraded", `${this.failed} of ${this.ok + this.failed} tile requests failed`);
     } else if (this.ok > 0) {
@@ -92,10 +103,7 @@ export class RasterLayerRenderer implements LayerRenderer {
       err.retry = false;
     });
     this.layer = new ImageryLayer(provider, {});
-    // Restrained presentation: slight desaturation so analytical overlays read clearly.
-    this.layer.brightness = 0.82;
-    this.layer.saturation = 0.8;
-    this.layer.contrast = 1.06;
+    this.applyGrade();
     // keep z-order by z_index among imagery layers
     const layers = viewer.imageryLayers;
     let index = layers.length;
@@ -109,6 +117,24 @@ export class RasterLayerRenderer implements LayerRenderer {
     (this.layer as ImageryLayer & { stratumZ?: number }).stratumZ = this.manifest.display.z_index;
     layers.add(this.layer, index);
     viewer.scene.requestRender();
+  }
+
+  /**
+   * Presentation only (visual mode): colour grading, and for night-lights imagery whether it
+   * shows on the night side only (needs scene lighting) or over the whole globe.
+   */
+  setGrade(grade: ImageryGrade, night: NightPlacement | null = null) {
+    this.grade = grade;
+    this.night = night;
+    this.applyGrade();
+    this.viewer?.scene.requestRender();
+  }
+
+  private applyGrade() {
+    if (!this.layer) return;
+    Object.assign(this.layer, this.grade);
+    this.layer.dayAlpha = this.night === "night-side" ? 0 : 1;
+    this.layer.nightAlpha = 1;
   }
 
   setVisible(visible: boolean) {

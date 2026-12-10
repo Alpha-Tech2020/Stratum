@@ -40,6 +40,15 @@ export interface DataClient {
   loadRegistryPartition(manifest: LayerManifest, partition: Partition, signal?: AbortSignal): Promise<RegistryPartitionDoc>;
   /** Load one event-counts partition. */
   loadEventCounts(manifest: LayerManifest, partition: Partition, signal?: AbortSignal): Promise<EventCountsDoc>;
+  /** Load a layer's compact search index (names and points), without loading the layer. */
+  loadSearchIndex(manifest: LayerManifest, signal?: AbortSignal): Promise<SearchIndexDoc>;
+}
+
+/** Compact search rows: [id, name, category, lon, lat, parent_id]. */
+export interface SearchIndexDoc {
+  layer_id: string;
+  columns: ["id", "name", "category", "lon", "lat", "parent_id"];
+  rows: [string, string, string, number, number, string | null][];
 }
 
 export class DataLoadError extends Error {
@@ -102,6 +111,14 @@ export class StaticDataClient implements DataClient {
       for (const v of m.encoding.variables ?? []) if (!variableIds.has(v)) throw new Error(`${m.id}: unknown variable ${v}`);
     }
     return { manifests, sources: sources.sources, licenses: licenses.licenses, variables: variables.variables };
+  }
+
+  async loadSearchIndex(manifest: LayerManifest, signal?: AbortSignal): Promise<SearchIndexDoc> {
+    const path = manifest.encoding.search_path;
+    if (!path) throw new Error(`${manifest.id}: no search index`);
+    const doc = validateAs<SearchIndexDoc>("search-index", await getJson(this.url(path), this.fetchImpl, signal), path);
+    if (doc.layer_id !== manifest.id) throw new DataLoadError(`search index belongs to ${doc.layer_id}`, path);
+    return doc;
   }
 
   async loadEntityLayer(manifest: LayerManifest, signal?: AbortSignal): Promise<EntityLayerData> {

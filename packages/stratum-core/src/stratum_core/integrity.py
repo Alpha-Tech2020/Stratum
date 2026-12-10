@@ -214,7 +214,7 @@ class _Checker:
         if access["mode"] == "remote_client" and not str(enc.get("url", "")).startswith("https://"):
             self.problem(rel, "remote_client layers must use an https:// url")
         # Pipeline-built layers (bundled files) must say where they came from.
-        built = any(enc.get(k) for k in ("geometry_path", "entities_path", "observations_path", "partitions"))
+        built = any(enc.get(k) for k in ("geometry_path", "entities_path", "observations_path", "search_path", "partitions"))
         if built and access["mode"] == "bundled":
             prov = m.get("provenance") or {}
             for key in ("pipeline", "retrieved_at", "source_version", "inputs", "artefacts"):
@@ -222,7 +222,7 @@ class _Checker:
                     self.problem(rel, f"provenance.{key} is required for pipeline-built layers")
             listed = {a["path"]: a.get("role") for a in prov.get("artefacts", [])}
             for key, role in (("geometry_path", "geometry"), ("entities_path", "entities"),
-                              ("observations_path", "observations")):
+                              ("observations_path", "observations"), ("search_path", "search")):
                 p = enc.get(key)
                 if p and p not in listed:
                     self.problem(rel, f"encoding.{key} {p} is not listed in provenance.artefacts")
@@ -237,7 +237,7 @@ class _Checker:
     def artefacts(self, m: dict[str, Any], rel: str) -> None:
         enc = m["encoding"]
         if m["access"]["mode"] != "remote_client":
-            for key in ("geometry_path", "entities_path", "observations_path"):
+            for key in ("geometry_path", "entities_path", "observations_path", "search_path"):
                 p = enc.get(key)
                 if p and (path := self.safe_rel(p, rel)) is not None and not path.is_file():
                     self.problem(rel, f"encoding.{key} {p} does not exist")
@@ -301,8 +301,30 @@ class _Checker:
                     self.problem(ent_rel, f"{bad - MAX_RECORD_PROBLEMS} more entities fail entity.schema.json")
                 self.count("entities", len(layer_entities))
         self.geometry(m, rel, layer_entities)
+        if enc.get("search_path") and doc is not None and isinstance(doc, dict):
+            self.search_index(enc["search_path"], rel, doc.get("entities") or [])
         if enc.get("observations_path"):
             self.observations(m, rel, enc["observations_path"])
+
+    def search_index(self, path: str, rel: str, entities: list[dict[str, Any]]) -> None:
+        """The search index may only repeat entity fields: same ids, names, points and parents."""
+        idx = self.load_json(path) if self.safe_rel(path, rel) else None
+        if idx is None:
+            return
+        from .validation import schema_errors
+        errs = schema_errors(idx, "search-index.schema.json")
+        if errs:
+            self.problem(path, f"search-index schema: {errs[0]}")
+            return
+        want = {e["id"]: [e["id"], e["name"], (e.get("attributes") or {}).get("category"), e["label_point"][0],
+                          e["label_point"][1], (e.get("parent_ids") or [None])[0]] for e in entities if e.get("label_point")}
+        got = {r[0]: r for r in idx.get("rows", [])}
+        if set(got) != set(want):
+            self.problem(path, f"search index ids differ from entities ({len(set(got) ^ set(want))} differences)")
+        for k, row in got.items():
+            if k in want and row != want[k]:
+                self.problem(path, f"search row {k} does not match its entity")
+                break
 
     def geometry(self, m: dict[str, Any], rel: str, layer_entities: set[str]) -> None:
         geo_rel = m["encoding"]["geometry_path"]
