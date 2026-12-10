@@ -24,9 +24,9 @@
       "summary": "Unless marked otherwise, NASA-led mission data is CC0 with no use restrictions. NASA asks to be acknowledged as the source and must not be presented as endorsing a product.",
       "verification": {
         "status": "verified",
-        "checked_at": "2026-12-08",
+        "checked_at": "2026-12-10",
         "evidence_url": "https://www.earthdata.nasa.gov/learn/use-data/data-use-policy",
-        "notes": "Attribution is a request ('should be acknowledged'), treated here as required. The GIBS API docs page itself states no separate terms. Licence of the specific Blue Marble product was not separately verified."
+        "notes": "Attribution is a request ('should be acknowledged'), treated here as required. GIBS documentation, 'Data Use Guidance and Acknowledgements' (https://nasa-gibs.github.io/gibs-api-docs/, read 2026-12-10): 'NASA promotes full and open sharing of data. We ask that users who make use of GIBS in their clients ... add the following acknowledgment'. Product-specific pages for Blue Marble NG (Earth Observatory) and Landsat WELD (LP DAAC) were not read: the first redirects to a page without the policy text, the second refused automated requests (HTTP 403)."
       }
     },
     {

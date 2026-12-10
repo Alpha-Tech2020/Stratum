@@ -61,9 +61,10 @@ describe("display preferences", () => {
   it("round-trips through storage and rejects unknown values", () => {
     const mem = new Map<string, string>();
     const st = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
-    savePrefs({ visualMode: "night", quality: "high", motion: "reduce", nightLights: true }, st);
-    expect(loadPrefs(st)).toEqual({ visualMode: "night", quality: "high", motion: "reduce", nightLights: true });
-    mem.set("stratum.display.v1", JSON.stringify({ visualMode: "neon", quality: 7 }));
+    const p = { visualMode: "night", quality: "high", motion: "reduce", nightLights: true, sunlight: "solar", countryLabels: true } as const;
+    savePrefs(p, st);
+    expect(loadPrefs(st)).toEqual(p);
+    mem.set("stratum.display.v1", JSON.stringify({ visualMode: "neon", quality: 7, sunlight: "moon", countryLabels: "yes" }));
     expect(loadPrefs(st)).toEqual(DEFAULT_PREFS);
     mem.set("stratum.display.v1", "{not json");
     expect(loadPrefs(st)).toEqual(DEFAULT_PREFS);

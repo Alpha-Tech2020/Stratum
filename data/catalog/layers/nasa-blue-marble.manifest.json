@@ -1,23 +1,42 @@
 {
   "schema_version": "1.0",
   "id": "nasa-blue-marble",
-  "title": "NASA Blue Marble",
-  "description": "Blue Marble true-colour composite with shaded relief and bathymetry, streamed from NASA GIBS (Web Mercator, up to zoom 8, ~500 m).",
+  "title": "NASA Blue Marble: Next Generation",
+  "description": "Blue Marble: Next Generation true-colour composite of MODIS observations (land surface, shallow-water and sea-ice reflectance; open ocean is dark, as seen from orbit), streamed from NASA GIBS (Web Mercator, up to zoom 8, about 500 m per pixel). The planetary image surface; at regional zoom the Landsat mosaic draws over it on land.",
   "category": "imagery",
   "data_class": "observed",
-  "representation": { "type": "raster" },
+  "representation": {
+    "type": "raster"
+  },
   "encoding": {
     "format": "xyz",
-    "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg",
-    "tiling": { "scheme": "webmercator", "min_level": 0, "max_level": 8, "tile_size": 256, "file_extension": "jpeg" }
+    "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_NextGeneration/default/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg",
+    "tiling": {
+      "scheme": "webmercator",
+      "min_level": 0,
+      "max_level": 8,
+      "tile_size": 256,
+      "file_extension": "jpeg"
+    }
   },
   "access": {
     "mode": "remote_client",
     "notes": "Interim: tiles are requested directly by the browser from NASA GIBS. Target architecture: proxied and cached by the STRATUM API. If tiles fail, the layer reports an error and the bundled Natural Earth II basemap remains visible."
   },
-  "source_ids": ["nasa-gibs-blue-marble"],
-  "license_ids": ["nasa-esdis-open-data"],
-  "temporal": { "type": "static", "notes": "Multi-month composite of satellite observations; GIBS serves the layer's default date." },
-  "display": { "default_visible": true, "default_opacity": 1, "z_index": 1 },
-  "attribution": "Imagery: NASA GIBS / Blue Marble"
+  "source_ids": [
+    "nasa-gibs-blue-marble"
+  ],
+  "license_ids": [
+    "nasa-esdis-open-data"
+  ],
+  "temporal": {
+    "type": "static",
+    "notes": "Composite of 2004 MODIS observations; GIBS serves the layer's default (static) version. No single observation date, and not current."
+  },
+  "display": {
+    "default_visible": true,
+    "default_opacity": 1,
+    "z_index": 1
+  },
+  "attribution": "Imagery: NASA GIBS / Blue Marble NG"
 }

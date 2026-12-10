@@ -1,6 +1,6 @@
 import { JulianDate } from "cesium";
 import { useState } from "react";
-import { MOTION_PREFS, QUALITIES, VISUAL_MODES, type MotionPref } from "../design/preferences";
+import { MOTION_PREFS, QUALITIES, SUNLIGHTS, VISUAL_MODES, type MotionPref, type Sunlight } from "../design/preferences";
 import { getEngine, NIGHT_LAYER } from "../globe/GlobeEngine";
 import { MODES, QUALITY } from "../globe/presentation";
 import { useStratum } from "../state/store";
@@ -8,6 +8,7 @@ import { IconMoon, IconSun, IconTelescope } from "./icons";
 
 const MODE_ICON = { cinematic: IconSun, analytical: IconTelescope, night: IconMoon } as const;
 const MOTION_LABEL: Record<MotionPref, string> = { system: "System", reduce: "Reduced", full: "Full" };
+const SUNLIGHT_LABEL: Record<Sunlight, string> = { presentation: "Key light", solar: "Solar time" };
 
 /**
  * Display: how the globe and interface look and move. Nothing here changes data, layer
@@ -23,6 +24,10 @@ export function DisplayPanel() {
   const night = useStratum((s) => s.layers[NIGHT_LAYER]);
   const nightLights = useStratum((s) => s.nightLights);
   const setNightLights = useStratum((s) => s.setNightLights);
+  const sunlight = useStratum((s) => s.sunlight);
+  const setSunlight = useStratum((s) => s.setSunlight);
+  const countryLabels = useStratum((s) => s.countryLabels);
+  const setCountryLabels = useStratum((s) => s.setCountryLabels);
   const [, bump] = useState(0);
   const eng = getEngine();
   const sun = eng ? JulianDate.toDate(eng.sunTime) : null;
@@ -48,13 +53,29 @@ export function DisplayPanel() {
         <dl className="kv-list pad">
           {MODES[mode].lighting && (
             <>
-              <dt>Sun position</dt>
+              <dt>Lighting</dt>
               <dd>
-                <span className="mono">{sunText}</span>{" "}
-                <button className="link-btn" onClick={() => { if (eng) { eng.sunTime = JulianDate.now(); eng.viewer.clock.currentTime = eng.sunTime; eng.viewer.scene.requestRender(); bump((n) => n + 1); } }}>
-                  Update to now
-                </button>
-                <span className="dd-note">Computed for this time. The imagery is a composite; the lighting shows where the Sun is, not live satellite views.</span>
+                <div className="seg seg-fill" role="radiogroup" aria-label="Lighting">
+                  {SUNLIGHTS.map((s) => (
+                    <button key={s} role="radio" aria-checked={sunlight === s} className={sunlight === s ? "on" : ""} onClick={() => setSunlight(s)}>
+                      {SUNLIGHT_LABEL[s]}
+                    </button>
+                  ))}
+                </div>
+                {sunlight === "presentation" ? (
+                  <span className="dd-note">
+                    A fixed light from behind the viewer, so the side you look at is in daylight. Presentation only: it is not
+                    where the Sun is.
+                  </span>
+                ) : (
+                  <>
+                    <span className="mono">{sunText}</span>{" "}
+                    <button className="link-btn" onClick={() => { if (eng) { eng.sunTime = JulianDate.now(); eng.viewer.clock.currentTime = eng.sunTime; eng.viewer.scene.requestRender(); bump((n) => n + 1); } }}>
+                      Update to now
+                    </button>
+                    <span className="dd-note">The Sun's real position at this time (not live). The imagery is a composite, not a view of current conditions.</span>
+                  </>
+                )}
               </dd>
             </>
           )}
@@ -77,6 +98,14 @@ export function DisplayPanel() {
               </dd>
             </>
           )}
+          <dt>Country names</dt>
+          <dd>
+            <label className="check-row">
+              <span className="check"><input type="checkbox" checked={countryLabels} onChange={(e) => setCountryLabels(e.target.checked)} aria-label="Show country names on the globe" /><span /></span>
+              <span>Show on the globe</span>
+            </label>
+            <span className="dd-note">Larger countries first; more names appear as you zoom in.</span>
+          </dd>
         </dl>
       </section>
 

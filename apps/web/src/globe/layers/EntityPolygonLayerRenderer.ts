@@ -3,24 +3,32 @@ import {
   Cartesian3,
   Color,
   ColorGeometryInstanceAttribute,
+  DistanceDisplayCondition,
   GeometryInstance,
   GroundPolylineGeometry,
   GroundPolylinePrimitive,
+  HorizontalOrigin,
+  LabelCollection,
+  LabelStyle,
+  NearFarScalar,
   PerInstanceColorAppearance,
   PolygonGeometry,
   PolygonHierarchy,
   PolylineColorAppearance,
   Primitive,
+  VerticalOrigin,
   type Viewer,
 } from "cesium";
+import { labelTier } from "../presentation";
 import type { EntityLayerData } from "../../data/client";
 import type { LayerManifest } from "../../data/types";
 import type { EntityLayerRenderer, StatusSink } from "./types";
 import { GLOBE_COLORS } from "../../design/tokens";
 
 /**
- * Presentation of borders (set by the visual mode; never data). Country names are not
- * drawn on the globe: places are named by hover, search and the inspector (ADR-039).
+ * Presentation of borders (set by the visual mode; never data). Country names on the globe
+ * are optional and off by default (Display > Country names; ADR-039, ADR-040): places are
+ * otherwise named by hover, search and the inspector.
  */
 export interface PolygonStyle {
   stroke: string;
@@ -112,6 +120,10 @@ export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
 
   /** Source GeoJSON; dropped once the GPU geometry is built. */
   private data?: EntityLayerData;
+  /** Name, anchor and size tier of each entity with a label point (labels build on demand). */
+  private labelSpecs: { id: string; name: string; lon: number; lat: number; far: number }[] = [];
+  private labels?: LabelCollection;
+  private labelsWanted = false;
 
   constructor(readonly manifest: LayerManifest, data: EntityLayerData) {
     this.data = data;
@@ -128,6 +140,12 @@ export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
     const borderInstances: GeometryInstance[] = [];
     let skipped = 0;
     const { features } = this.data.geometry;
+    this.labelSpecs = this.data.entities.flatMap((e) => {
+      if (!e.label_point) return [];
+      const b = (e.focus_bbox ?? e.bbox) as number[] | undefined;
+      const area = b ? Math.abs((b[2]! - b[0]! + (b[2]! < b[0]! ? 360 : 0)) * (b[3]! - b[1]!)) : 0;
+      return [{ id: e.id, name: e.name, lon: e.label_point[0], lat: e.label_point[1], far: labelTier(area).far }];
+    });
     this.data = undefined; // geometry instances copy what they need
     for (const feature of features) {
       const eid = String(feature.id ?? (feature.properties as { entity_id?: string } | null)?.entity_id);
@@ -198,6 +216,7 @@ export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
       throw e;
     }
     this.ready = true;
+    if (this.labelsWanted) this.setLabels(true);
     this.applyShow();
     this.applyAll();
     onStatus(skipped ? "degraded" : "ready", skipped ? `${skipped} polygon parts could not be built` : undefined);
@@ -209,6 +228,39 @@ export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
     this.strokeAlpha = style.alpha;
     this.fillBase = style.fillAlpha;
     this.applyAll();
+  }
+
+  /**
+   * Country names (optional). Disclosed by size: the largest countries are named at
+   * planetary distance, smaller ones only as the camera descends, so names do not pile up
+   * (Cesium has no label collision handling). Small, quiet type that yields to markers.
+   */
+  setLabels(on: boolean) {
+    this.labelsWanted = on;
+    const v = this.viewer;
+    if (on && !this.labels && v && !v.isDestroyed() && this.ready) {
+      const outline = Color.fromCssColorString("#020306").withAlpha(0.8);
+      const fill = Color.fromCssColorString("#eef1f4").withAlpha(0.78);
+      this.labels = v.scene.primitives.add(new LabelCollection()) as LabelCollection;
+      for (const s of this.labelSpecs) {
+        this.labels.add({
+          position: Cartesian3.fromDegrees(s.lon, s.lat),
+          text: s.name,
+          font: "500 11.5px ui-sans-serif, -apple-system, system-ui, sans-serif",
+          style: LabelStyle.FILL_AND_OUTLINE,
+          fillColor: fill,
+          outlineColor: outline,
+          outlineWidth: 2.5,
+          horizontalOrigin: HorizontalOrigin.CENTER,
+          verticalOrigin: VerticalOrigin.CENTER,
+          distanceDisplayCondition: new DistanceDisplayCondition(0, s.far),
+          translucencyByDistance: new NearFarScalar(s.far * 0.7, 1, s.far, 0),
+          id: `${s.id}|label`,
+        });
+      }
+    }
+    this.applyShow();
+    v?.scene.requestRender();
   }
 
   /** Borders recede at planetary distance and firm up as the camera descends. */
@@ -250,7 +302,7 @@ export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
   entityIdFromPick(picked: unknown): string | null {
     const p = picked as { primitive?: unknown; id?: unknown } | undefined;
     if (!p || typeof p.id !== "string") return null;
-    if (p.primitive !== this.fill && p.primitive !== this.borders) return null;
+    if (p.primitive !== this.fill && p.primitive !== this.borders && !(this.labels && p.id.endsWith("|label"))) return null;
     return p.id.split("|")[0] ?? null;
   }
 
@@ -304,6 +356,7 @@ export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
     const show = this.visible || this.thematic !== null;
     if (this.fill) this.fill.show = show;
     if (this.borders) this.borders.show = show;
+    if (this.labels) this.labels.show = show && this.labelsWanted;
   }
 
   private apply(eid: string | null) {
@@ -350,9 +403,12 @@ export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
       if (this.fill) this.viewer.scene.primitives.remove(this.fill);
       if (this.borders) this.viewer.scene.primitives.remove(this.borders);
       if (this.glow) this.viewer.scene.primitives.remove(this.glow);
+      if (this.labels) this.viewer.scene.primitives.remove(this.labels);
       this.viewer.scene.requestRender();
     }
     this.glow = undefined;
+    this.labels = undefined;
+    this.labelSpecs = [];
     this.rings.clear();
     this.fill = undefined;
     this.borders = undefined;

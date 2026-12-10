@@ -21,7 +21,8 @@ type Mode = "annual" | "events";
  * - events: the intelligence window (`intelTime`, UTC) at day, week, month or year.
  * The Intelligence workspace shows the event window; elsewhere the annual cursor. When
  * both have data a switch makes the choice explicit. "Latest" is the newest bundled data,
- * never "now".
+ * never "now". With nothing dated on screen the timeline is hidden and the map controls and
+ * legends drop to the bottom edge.
  */
 export function Timeline() {
   const workspace = useStratum((s) => s.workspace);
@@ -38,14 +39,11 @@ export function Timeline() {
   if (!catalog) return null;
 
   return (
-    <section className="timeline glass" aria-label="Timeline" data-testid="timeline" data-mode={mode ?? "none"}>
+    // Nothing dated on screen: the timeline is not drawn at all (no placeholder); it
+    // reveals itself when an indicator or an event layer gives it something to show.
+    <section className="timeline glass" aria-label="Timeline" data-testid="timeline" data-mode={mode ?? "none"} hidden={!mode}>
       {mode === "annual" && <AnnualTimeline years={years} />}
       {mode === "events" && <EventTimeline cov={cov!} window={window!} />}
-      {!mode && (
-        <p className="tl-empty">
-          Time appears here when a dated layer is shown: an indicator in Analysis, or an event dataset in Intelligence.
-        </p>
-      )}
       {hasEvents && hasYears && (
         <div className="tl-mode seg mini" role="group" aria-label="Timeline shows">
           <button className={mode === "events" ? "on" : ""} aria-pressed={mode === "events"} onClick={() => setChoice("events")}>Events</button>

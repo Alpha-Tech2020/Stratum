@@ -68,8 +68,8 @@ kbd {
 }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .float, .search-field, .legend, .event-legend, .search-results {
-    -webkit-backdrop-filter: blur(var(--blur-float)) saturate(1.1);
-    backdrop-filter: blur(var(--blur-float)) saturate(1.1);
+    -webkit-backdrop-filter: blur(var(--blur-float)) saturate(var(--glass-saturation));
+    backdrop-filter: blur(var(--blur-float)) saturate(var(--glass-saturation));
   }
 }
 
@@ -707,7 +707,7 @@ input[type="range"]::-moz-range-thumb { border-radius: 50%; background: var(--te
 .layer-title { flex: 1; display: grid; gap: 1px; min-width: 0; background: none; border: 0; padding: 8px 0; cursor: pointer; text-align: left; color: var(--text-1); }
 .layer-title.static { cursor: default; }
 .layer-name { font-size: var(--fs-md); font-weight: var(--fw-medium); color: var(--text-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.layer-sub { font-size: var(--fs-xs); color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.layer-sub { font-size: var(--fs-xs); line-height: 1.35; color: var(--text-2); overflow-wrap: anywhere; } /* wraps, never truncates (3.V.2) */
 .layer.off .layer-name { color: var(--text-body); }
 .layer-head > .chev { color: var(--text-3); }
 .layer-status { margin: -6px 0 8px 40px; font-size: var(--fs-xs); color: var(--text-2); }
@@ -871,14 +871,15 @@ a { color: var(--accent-ink); }
 .compass span { display: grid; place-items: center; transition: transform var(--dur-2) var(--ease-standard); }
 
 /* ---- timeline: one floating glass control ---- */
+/* No dated layer on screen: no timeline, and nothing reserves its height (Phase 3.V.2). */
+.timeline[hidden] { display: none; }
+.app:has(.timeline[hidden]) { --timeline-h: 0px; }
 .timeline {
   position: absolute; z-index: var(--z-overlay); left: var(--content-left); right: var(--edge); bottom: calc(var(--bottom-h) + 4px);
   height: var(--timeline-h); padding: 0 var(--sp-4); border-radius: var(--r-panel);
   display: flex; align-items: center; gap: var(--sp-4);
   animation: fade-in var(--dur-3) var(--ease-standard);
 }
-.timeline[data-mode="none"] { justify-content: center; }
-.tl-empty { margin: 0; color: var(--text-2); font-size: var(--fs-sm); text-align: center; }
 .tl-play {
   flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
   color: var(--text-on-accent); background: var(--accent); border: 0;
@@ -1117,17 +1118,10 @@ a { color: var(--accent-ink); }
 .hero-unit { font-size: var(--fs-lg); font-weight: var(--fw-medium); color: var(--text-2); margin-left: 3px; letter-spacing: 0; }
 .brand, .tl-note { text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65); }
 /* no dated layer: the timeline shrinks to a quiet note instead of an empty bar */
-.timeline[data-mode="none"] {
-  left: 50%; right: auto; transform: translateX(-50%); height: auto; min-height: var(--ctl); max-width: calc(100% - 2 * var(--content-left));
-  padding: 8px 20px; border-radius: var(--r-pill);
-}
-.timeline[data-mode="none"] .tl-empty { font-size: var(--fs-sm); }
-.app.immersive .timeline[data-mode="none"] { transform: translate(-50%, 12px); }
 .layer-meta .layer-state { color: var(--text-1); }
 .hero { gap: var(--sp-2); }
 .hero-unit.pre { margin: 0 2px 0 0; }
 .tl-axis { margin: 0 22px; }
-.app.compact .timeline[data-mode="none"] { left: 50%; }
 .hero { container-type: inline-size; }
 .hero-value { font-size: clamp(20px, 7.6cqi, var(--fs-hero)); }
 /* touch: segments and capsule buttons keep 44 px inside their glass border and padding */
@@ -1136,3 +1130,18 @@ a { color: var(--accent-ink); }
   .ws-pill { top: 3px; bottom: 3px; }
   .map-controls { --ctl: 48px; }
 }
+
+/* ---- Phase 3.V.2: quieter status line ---- */
+.statusbar { color: var(--text-3); }
+.sb-more {
+  flex: none; width: 24px; height: 24px; margin-right: var(--sp-2); display: grid; place-items: center; border: 0; border-radius: var(--r-pill);
+  background: none; color: var(--text-3); cursor: pointer; transition: color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
+}
+.sb-more:hover, .sb-more[aria-expanded="true"] { color: var(--text-1); background: var(--surface-glass-hover); }
+/* technical details only on request; data problems are never hidden */
+.statusbar[data-details="closed"] .sb-tech, .statusbar[data-details="closed"] .sb-data.ok { display: none; }
+@media (pointer: coarse) { .sb-more { width: 32px; height: 32px; } }
+.sb-more { position: relative; }
+.sb-more::after { content: ""; position: absolute; inset: -8px; }
+/* the wordmark sits on the globe, not on glass: a soft shadow keeps it legible over bright imagery */
+.brand { text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55); }

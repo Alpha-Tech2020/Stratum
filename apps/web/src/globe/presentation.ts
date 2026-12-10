@@ -19,13 +19,16 @@ export interface ModeStyle {
   description: string;
   /** Daytime imagery grading (Natural Earth II, Blue Marble). */
   imagery: ImageryGrade;
-  /** Sun lighting from the scene clock: day/night terminator at planetary scale. */
+  /** Lighting with a day/night terminator at planetary scale (key light or real Sun, see Sunlight). */
   lighting: boolean;
   /** Night-lights imagery: off, only on the night side (with lighting), or over the whole globe. */
   nightLights: "off" | "night-side" | "full";
+  /** Sparse starfield (brightest Tycho-2 stars only); otherwise plain near-black space. */
   stars: boolean;
   groundAtmosphere: boolean;
   sky: { show: boolean; brightnessShift: number; saturationShift: number; hueShift: number };
+  /** Sky atmosphere light intensity (Cesium default 50): lower is a thinner, quieter rim. */
+  atmosphereLightIntensity: number;
   fog: boolean;
   background: string;
   globeBase: string;
@@ -36,48 +39,81 @@ export interface ModeStyle {
 export const MODES: Record<VisualMode, ModeStyle> = {
   cinematic: {
     label: "Cinematic",
-    description: "Satellite and shaded-relief imagery with sun lighting, deep oceans and a restrained atmosphere.",
-    imagery: { brightness: 0.98, contrast: 1.12, saturation: 1.06, gamma: 1.02 },
+    description: "Blue Marble and, close up, Landsat imagery in natural colour, lit by a key light, with a thin atmosphere and a near-black sky.",
+    // Blue Marble NG is a dark product (true reflectance); lift the midtones, not the blacks.
+    imagery: { brightness: 1.08, contrast: 1.04, saturation: 1.04, gamma: 1.18 },
     lighting: true,
     nightLights: "night-side",
     stars: true,
     groundAtmosphere: true,
-    // less blue haze than Cesium's default: the rim reads as atmosphere, not a glow
-    sky: { show: true, brightnessShift: -0.12, saturationShift: -0.18, hueShift: 0 },
+    // a thin, neutral rim: less blue and less bright than Cesium's default
+    sky: { show: true, brightnessShift: -0.18, saturationShift: -0.28, hueShift: 0 },
+    atmosphereLightIntensity: 16,
     fog: true,
-    background: "#05080d",
-    globeBase: "#08111c",
-    borders: { stroke: "#e8edf2", alpha: 0.3, fillAlpha: 0.0 },
+    background: "#020306",
+    globeBase: "#060b12",
+    borders: { stroke: "#e8edf2", alpha: 0.26, fillAlpha: 0.0 },
   },
   analytical: {
     label: "Analytical",
-    description: "Muted, evenly lit surface with stronger borders so data overlays read clearly.",
-    imagery: { brightness: 0.6, contrast: 1.1, saturation: 0.22, gamma: 1.12 },
+    description: "A quiet, evenly lit grey surface with clear borders, so data colours carry the meaning.",
+    imagery: { brightness: 0.62, contrast: 0.92, saturation: 0.12, gamma: 1.2 },
     lighting: false,
     nightLights: "off",
     stars: false,
     groundAtmosphere: false,
-    sky: { show: true, brightnessShift: -0.62, saturationShift: -0.6, hueShift: 0 },
+    sky: { show: true, brightnessShift: -0.7, saturationShift: -0.8, hueShift: 0 },
+    atmosphereLightIntensity: 6,
     fog: false,
-    background: "#05080d",
-    globeBase: "#0d131b",
-    borders: { stroke: "#c9d1da", alpha: 0.72, fillAlpha: 0.05 },
+    background: "#05070a",
+    globeBase: "#10151b",
+    borders: { stroke: "#c9d1da", alpha: 0.7, fillAlpha: 0.04 },
   },
   night: {
     label: "Night",
-    description: "Dark surface with NASA Black Marble night lights (a 2016 composite, not live) where the imagery is reachable.",
-    imagery: { brightness: 0.2, contrast: 1.15, saturation: 0.1, gamma: 1.0 },
+    description: "Night lights from NASA Black Marble (a 2016 composite, not live) over a darkened surface.",
+    imagery: { brightness: 0.16, contrast: 1.1, saturation: 0.0, gamma: 1.0 },
     lighting: false,
     nightLights: "full",
     stars: true,
     groundAtmosphere: true,
-    sky: { show: true, brightnessShift: -0.55, saturationShift: -0.25, hueShift: 0.02 },
+    sky: { show: true, brightnessShift: -0.6, saturationShift: -0.5, hueShift: 0 },
+    atmosphereLightIntensity: 5,
     fog: true,
     background: "#010204",
     globeBase: "#03060a",
-    borders: { stroke: "#aab3bd", alpha: 0.34, fillAlpha: 0.0 },
+    borders: { stroke: "#aab3bd", alpha: 0.3, fillAlpha: 0.0 },
   },
 };
+
+/**
+ * Night-lights grading: pale, neutral light (the source is a radiance composite rendered
+ * in warm tones; STRATUM keeps the brightness and drops most of the colour so lights read as
+ * light, not as a gold data layer, and stay distinct from markers).
+ */
+export const NIGHT_LIGHTS_GRADE: ImageryGrade = { brightness: 1.05, contrast: 1.2, saturation: 0.08, gamma: 0.95 };
+
+/**
+ * Presentation key light (ADR-040): the direction light travels, for a camera at `position`
+ * with screen axes `right` and `up` (all Earth-fixed). The light comes from behind the
+ * viewer, a little up and to the left, so the visible hemisphere is in daylight and the
+ * terminator falls just past the right-hand limb. Not the real Sun.
+ */
+export function presentationLightDirection(
+  position: { x: number; y: number; z: number },
+  right: { x: number; y: number; z: number },
+  up: { x: number; y: number; z: number },
+): { x: number; y: number; z: number } {
+  const len = Math.hypot(position.x, position.y, position.z) || 1;
+  // vector toward the light source
+  const s = {
+    x: position.x / len - 0.62 * right.x + 0.28 * up.x,
+    y: position.y / len - 0.62 * right.y + 0.28 * up.y,
+    z: position.z / len - 0.62 * right.z + 0.28 * up.z,
+  };
+  const l = Math.hypot(s.x, s.y, s.z) || 1;
+  return { x: -s.x / l, y: -s.y / l, z: -s.z / l };
+}
 
 export interface QualityStyle {
   label: string;
@@ -91,6 +127,8 @@ export interface QualityStyle {
   maximumScreenSpaceError: number;
   /** Per-fragment sky atmosphere (smoother limb, more GPU). */
   perFragmentAtmosphere: boolean;
+  /** Globe tiles kept in memory beyond those in view (bounded cache; Cesium default 100). */
+  tileCacheSize: number;
 }
 
 export const QUALITY: Record<GraphicsQuality, QualityStyle> = {
@@ -102,15 +140,17 @@ export const QUALITY: Record<GraphicsQuality, QualityStyle> = {
     msaa: 1,
     maximumScreenSpaceError: 3,
     perFragmentAtmosphere: false,
+    tileCacheSize: 60,
   },
   balanced: {
     label: "Balanced",
-    description: "1.5× pixel density with edge smoothing. The default.",
+    description: "1.5× pixel density with edge smoothing. The default, and the suggested setting for an iPad Air (M3).",
     maxPixelRatio: 1.5,
     fxaa: true,
     msaa: 1,
     maximumScreenSpaceError: 2,
     perFragmentAtmosphere: false,
+    tileCacheSize: 100,
   },
   high: {
     label: "High",
@@ -120,6 +160,7 @@ export const QUALITY: Record<GraphicsQuality, QualityStyle> = {
     msaa: 4,
     maximumScreenSpaceError: 1.5,
     perFragmentAtmosphere: true,
+    tileCacheSize: 160,
   },
 };
 
@@ -133,3 +174,11 @@ export function resolutionScale(devicePixelRatio: number, q: QualityStyle): numb
 export const LIGHTING_FADE_OUT = 5.0e6;
 /** Full lighting above this height: the terminator is visible at planetary scale. */
 export const LIGHTING_FADE_IN = 1.2e7;
+
+/** Country-name tiers by focus-extent area (square degrees): large countries are named first. */
+export function labelTier(areaDeg2: number): { far: number } {
+  if (areaDeg2 > 300) return { far: 2.2e7 };
+  if (areaDeg2 > 40) return { far: 9.0e6 };
+  if (areaDeg2 > 4) return { far: 3.6e6 };
+  return { far: 1.4e6 };
+}

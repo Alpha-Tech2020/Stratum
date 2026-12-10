@@ -53,6 +53,15 @@ export interface LayerManifest {
     partitions?: Partition[];
     url?: string;
     tiling?: { scheme: "geographic" | "webmercator"; min_level: number; max_level: number; tile_size?: number; file_extension?: string };
+    /** Raster presentation hints: where an image layer is drawn, never what it says. */
+    imagery?: {
+      /** Globe tile level below which the layer is not drawn (a regional layer over a planetary one). */
+      min_display_level?: number;
+      /** Source colour meaning "no observation", drawn transparent (e.g. ocean in a land-only mosaic). */
+      no_data_color?: string;
+      /** Colour distance (0-1) within which pixels count as no_data_color. */
+      no_data_tolerance?: number;
+    };
     geometry_path?: string;
     entities_path?: string;
     observations_path?: string;

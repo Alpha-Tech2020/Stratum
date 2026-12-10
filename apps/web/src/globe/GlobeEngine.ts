@@ -3,13 +3,14 @@ import {
   Cartesian3,
   Cartographic,
   Color,
+  DirectionalLight,
   Ion,
   Math as CMath,
   JulianDate,
   ScreenSpaceEventHandler,
   ScreenSpaceEventType,
   SkyBox,
-  Sun,
+  SunLight,
   Viewer,
 } from "cesium";
 import "cesium/Build/Cesium/Widgets/widgets.css";
@@ -19,7 +20,7 @@ import { intelStore, seriesStore } from "../data/runtime";
 import type { BBox, LayerManifest } from "../data/types";
 import { useStratum, type SelectedEvent } from "../state/store";
 import { flyHome, flyToBBox, HOME, flyToPoint, NO_INSETS, type FlightOptions, type Insets } from "./camera";
-import { LIGHTING_FADE_IN, LIGHTING_FADE_OUT, MODES, QUALITY, resolutionScale } from "./presentation";
+import { LIGHTING_FADE_IN, LIGHTING_FADE_OUT, MODES, NIGHT_LIGHTS_GRADE, presentationLightDirection, QUALITY, resolutionScale } from "./presentation";
 import { RasterLayerRenderer } from "./layers/RasterLayerRenderer";
 import { GLOBE_COLORS, prefersReducedMotion } from "../design/tokens";
 import { LayerManager } from "./layers/LayerManager";
@@ -61,6 +62,10 @@ export class GlobeEngine {
   /** Scene time for sun lighting: the moment the app loaded (shown in Display), not a live feed. */
   sunTime = JulianDate.now();
   private readonly skyBox: SkyBox;
+  /** Real Sun position at `sunTime` (Sunlight "solar"). */
+  private readonly solarLight = new SunLight();
+  /** Key light that follows the camera (Sunlight "presentation", ADR-040). */
+  private readonly keyLight = new DirectionalLight({ direction: new Cartesian3(0, 0, -1) });
   private readonly onUserInput = () => {
     this.userMoved = true;
     // User interaction always wins over automated camera movement. The flight state is
@@ -98,10 +103,18 @@ export class GlobeEngine {
     scene.globe.lightingFadeOutDistance = LIGHTING_FADE_OUT;
     scene.globe.lightingFadeInDistance = LIGHTING_FADE_IN;
     scene.globe.dynamicAtmosphereLighting = true;
-    scene.globe.dynamicAtmosphereLightingFromSun = true;
-    // Bundled with CesiumJS (Tycho-2 star catalogue renders); drawn only in modes that want stars.
-    this.skyBox = SkyBox.createEarthSkyBox();
-    scene.sun = new Sun();
+    // Sparse starfield: only the brightest stars of CesiumJS's Tycho-2 sky box
+    // (scripts/derive-starfield.py). No sun disc or moon is drawn; the light needs neither.
+    const sky = (face: string) => `${import.meta.env.BASE_URL}sky/stars_${face}.jpg`;
+    this.skyBox = new SkyBox({
+      sources: { positiveX: sky("px"), negativeX: sky("mx"), positiveY: sky("py"), negativeY: sky("my"), positiveZ: sky("pz"), negativeZ: sky("mz") },
+    });
+    // The key light is re-aimed before each rendered frame (only frames that render anyway).
+    scene.preRender.addEventListener(() => {
+      if (scene.light !== this.keyLight) return;
+      const d = presentationLightDirection(camera.positionWC, camera.rightWC, camera.upWC);
+      Cartesian3.fromElements(d.x, d.y, d.z, this.keyLight.direction);
+    });
     scene.screenSpaceCameraController.minimumZoomDistance = 2_000;
     scene.screenSpaceCameraController.maximumZoomDistance = 45_000_000;
     this.viewer.cesiumWidget.screenSpaceEventHandler.removeInputAction(ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
@@ -213,7 +226,10 @@ export class GlobeEngine {
         if (s.hoveredId !== prev.hoveredId || s.hoveredEvent !== prev.hoveredEvent || s.hoveredIntel !== prev.hoveredIntel) {
           scene.canvas.style.cursor = s.hoveredId || s.hoveredEvent || s.hoveredIntel ? "pointer" : "";
         }
-        if (s.visualMode !== prev.visualMode || s.quality !== prev.quality || s.nightLights !== prev.nightLights) this.applyPresentation();
+        if (
+          s.visualMode !== prev.visualMode || s.quality !== prev.quality || s.nightLights !== prev.nightLights ||
+          s.sunlight !== prev.sunlight || s.countryLabels !== prev.countryLabels
+        ) this.applyPresentation();
         if (s.autoRotate !== prev.autoRotate) this.setRotation(s.autoRotate);
         if (s.compare !== prev.compare) {
           const colors = compareColors();
@@ -237,7 +253,7 @@ export class GlobeEngine {
 
   /** Apply the visual mode and graphics quality (presentation only; data and layers are untouched). */
   applyPresentation() {
-    const { visualMode, quality } = useStratum.getState();
+    const { visualMode, quality, sunlight } = useStratum.getState();
     const mode = MODES[visualMode];
     const q = QUALITY[quality];
     const { scene } = this.viewer;
@@ -245,15 +261,19 @@ export class GlobeEngine {
     scene.backgroundColor = Color.fromCssColorString(mode.background);
     globe.baseColor = Color.fromCssColorString(mode.globeBase);
     globe.enableLighting = mode.lighting;
+    // Light source: the camera-following key light, or the real Sun at sunTime (ADR-040).
+    const solar = sunlight === "solar";
+    scene.light = solar ? this.solarLight : this.keyLight;
+    globe.dynamicAtmosphereLightingFromSun = solar;
     globe.showGroundAtmosphere = mode.groundAtmosphere;
     scene.fog.enabled = mode.fog;
     scene.skyBox = mode.stars ? this.skyBox : (undefined as unknown as SkyBox);
-    if (scene.sun) scene.sun.show = mode.lighting;
     if (scene.skyAtmosphere) {
       scene.skyAtmosphere.show = mode.sky.show;
       scene.skyAtmosphere.brightnessShift = mode.sky.brightnessShift;
       scene.skyAtmosphere.saturationShift = mode.sky.saturationShift;
       scene.skyAtmosphere.hueShift = mode.sky.hueShift;
+      scene.skyAtmosphere.atmosphereLightIntensity = mode.atmosphereLightIntensity;
       scene.skyAtmosphere.perFragmentAtmosphere = q.perFragmentAtmosphere;
     }
     // ground haze follows the sky grading, so the limb and the surface agree
@@ -267,6 +287,7 @@ export class GlobeEngine {
       /* MSAA unsupported: keep the default */
     }
     globe.maximumScreenSpaceError = q.maximumScreenSpaceError;
+    globe.tileCacheSize = q.tileCacheSize;
     // Night lights: the modes that use them show the layer; Analytical hides it.
     const night = useStratum.getState().layers[NIGHT_LAYER];
     // Night mode is an explicit choice of night lights; in Cinematic they are opt-in.
@@ -281,13 +302,14 @@ export class GlobeEngine {
     const mode = MODES[useStratum.getState().visualMode];
     if (r instanceof RasterLayerRenderer) {
       if (r.manifest.id === NIGHT_LAYER) {
-        r.setGrade({ brightness: 1.1, contrast: 1.15, saturation: 0.28, gamma: 1 }, mode.nightLights === "night-side" ? "night-side" : "full");
+        r.setGrade(NIGHT_LIGHTS_GRADE, mode.nightLights === "night-side" ? "night-side" : "full");
       } else r.setGrade(mode.imagery);
     } else if (r instanceof EntityPolygonLayerRenderer) {
       r.setStyle({
         stroke: mode.borders.stroke, alpha: mode.borders.alpha, fillAlpha: mode.borders.fillAlpha,
       });
       r.setCameraHeight(this.viewer.camera.positionCartographic.height);
+      r.setLabels(useStratum.getState().countryLabels);
     }
   }
 

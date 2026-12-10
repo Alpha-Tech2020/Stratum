@@ -1,7 +1,8 @@
 import { Cartesian3, Cartographic, EasingFunction, Math as CMath, PerspectiveFrustum, Rectangle, type Viewer } from "cesium";
 import type { BBox } from "../data/types";
 
-export const HOME = { lon: 10, lat: 25, height: 14_500_000 };
+/** Planetary view: the globe fills most of the screen height (3.V.2), Europe and Africa centred. */
+export const HOME = { lon: 12, lat: 22, height: 12_400_000 };
 
 /** Screen-space margins (CSS px) covered by floating UI: frame targets in what remains visible. */
 export interface Insets {

@@ -61,23 +61,22 @@ test("surfaces float over a full-bleed globe and share one top line", async ({ p
   const [rail, left, insp] = [await box(".rail"), await box(".left"), await box(".insp-host")];
   expect(Math.abs(rail.top - left.top)).toBeLessThanOrEqual(1);
   expect(Math.abs(rail.top - insp.top)).toBeLessThanOrEqual(1);
-  // map controls sit above the timeline and clear of the inspector
-  const [mc, tl] = [await box(".map-controls"), await box(".timeline")];
-  expect(mc.bottom).toBeLessThanOrEqual(tl.top);
+  // no dated layer: no timeline; map controls sit just above the status line, clear of the inspector
+  await expect(page.getByTestId("timeline")).toBeHidden();
+  const [mc, sb] = [await box(".map-controls"), await box(".statusbar")];
+  expect(mc.bottom).toBeLessThanOrEqual(sb.top);
   expect(insp.bottom).toBeLessThanOrEqual(mc.top);
 });
 
-test("no country names are drawn on the globe; the selection is gold with a halo", async ({ page }) => {
-  await ready(page);
-  await act(page, "s.setSelected('adm0:ne:UKR');");
-  await page.waitForTimeout(500);
-  const labels = await page.evaluate(() => {
+/** Shown country-name labels in the scene (property names survive minification; class names do not). */
+const shownLabels = (page: Page) =>
+  page.evaluate(() => {
     const scene = (window as unknown as Win).__stratum!.engine.viewer.scene;
     let n = 0;
     const walk = (c: any) => {
       for (let i = 0; i < (c.length ?? 0); i++) {
         const p = c.get(i);
-        if (p?.constructor?.name === "LabelCollection") n += p.length;
+        if (Array.isArray(p?._labels) && p.show) n += p._labels.length;
         if (p?.get && p.length !== undefined) walk(p);
       }
     };
@@ -85,9 +84,51 @@ test("no country names are drawn on the globe; the selection is gold with a halo
     walk(scene.groundPrimitives);
     return n;
   });
-  expect(labels).toBe(0);
+
+test("no country names on the globe by default; the selection is gold with a halo", async ({ page }) => {
+  await ready(page);
+  await act(page, "s.setSelected('adm0:ne:UKR');");
+  await page.waitForTimeout(500);
+  expect(await shownLabels(page)).toBe(0);
   const outline = await page.evaluate(() => (window as unknown as Win).__stratum!.engine.entityOutline("adm0:ne:UKR"));
   expect(outline.length).toBeGreaterThan(0);
+});
+
+test("display settings: country names and lighting are presentation only", async ({ page }) => {
+  await ready(page);
+  await act(page, "s.setSelected('adm0:ne:UKR');");
+  const snapshot = () => page.evaluate(() => {
+    const s = (window as unknown as Win).__stratum!.store.getState();
+    return { selected: s.selectedId, year: s.time.year, visible: Object.fromEntries(Object.entries(s.layers).map(([k, v]: [string, any]) => [k, v.visible])) };
+  });
+  const before = await snapshot();
+  await page.getByTestId("rail-display").click();
+  const panel = page.getByTestId("display-panel");
+  // country names: optional, off by default
+  const names = panel.getByRole("checkbox", { name: "Show country names on the globe" });
+  await expect(names).not.toBeChecked();
+  await names.check();
+  await expect.poll(() => shownLabels(page)).toBeGreaterThan(100);
+  await names.uncheck();
+  await expect.poll(() => shownLabels(page)).toBe(0);
+  // lighting: a key light by default, the real Sun on request, each explained
+  const light = panel.getByRole("radiogroup", { name: "Lighting" });
+  await expect(light.getByRole("radio", { name: "Key light" })).toHaveAttribute("aria-checked", "true");
+  await expect(panel).toContainText("not where the Sun is");
+  const lightKind = () => page.evaluate(() => {
+    const e = (window as unknown as Win).__stratum!.engine;
+    return e.viewer.scene.globe.dynamicAtmosphereLightingFromSun ? "solar" : "key";
+  });
+  expect(await lightKind()).toBe("key");
+  await light.getByRole("radio", { name: "Solar time" }).click();
+  await expect.poll(lightKind).toBe("solar");
+  await expect(panel.getByRole("button", { name: "Update to now" })).toBeVisible();
+  await light.getByRole("radio", { name: "Key light" }).click();
+  await expect.poll(lightKind).toBe("key");
+  expect(await snapshot()).toEqual(before);
+  // the regional imagery layer is listed with its year
+  await page.getByRole("button", { name: "Layers", exact: true }).first().click();
+  await expect(page.locator('[data-layer-id="landsat-weld-2000"]')).toContainText("2000");
 });
 
 test("map controls: zoom, compass back to north and planetary view", async ({ page }) => {
@@ -180,13 +221,17 @@ test("layer rows: switch and friendly name; opacity and provenance on demand", a
   await expect(row.locator(".layer-state")).toHaveText(/Shown|Partial/);
 });
 
-test("timeline: explains itself without dated data; event mode names the newest bundled date", async ({ page }) => {
+test("timeline: hidden without dated data (no placeholder); event mode names the newest bundled date", async ({ page }) => {
   await ready(page);
-  await expect(page.locator(".tl-empty")).toBeVisible();
+  await expect(page.getByTestId("timeline")).toBeHidden();
+  // nothing reserves its height: the map controls drop to the bottom edge
+  const mcLow = (await page.locator(".map-controls").boundingBox())!;
   await expect(page.getByRole("button", { name: "Now" })).toHaveCount(0);
   await act(page, "s.setWorkspace('intel'); s.setLayer('ucdp-candidate-events', { visible: true });");
   const latest = page.getByRole("button", { name: "Latest", exact: true });
   await expect(latest).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId("timeline")).toBeVisible();
+  await expect.poll(async () => (await page.locator(".map-controls").boundingBox())!.y).toBeLessThan(mcLow.y - 40);
   await expect(latest).toContainText("2026-10-31");
   await expect(page.getByTestId("latest-note")).toHaveText(/not a live feed/);
   await expect(page.getByRole("group", { name: "Window resolution" }).getByRole("button")).toHaveText(["Day", "Week", "Month", "Year"]);

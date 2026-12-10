@@ -5,6 +5,7 @@ import { MAX_COMPARE, useStratum } from "../state/store";
 import { useSeriesList } from "../data/runtime";
 import type { GeoEntity, Observation, Variable } from "../data/types";
 import type { Series } from "../analysis/series";
+import { SERIES_LINE } from "../analysis/scale";
 import { GeopoliticsTab } from "./GeopoliticsTab";
 import { DataClassTag } from "./DataClassTag";
 import { IconClose, IconExtent, IconFrame } from "./icons";
@@ -330,7 +331,7 @@ function Trends({ entity, variables, series, variableId, onVariable }: {
         <>
           <LineChart
             years={s.years}
-            series={[{ id: v.id, label: v.short_label, color: "#e76624", values: row }]}
+            series={[{ id: v.id, label: v.short_label, color: SERIES_LINE, values: row }]}
             format={fmt(v, true)}
             cursorYear={year}
             onYear={setYear}

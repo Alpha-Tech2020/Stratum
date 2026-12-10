@@ -5,7 +5,7 @@ import { EMPTY_FILTER, type IntelFilter } from "../intel/filter";
 import type { Resolution, TimeWindow } from "../intel/time";
 import { EntitySearchIndex } from "../search/searchIndex";
 import type { EventLayerInfo } from "../globe/layers/EventPointLayerRenderer";
-import { applyMotionAttr, applyQualityAttr, loadPrefs, savePrefs, type GraphicsQuality, type MotionPref, type VisualMode } from "../design/preferences";
+import { applyMotionAttr, applyQualityAttr, loadPrefs, savePrefs, type DisplayPrefs, type GraphicsQuality, type MotionPref, type Sunlight, type VisualMode } from "../design/preferences";
 
 /** `idle` = not loaded (nothing fetched or held); layers load when shown. */
 export type LayerStatus = "idle" | "loading" | "ready" | "degraded" | "error";
@@ -131,6 +131,8 @@ interface StratumState {
   /** Presentation only (ADR-035): never changes data, layers, selection or time. */
   visualMode: VisualMode;
   nightLights: boolean;
+  sunlight: Sunlight;
+  countryLabels: boolean;
   quality: GraphicsQuality;
   motion: MotionPref;
   sheetDetent: SheetDetent;
@@ -191,6 +193,8 @@ interface StratumState {
   bumpRegistry(): void;
   setVisualMode(m: VisualMode): void;
   setNightLights(on: boolean): void;
+  setSunlight(s: Sunlight): void;
+  setCountryLabels(on: boolean): void;
   setQuality(q: GraphicsQuality): void;
   setMotion(m: MotionPref): void;
   setSheetDetent(d: SheetDetent): void;
@@ -198,8 +202,8 @@ interface StratumState {
 }
 
 const prefs = loadPrefs();
-const currentPrefs = (s: { visualMode: VisualMode; quality: GraphicsQuality; motion: MotionPref; nightLights: boolean }) =>
-  ({ visualMode: s.visualMode, quality: s.quality, motion: s.motion, nightLights: s.nightLights });
+const currentPrefs = (s: DisplayPrefs): DisplayPrefs =>
+  ({ visualMode: s.visualMode, quality: s.quality, motion: s.motion, nightLights: s.nightLights, sunlight: s.sunlight, countryLabels: s.countryLabels });
 applyMotionAttr(prefs.motion);
 applyQualityAttr(prefs.quality);
 
@@ -240,6 +244,8 @@ export const useStratum = create<StratumState>((set, get) => ({
   registryVersion: 0,
   visualMode: prefs.visualMode,
   nightLights: prefs.nightLights,
+  sunlight: prefs.sunlight,
+  countryLabels: prefs.countryLabels,
   quality: prefs.quality,
   motion: prefs.motion,
   sheetDetent: "half",
@@ -413,6 +419,14 @@ export const useStratum = create<StratumState>((set, get) => ({
   },
   setNightLights: (nightLights) => {
     set({ nightLights });
+    savePrefs(currentPrefs(get()));
+  },
+  setSunlight: (sunlight) => {
+    set({ sunlight });
+    savePrefs(currentPrefs(get()));
+  },
+  setCountryLabels: (countryLabels) => {
+    set({ countryLabels });
     savePrefs(currentPrefs(get()));
   },
   setSheetDetent: (sheetDetent) => set({ sheetDetent }),

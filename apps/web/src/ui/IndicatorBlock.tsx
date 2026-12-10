@@ -1,5 +1,6 @@
 import type { Series } from "../analysis/series";
 import { cagr, difference } from "../analysis/compare";
+import { SERIES_LINE } from "../analysis/scale";
 import type { Variable } from "../data/types";
 import { formatDifference, formatPercentChange } from "../format";
 import { useStratum } from "../state/store";
@@ -7,7 +8,7 @@ import { LineChart } from "./charts/LineChart";
 import { DataClassTag } from "./DataClassTag";
 import { entityCoverage, fmt, valueAt, yearRanges } from "./indicators";
 
-const LINE = "#e76624";
+const LINE = SERIES_LINE;
 
 /**
  * One indicator in a country profile: the observation at the cursor year (or, labelled,

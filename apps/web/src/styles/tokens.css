@@ -22,15 +22,15 @@
   --graphite-2: #1b222c;       /* elevated graphite: menus, selected rows */
 
   /* ---- glass (floating surfaces over the globe) ---- */
-  --surface-glass: rgba(20, 26, 35, 0.7);
-  --surface-glass-elevated: rgba(28, 35, 46, 0.84);
-  --surface-glass-solid: rgba(16, 21, 29, 0.97);   /* reduced transparency / performance */
+  --surface-glass: rgba(22, 24, 28, 0.72);      /* neutral graphite: no blue cast */
+  --surface-glass-elevated: rgba(30, 32, 37, 0.86);
+  --surface-glass-solid: rgba(18, 20, 24, 0.97);   /* reduced transparency / performance */
   --surface-glass-hover: rgba(255, 255, 255, 0.07);
   --surface-glass-press: rgba(255, 255, 255, 0.11);
   --border-glass: rgba(255, 255, 255, 0.11);
   --border-highlight: rgba(255, 255, 255, 0.2);
   --glass-blur: 22px;
-  --glass-saturation: 140%;
+  --glass-saturation: 55%;      /* desaturate what shows through: terrain must not tint the panels (3.V.2) */
   --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 0 0 1px rgba(255, 255, 255, 0.02);
 
   /* surfaces inside glass (legacy names kept: component rules use them) */
@@ -190,7 +190,7 @@
   :root { --surface-glass: var(--surface-glass-solid); --surface-glass-elevated: var(--surface-glass-solid); }
 }
 :root[data-quality="performance"] {
-  --surface-glass: rgba(18, 23, 31, 0.94);
+  --surface-glass: rgba(19, 21, 25, 0.94);
   --surface-glass-elevated: var(--surface-glass-solid);
 }
 

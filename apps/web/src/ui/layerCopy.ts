@@ -19,7 +19,8 @@ const COPY: Record<string, { name: string; sub: string; Icon: React.ComponentTyp
   "ne-admin0-countries": { name: "Countries", sub: "Boundaries, hover and selection", Icon: IconBoundaries },
   "wdi-indicators": { name: "Indicators", sub: "World Bank WDI choropleth", Icon: IconChart },
   "natural-earth-ii": { name: "Shaded relief", sub: "Natural Earth II, bundled", Icon: IconTerrain },
-  "nasa-blue-marble": { name: "Blue Marble", sub: "NASA true-colour imagery", Icon: IconImage },
+  "nasa-blue-marble": { name: "Blue Marble", sub: "NASA true colour, planetary scale", Icon: IconImage },
+  "landsat-weld-2000": { name: "Landsat mosaic", sub: "Regional detail on land, year 2000", Icon: IconImage },
   "nasa-black-marble": { name: "Night lights", sub: "NASA Black Marble, 2016 composite", Icon: IconMoon },
 };
 
@@ -27,7 +28,7 @@ export function layerCopy(m: LayerManifest): { name: string; sub: string; Icon: 
   const c = COPY[m.id];
   if (c) return c;
   const sub = (m.description ?? "").split(/(?<=\.)\s/)[0] ?? "";
-  return { name: m.title, sub: sub.length > 60 ? `${sub.slice(0, 57)}…` : sub, Icon: IconImage };
+  return { name: m.title, sub, Icon: IconImage };
 }
 
 /** Panel sections: related catalogue categories shown together, in reading order. */

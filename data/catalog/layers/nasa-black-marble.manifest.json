@@ -37,7 +37,7 @@
   "display": {
     "default_visible": false,
     "default_opacity": 1,
-    "z_index": 2
+    "z_index": 3
   },
   "attribution": "Night lights: NASA GIBS / Black Marble 2016"
 }
