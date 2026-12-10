@@ -93,11 +93,17 @@ test("camera: any input on the globe interrupts an automated flight", async ({ p
   await page.evaluate(() => (window as unknown as Win).__stratum!.engine.flyToLocation(174.8, -41.3, 1_200_000, 20));
   await expect.poll(async () => (await st(page)).cameraFlying, { timeout: 5000 }).toBe(true);
   await page.waitForTimeout(600);
-  // record where wheel input lands, so a failure says whether it reached the globe
+  // record where and when wheel input lands, and every change of the flight state, so a
+  // failure says whether input reached the globe and what happened to the flight
   await page.evaluate(() => {
-    const w = window as unknown as { __wheels: string[] };
+    const w = window as unknown as { __wheels: string[]; __stratum: { store: { getState(): any; subscribe(f: (s: any, p: any) => void): void } } };
+    const t0 = performance.now();
+    const at = () => Math.round(performance.now() - t0);
     w.__wheels = [];
-    window.addEventListener("wheel", (e) => w.__wheels.push(`${(e.target as Element).tagName}.${(e.target as Element).className}`), { capture: true, passive: true });
+    window.addEventListener("wheel", (e) => w.__wheels.push(`${at()}ms ${(e.target as Element).tagName} flying=${w.__stratum.store.getState().cameraFlying}`), { capture: true, passive: true });
+    w.__stratum.store.subscribe((s, p) => {
+      if (s.cameraFlying !== p.cameraFlying) w.__wheels.push(`${at()}ms cameraFlying=${s.cameraFlying}\n${new Error().stack?.split("\n").slice(2, 7).join(" | ")}`);
+    });
   });
   // a wheel step (it does not select anything, unlike a click)
   await page.mouse.wheel(0, -40);
@@ -106,7 +112,7 @@ test("camera: any input on the globe interrupts an automated flight", async ({ p
     await expect.poll(async () => (await st(page)).cameraFlying, { timeout: 15_000 }).toBe(false);
   } catch (e) {
     const wheels = await page.evaluate(() => (window as unknown as { __wheels: string[] }).__wheels);
-    throw new Error(`flight not interrupted; wheel events seen: ${JSON.stringify(wheels)}\n${String(e)}`);
+    throw new Error(`flight not interrupted; trace:\n${wheels.join("\n")}\n${String(e)}`);
   }
   // the flight stopped where it was and does not resume: the camera stays short of the target
   const h1 = (await st(page)).cameraHeight;
