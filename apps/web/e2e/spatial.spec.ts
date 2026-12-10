@@ -144,6 +144,9 @@ test("display settings: country names and lighting are presentation only", async
   // the regional imagery layer is listed with its year
   await page.getByRole("button", { name: "Layers", exact: true }).first().click();
   await expect(page.locator('[data-layer-id="landsat-weld-2000"]')).toContainText("2000");
+  // layer subtitles wrap instead of being cut off with an ellipsis
+  const clipped = await page.locator(".layer-sub").evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1 || getComputedStyle(e).textOverflow === "ellipsis").length);
+  expect(clipped).toBe(0);
 });
 
 test("map controls: zoom, compass back to north and planetary view", async ({ page }) => {

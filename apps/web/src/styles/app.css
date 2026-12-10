@@ -1148,3 +1148,5 @@ a { color: var(--accent-ink); }
 /* indicator opacity row aligns with the panel's text column (it ran edge to edge) */
 .layer-opacity.ind-opacity { margin: 2px var(--sp-5) var(--sp-2); }
 .layer-opacity.ind-opacity .lbl { width: 52px; color: var(--text-2); }
+/* layer subtitles wrap (an older `.layer-title span` rule truncated them) */
+.layer-title .layer-sub { white-space: normal; overflow: visible; text-overflow: clip; }
