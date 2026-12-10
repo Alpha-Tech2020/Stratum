@@ -39,10 +39,15 @@ test("touch: tap selects a country, no hover state, tapped coordinates shown", a
     expect(sb.y).toBeGreaterThan(box.y + box.height * 0.4);
   } else {
     expect(s.compact).toBe(false);
-    // docked to the right in landscape: the globe narrows and the inspector sits beside it
+    // landscape (ADR-039): the globe stays full-bleed and the inspector floats at the right
+    // edge; framing accounts for it through the right inset instead of a narrower canvas
     const after = (await page.getByTestId("globe").boundingBox())!;
-    expect(after.width).toBeLessThan(box.width);
-    expect(sb.x).toBeGreaterThanOrEqual(after.x + after.width - 1);
+    expect(after.width).toBe(box.width);
+    expect(sb.x + sb.width).toBeGreaterThan(after.x + after.width - 40);
+    expect(sb.x).toBeGreaterThan(after.x + after.width / 2);
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __stratum: { engine: { insets: { right: number } } } }).__stratum.engine.insets.right))
+      .toBeGreaterThan(sb.width * 0.8);
   }
   await page.waitForTimeout(800);
   await page.screenshot({ path: `e2e/.results/${info.project.name}-selected.png` });
