@@ -126,9 +126,10 @@ Design in ADR-040, ARCHITECTURE.md §12, DESIGN.md and DATA_SOURCES.md.
 - [x] Presentation key light with an explicit Solar-time option; sparse real starfield; no sun disc; thinner rim
 - [x] Neutral night lights; optional zoom-aware country names; larger planetary framing
 - [x] Perceptual choropleth ramps; neutral glass; timeline hidden without dated data; quieter status line
+- [x] Markers: champagne selection halo, dark keyline under hollow (imprecise) markers
 
 **Deferred (with reasons in ADR-040):** static cloud layer (no legitimate static composite in GIBS),
-terrain (no ion; no free global terrain service verified), marker restyling beyond Phase 3.V.
+terrain (no ion; no free global terrain service verified).
 
 **Open items:** owner's device check of DEPLOYMENT.md items 36–43.
 
