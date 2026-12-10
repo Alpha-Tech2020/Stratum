@@ -538,3 +538,64 @@ and evidence handling are unchanged. Backdrop blur costs GPU time on tablets: it
 user-switchable through Graphics quality and unverified on a device (DEPLOYMENT.md
 items 30–35). Tests that relied on the rail's workspace buttons now find them in the top
 bar under the same test ids.
+
+## ADR-040 Planetary rendering: progressive imagery, presentation lighting (2026-12-10)
+**Context.** Phase 3.V.2 asked for a globe that reads like an orbital photograph. The
+audit found the globe blurry, flat and dark. Most of that came from configuration, not
+from source limits:
+- In the build environment GIBS was blocked by network policy, so only Natural Earth II
+  at TMS level 2 (about 20 km per pixel) showed. That was environment-only: the deployed
+  preview loads GIBS with CORS.
+- In browsers, the planetary layer was Blue Marble Shaded Relief & Bathymetry (level 8).
+  Its baked hillshade and bright bathymetry looked like an atlas, and level 8 is soft at
+  regional zoom.
+- Lighting used the real Sun at page load, so the side facing the viewer was often at
+  night.
+- The Tycho-2 sky box and the sun sprite were noisy, and a +40% backdrop saturation
+  tinted the glass with the terrain under it.
+
+**Decision.**
+- *Imagery stack.* Bundled Natural Earth II (z0), then Blue Marble: Next Generation via
+  GIBS (z1, planetary), then Landsat WELD 2000 via GIBS (z2, about 40 m per pixel). The
+  Landsat layer is drawn only on land and only at globe tile level 6 and above, with its
+  black no-data drawn transparent. Night lights sit on top (z3).
+  - The manifest schema gains `encoding.imagery` (`min_display_level`, `no_data_color`,
+    `no_data_tolerance`). These are presentation hints that map to Cesium's
+    `minimumTerrainLevel` and `colorToAlpha`.
+  - Each layer falls back to the one beneath it, and the bundled layer means the globe is
+    never blank. Nothing is upscaled or generated.
+  - Every imagery source is dated and labelled; Landsat carries its year.
+- *Lighting.* The default is a key light that follows the camera, from behind the viewer,
+  up and to the left. The visible side is lit and the terminator falls past the right
+  limb. Display labels it as presentation, "not where the Sun is". "Solar time" restores
+  the real Sun at a stated instant (page load or "Update to now"). Analytical is evenly
+  lit. No sun disc is drawn.
+- *Space.* Near-black background with a sparse starfield. It is derived from the bundled
+  Tycho-2 sky box by keeping only the brightest stars (`scripts/derive-starfield.py`).
+- *Atmosphere.* Thinner and more neutral rim: atmosphere light intensity 16 (Cesium
+  default 50), with brightness and saturation lowered.
+- *Night lights.* Graded pale and near-neutral, not gold.
+- *Country names* return as an optional Display setting, off by default. They are
+  disclosed by country size with distance (ADR-039's "no text on the globe" becomes the
+  default, not a rule).
+- *Choropleth.* A perceptual blue-green sequential ramp and a blue/red diverging ramp,
+  away from both gold and the ocean's navy.
+- *Glass.* Neutral graphite with the backdrop desaturated to 55%, so terrain colour does
+  not tint panels.
+- *Timeline.* Hidden when nothing dated is shown (no placeholder); nothing reserves its
+  height.
+- *Quality.* The presets now also bound the tile cache (60/100/160). Balanced stays the
+  default and is the suggested setting for an iPad Air (M3). Nothing switches
+  automatically.
+
+**Consequences.**
+- Remote imagery stays browser-fetched (interim, ADR-006 target unchanged). Landsat
+  requests start only at regional zoom.
+- Landsat 2000 is 26 years old and shows scene seams; it is labelled as a historical
+  mosaic.
+- Clouds are deferred: GIBS offers only daily science products, and using one as typical
+  weather would misrepresent it.
+- Terrain is deferred: no ion, and no free global terrain service was verified.
+- The Blue Marble NG and Landsat product pages could not be read from the build
+  environment. The licence rests on the ESDIS policy and the GIBS data-use guidance,
+  noted in the register.

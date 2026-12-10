@@ -11,7 +11,8 @@ authoritative; fix this file.
 |---|---|---|---|---|---|---|
 | `ne-admin0-countries` | Natural Earth 1:50m Admin-0 Countries v5.1.2 | Public domain | Permitted, no attribution required | Bundled (processed by pipeline) | reference (+ `estimated` attributes) | Snapshot 2022-05-13 |
 | `natural-earth-ii` | Natural Earth II shaded relief (tiles shipped in `cesium` npm package) | Public domain | Permitted | Bundled | reference | Static |
-| `nasa-blue-marble` | NASA Blue Marble Shaded Relief & Bathymetry via GIBS | NASA ESDIS data use policy (CC0 unless marked) | Permitted; acknowledge NASA; no implied endorsement | **Interim:** fetched by browser (loading confirmed on device, 2026-12-08) | observed | Static composite |
+| `nasa-blue-marble` | NASA Blue Marble: Next Generation (MODIS, 2004) via GIBS | NASA ESDIS data use policy (CC0 unless marked) | Permitted; acknowledge NASA; no implied endorsement | **Interim:** fetched by browser, CORS-enabled (checked from the build environment 2026-12-10) | observed | Static composite (2004) |
+| `landsat-weld-2000` | Landsat WELD annual true-colour mosaic, 2000 (Landsat 7, v3.1) via GIBS | NASA ESDIS data use policy (product page not read, see below) | Permitted; acknowledge NASA | **Interim:** fetched by browser, only at regional zoom | observed | 2000 annual composite (not current) |
 | `wdi-indicators` | World Bank World Development Indicators (12 series), release 2026-11-11 | CC BY 4.0 (World Bank dataset terms) | Permitted with attribution | Bundled (pipeline snapshot, one partition per indicator) | observed / estimated per indicator | Annual, 1990–2025 |
 | `usgs-earthquakes-m6` | USGS ANSS ComCat, M ≥ 6.0 | U.S. public domain (**unverified**) | Expected permitted; credit USGS | Bundled (pipeline snapshot, partitioned by decade) | observed | 1990-01-01 – 2026-11-30 |
 | `usgs-earthquakes-live` | USGS real-time GeoJSON feed, M ≥ 4.5, past 30 days | U.S. public domain (**unverified**) | Expected permitted; credit USGS | **Interim:** fetched by browser | observed | Rolling 30 days |
@@ -23,7 +24,7 @@ authoritative; fix this file.
 | `wikidata-igo-membership` | Wikidata P463 statements for 19 curated organisations | CC0 1.0 (verified) | Permitted | Bundled, one file | reference | As stated per statement |
 | `stratum-entity-registry` | Registry: Natural Earth countries, UCDP actors, Wikidata organisations and places, crosswalks | Per source above | Permitted | Bundled, 4 partitions | reference | Snapshot |
 | `ne-ports` | Natural Earth 1:10m ports v5.1.2 | Public domain | Permitted | Bundled | reference | Static |
-| `nasa-black-marble` | NASA Black Marble 2016 night lights (VIIRS) via GIBS | NASA ESDIS data use policy | Permitted; acknowledge NASA | **Optional:** fetched by browser only in Night mode, or in Cinematic when the user turns night lights on; **unverified** (GIBS unreachable from the build environment) | observed | 2016 annual composite (not live) |
+| `nasa-black-marble` | NASA Black Marble 2016 night lights (VIIRS) via GIBS | NASA ESDIS data use policy | Permitted; acknowledge NASA | **Optional:** fetched by browser only in Night mode, or in Cinematic when the user turns night lights on (tiles checked 2026-12-10) | observed | 2016 annual composite (not live) |
 | `eia-oil-chokepoints` | U.S. EIA, World Oil Transit Chokepoints (Table 1), coordinates from Wikidata | Public domain (EIA, verified); CC0 (Wikidata) | Permitted; acknowledge EIA | Bundled | estimated | Annual 2020–2024 and 1H 2025 |
 
 ### Natural Earth Admin-0 (v5.1.2)
@@ -50,32 +51,79 @@ authoritative; fix this file.
 - **Licence verification:** naturalearthdata.com/about/terms-of-use, checked 2026-12-08.
   All versions are public domain; commercial use is invited; crediting is unnecessary.
 
-### NASA GIBS Blue Marble
-- Tile template (Web Mercator, levels 0–8):
-  `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg`.
-  The `default` time value follows the GIBS access documentation.
-- **Confirmed by the owner on a device:** Blue Marble imagery loaded on a physical iPad
-  Air M3 from the Vercel preview of PR #1, 2026-12-08. The build environment's network
-  still blocks `gibs.earthdata.nasa.gov`, so automated tests cannot reach it; there the
-  layer correctly reports *Unavailable* and the bundled basemap remains. If tiles ever
-  fail in a normal browser, confirm the layer identifier and tile-matrix set against the
-  GIBS GetCapabilities document.
-- **Licence:** NASA ESDIS Data Use Policy (earthdata.nasa.gov), checked 2026-12-08.
-  NASA-mission data is CC0 unless marked; NASA should be acknowledged; material must not
-  imply NASA endorsement. The licence of this specific product was not separately
-  verified (recorded as a note in the register).
+### Imagery stack (Phase 3.V.2, ADR-040)
+Drawn bottom to top, each layer a fallback for the one above it:
+
+| z | Layer | Resolution | Drawn | If it fails |
+|---|---|---|---|---|
+| 0 | `natural-earth-ii` (bundled with CesiumJS) | ~20 km/px (TMS level 2) | always | — (bundled, works offline) |
+| 1 | `nasa-blue-marble` (Blue Marble NG) | ~500 m/px (level 8) | always | Natural Earth II shows |
+| 2 | `landsat-weld-2000` (Landsat WELD) | ~40 m/px (level 12) | land, globe tile level ≥ 6 | Blue Marble shows |
+| 3 | `nasa-black-marble` (night lights) | ~500 m/px (level 8) | Night mode; Cinematic on request | darkened surface |
+
+Nothing is upscaled, generated or sharpened: past each source's native level the GPU
+magnifies the last real tile, which looks soft and is the honest limit.
+
+**Evaluated and not adopted:**
+- *Blue Marble Shaded Relief & Bathymetry* (the previous planetary layer): its baked
+  hillshade and bright synthetic bathymetry fight the scene lighting and read as an
+  atlas, not a photograph.
+- *Natural Earth II at higher resolution* (naciscdn.org, public domain): an artistic
+  land-cover rendering, not imagery; bundling a level 4–5 tile pyramid would grow the static bundle for a
+  fallback. Kept at the CesiumJS-bundled level 2.
+- *EOX Sentinel-2 cloudless*: the 2016 edition is CC BY 4.0 but later editions are
+  CC BY-NC-SA (non-commercial), and the tile service has its own terms of use; not
+  adopted (prefer commercially compatible licences).
+- *ASTER GDEM shaded relief* (GIBS, level 12): greyscale hillshade, not colour imagery;
+  candidate for a future Analytical relief overlay.
+- *GIBS daily cloud and corrected-reflectance products*: daily science layers with
+  swath gaps; using one as "the clouds" would present a single day as typical weather.
+  No static true-colour cloud composite exists in GIBS, so clouds are deferred.
+
+### NASA GIBS (all remote imagery)
+- **CORS and reachability:** tile requests return HTTP 200 with
+  `access-control-allow-origin: *` (checked from the build environment, 2026-12-10,
+  after the environment's network allowlist was extended). The "blocked" status recorded
+  earlier was that environment's network policy, not an application defect. A Chromium
+  load of the Vercel preview of PR #4 fetched 57 GIBS tiles with no failures.
+- **Owner-verified:** the previous Blue Marble layer loaded on a physical iPad Air M3
+  (Vercel preview of PR #1, 2026-12-08). The Next Generation and Landsat layers come
+  from the same service but have not yet been seen on a device (DEPLOYMENT.md).
+- **Licence:** NASA ESDIS Data Use Policy (CC0 unless marked; acknowledge NASA; no
+  implied endorsement), plus the GIBS documentation's "Data Use Guidance and
+  Acknowledgements" (nasa-gibs.github.io/gibs-api-docs, read 2026-12-10): "NASA promotes
+  full and open sharing of data", with an acknowledgement requested. Product pages for
+  Blue Marble NG (Earth Observatory) and Landsat WELD (LP DAAC) could not be read from
+  the build environment (redirect without policy text; HTTP 403); recorded in the
+  register.
+- **Redistribution:** STRATUM does not bundle or re-host GIBS tiles; browsers fetch them
+  from NASA. Bundling would need the product pages checked first.
 - **Target:** proxied and cached by the STRATUM API (ADR-006).
+
+### Blue Marble: Next Generation
+- `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_NextGeneration/default/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg`
+- MODIS true-colour composite of 2004 observations. Open ocean is dark, as seen from
+  orbit. Static, not current.
+
+### Landsat WELD 2000
+- `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual/default/2000-12-01/GoogleMapsCompatible_Level12/{z}/{y}/{x}.jpg`
+- Web-Enabled Landsat Data v3.1, annual surface-reflectance composite for 2000 (the
+  newest year GIBS serves; others are 1984–86 and 1989–91). Land only: open ocean is
+  black no-data, drawn transparent. Scene seams and occasional gaps (dark rectangles)
+  are part of the source and stay visible. Labelled with its year wherever it is listed.
 
 ### NASA GIBS Black Marble (night lights, Phase 3.V)
 - Tile template: `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png`.
 - A 2016 annual composite of night-time lights. The interface calls it a composite and
   never live imagery. In Night mode it covers the whole globe; in Cinematic it is opt-in
-  (Display) and drawn only on the night side of the sun terminator.
-- **Unverified:** neither the tile URL nor the product's licence page could be reached
-  from the build environment (`gibs.earthdata.nasa.gov` and `earthdata.nasa.gov` are
-  blocked there). Same policy as Blue Marble (NASA ESDIS, CC0 unless marked). If tiles
-  fail, the layer reports *Unavailable* and the darkened basemap remains. Confirm on a
-  device (DEPLOYMENT.md, item 23).
+  (Display) and drawn only on the night side of the light's terminator.
+- Graded pale and near-neutral (saturation 0.08) so lights read as light, not as a gold
+  data layer, and stay distinct from event markers.
+
+### Starfield (presentation asset)
+- `apps/web/public/sky/stars_*.jpg`, derived by `apps/web/scripts/derive-starfield.py`
+  from the Tycho-2 sky box that ships with CesiumJS (Apache 2.0): only the brightest
+  catalogue stars are kept; no star is added or moved. Not data, carries no values.
 
 ## Software dependencies
 

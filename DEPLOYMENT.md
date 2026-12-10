@@ -303,3 +303,25 @@ was run, so Safari, WebKit and the real GPU cost of backdrop blur are unconfirme
 35. Magic Keyboard: **⌘K** focuses search; **F** toggles immersive mode; **Escape**
     leaves it.
 
+Planetary rendering additions (Phase 3.V.2, ADR-040; checked only in headless Chromium
+with SwiftShader, which says nothing about GPU cost or Safari colour):
+
+36. Planetary view: the globe fills most of the screen, in natural colour (Blue Marble
+    NG) with dark oceans, a thin pale rim and a few stars; no sun disc. The visible side
+    is in daylight in **Cinematic**.
+37. Zoom towards a region (below roughly 1,000 km): field patterns and rivers sharpen as
+    the Landsat 2000 mosaic takes over on land; the sea keeps Blue Marble. Report any
+    checkerboard, blank tiles or harsh seams, and whether Layers lists *Landsat mosaic*
+    as *Shown*.
+38. **Display → Lighting**: *Key light* keeps the near side lit wherever you look;
+    *Solar time* shows the real terminator for the stated time.
+39. **Display → Country names**: names appear (larger countries first) and disappear
+    when turned off; nothing else changes.
+40. **Night** mode: city lights look pale white, not gold, and event markers stay
+    distinguishable over them.
+41. With no indicator or event layer shown there is no timeline, and the map controls sit
+    near the bottom; showing *GDP per capita* brings the timeline back.
+42. Glass panels over green or desert terrain stay neutral grey (no colour tint).
+43. Battery and heat over ten minutes of panning in **Balanced** (the suggested default
+    for this iPad) compared with **High**.
+

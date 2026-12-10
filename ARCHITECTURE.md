@@ -442,3 +442,35 @@ See DESIGN.md and ADR-039.
   leaving immersive mode stops.
 - **Insets.** `useGlobeInsets` measures the top bar, timeline, rail and panels (sheets in
   compact layout) and ignores hidden, exiting and immersive-hidden surfaces.
+
+## 12. Planetary rendering *(implemented, 2026-12-10)*
+See ADR-040, DESIGN.md (Globe) and DATA_SOURCES.md (Imagery stack).
+- **Imagery stack.** Four raster manifests, ordered by `display.z_index`:
+  - z0 `natural-earth-ii`, bundled;
+  - z1 `nasa-blue-marble`, GIBS Blue Marble NG;
+  - z2 `landsat-weld-2000`, GIBS Landsat WELD;
+  - z3 `nasa-black-marble`, night lights.
+
+  `encoding.imagery` (schema) carries `min_display_level` and `no_data_color`/`tolerance`.
+  `rasterLayerOptions()` maps them to Cesium's `minimumTerrainLevel` and `colorToAlpha`,
+  so a regional layer requests no tiles until the camera is close and leaves ocean to the
+  layer below. A regional layer reports *ready* when attached; tile failures still
+  report degraded or error.
+- **Lighting.** `GlobeEngine` holds two lights:
+  - a `SunLight` at `sunTime`, used for Sunlight "solar";
+  - a camera-following `DirectionalLight`, used for "presentation". `preRender`
+    re-aims it each rendered frame from `presentationLightDirection()`.
+
+  `applyPresentation()` selects `scene.light` and sets
+  `dynamicAtmosphereLightingFromSun` to match. No `Sun` primitive is created.
+- **Sky.** `SkyBox` faces from `public/sky/` (`scripts/derive-starfield.py`);
+  `skyAtmosphere.atmosphereLightIntensity` comes from the mode table.
+- **Preferences.** `DisplayPrefs` gains `sunlight` and `countryLabels`, persisted with
+  the others and validated on load. Changing either re-runs `applyPresentation()` only.
+- **Country names.** `EntityPolygonLayerRenderer.setLabels(on)` builds a
+  `LabelCollection` on first use, from label points kept at attach time. Size tiers come
+  from `labelTier()`, and labels are released in `destroy()`.
+- **Quality.** `QualityStyle.tileCacheSize` bounds `globe.tileCacheSize` (60/100/160).
+- **Timeline.** `ui/Timeline.tsx` renders `hidden` when nothing is dated; CSS sets
+  `--timeline-h: 0` through `.app:has(.timeline[hidden])`, so the dock, legends and map
+  controls close the gap.

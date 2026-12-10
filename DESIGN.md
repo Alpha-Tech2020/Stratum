@@ -40,7 +40,7 @@ this document explains how to use them.
 - **Inspector** (`.insp-host`): right edge, same top.
 - **Map controls** (`ui/MapControls.tsx`): lower right, above the timeline.
 - **Timeline** (`ui/Timeline.tsx`): one glass surface along the bottom.
-- **Footer** (`ui/StatusBar.tsx`): status and attribution, always visible.
+- **Footer** (`ui/StatusBar.tsx`): coordinates, altitude and attribution, always visible; loading, partial and failed layers always shown; the layer count and backend mode behind an info toggle.
 
 Positions derive from layout tokens: `--edge` (16, 24 on wide screens), `--gap` (12),
 `--top-h`, `--rail-w`, `--left-w`, `--right-w`, `--timeline-h`, `--footer-h`, `--ctl`.
@@ -50,10 +50,10 @@ measured (`useGlobeInsets`) so flights frame selections in the visible area.
 ## Material
 | Token | Value | Use |
 |---|---|---|
-| `--surface-glass` | rgba(20,26,35,.70) | Panels, rail, timeline, top controls |
-| `--surface-glass-elevated` | rgba(28,35,46,.84) | Menus, search results |
-| `--surface-glass-solid` | rgba(16,21,29,.97) | Tooltips, opaque fallback |
-| `--glass-blur` / `--glass-saturation` | 22 px / 140% | Backdrop filter |
+| `--surface-glass` | rgba(22,24,28,.72), neutral graphite | Panels, rail, timeline, top controls |
+| `--surface-glass-elevated` | rgba(30,32,37,.86) | Menus, search results |
+| `--surface-glass-solid` | rgba(18,20,24,.97) | Tooltips, opaque fallback |
+| `--glass-blur` / `--glass-saturation` | 22 px / 55% | Backdrop filter (desaturated so terrain never tints a panel) |
 | `--border-glass`, `--glass-highlight` | hairline + inner top light | Edge definition |
 
 Rules: never fully transparent; never a backdrop filter inside another (nested glass
@@ -101,18 +101,42 @@ Easing: `--ease-standard` (0.2,0.8,0.2,1), `--ease-enter` (0.16,1,0.3,1), `--eas
 Exiting surfaces ignore input. Everything is instant under reduced motion (system or
 Display → Motion), including camera flights; auto-rotation is then unavailable.
 
-## Globe
-- **No text on the globe.** Country names are not drawn; the inspector, tooltip and
-  search name places.
-- **Borders** are thin neutral lines whose opacity falls with camera distance.
+## Globe (Phase 3.V.2, ADR-040)
+- **Imagery** is a progressive stack of real sources: Blue Marble Next Generation at
+  planetary scale, Landsat WELD (2000) taking over on land at regional zoom, the bundled
+  Natural Earth II beneath both so the globe is never blank. No imagery is generated,
+  upscaled or sharpened; past a source's native resolution the image is simply soft.
+- **Lighting** (Cinematic): a key light from behind the viewer, up and to the left, so
+  the side you look at is in daylight and a soft terminator falls past the right limb.
+  Display says it is presentation lighting, "not where the Sun is". **Solar time**
+  restores the real Sun position at a stated instant. Analytical is evenly lit. No sun
+  disc is drawn.
+- **Space** is near-black (#020306) with a sparse field of real stars (the brightest
+  Tycho-2 stars only). No nebulae, no glow.
+- **Atmosphere**: a thin, near-neutral rim; ground haze follows the same grading.
+- **Night lights** are pale and near-neutral, never gold, and load only when shown.
+- **Country names** are optional (Display → Country names), off by default; when on,
+  large countries are named from far away and smaller ones only as you descend.
+- **Borders** are thin neutral lines whose opacity falls with camera distance; stronger
+  in Analytical.
 - **Selection**: champagne border, a subtle tint and a narrow soft halo (a wider
-  translucent line under the border). No label.
-- **Cinematic** mode grades imagery slightly deeper, softens the atmosphere and darkens
-  space to the palette's #05080D. Night lights stay optional, are graded neutral, and
-  load nothing at start-up.
-- **Camera**: flights frame the visible area between surfaces; drag, pinch, wheel or a
-  new selection interrupts them. The compass shows heading and resets north; zoom
-  buttons fly along the view; recentre returns to the planetary view.
+  translucent line under the border).
+- **Modes**: *Cinematic* (natural colour, key light, stars), *Analytical* (grey, evenly
+  lit, stronger borders, no stars: data colour carries the meaning), *Night* (darkened
+  surface with full night lights). Switching never touches layers, selection, filters
+  or time.
+- **Camera**: the planetary view fills most of the screen height. Flights frame the
+  visible area between surfaces; drag, pinch, wheel or a new selection interrupts them.
+  The compass shows heading and resets north; zoom buttons fly along the view; recentre
+  returns to the planetary view.
+
+## Data colour
+- Sequential indicators: one blue-green family with rising lightness (dark slate-teal to
+  pale green). Diverging: blue below the centre, neutral grey at it, red-orange above,
+  matched steps. Neither uses gold (selection) nor the ocean's navy.
+- No data: a faint neutral fill with the imagery showing through, and its own legend
+  swatch ("No observation for <year>").
+- Indicator charts use the ramp's upper-middle step for their line.
 
 ## Immersive mode
 `F` or the expand button hides the top bar, rail, panels, legends and timeline. Map
@@ -128,7 +152,8 @@ next steps, playback speed, and **Latest** with the newest bundled date ("not a 
 feed"). A range input underneath gives keyboard (arrows, Home/End) and touch scrubbing.
 Values snap to observations; nothing is interpolated. When both an indicator and an event
 dataset are shown, a small switch chooses which the timeline drives. With no dated layer
-it collapses to a one-line explanation.
+on screen there is no timeline at all (no placeholder), and the map controls and legends
+drop to the bottom edge; it fades in when an indicator or event dataset is shown.
 
 ## Compact layout (portrait iPad, narrow windows)
 Two-row top bar (brand and search; then workspaces). Panels and the inspector become

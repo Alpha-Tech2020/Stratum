@@ -119,6 +119,19 @@ Design in DESIGN.md, ARCHITECTURE.md §11 and ADR-039.
 - Owner's device check of DEPLOYMENT.md items 30–35 (glass cost and look in Safari, sheets, map controls).
 - WebKit was not available in the build environment; no Safari behaviour is claimed.
 
+## Phase 3.V.2: Planetary rendering and visual craftsmanship ✅ (2026-12-10, part of the Phase 3.V PR, pending review)
+Design in ADR-040, ARCHITECTURE.md §12, DESIGN.md and DATA_SOURCES.md.
+- [x] Rendering audit (imagery, lighting, sky, atmosphere, quality); GIBS block traced to the build environment's network policy
+- [x] Progressive imagery: bundled Natural Earth II → Blue Marble NG → Landsat WELD 2000 at regional zoom
+- [x] Presentation key light with an explicit Solar-time option; sparse real starfield; no sun disc; thinner rim
+- [x] Neutral night lights; optional zoom-aware country names; larger planetary framing
+- [x] Perceptual choropleth ramps; neutral glass; timeline hidden without dated data; quieter status line
+
+**Deferred (with reasons in ADR-040):** static cloud layer (no legitimate static composite in GIBS),
+terrain (no ion; no free global terrain service verified), marker restyling beyond Phase 3.V.
+
+**Open items:** owner's device check of DEPLOYMENT.md items 36–43.
+
 ## Phase 4: Economic Engine
 - Prerequisite: country entities move from the Zustand store into the entity registry (ADR-025 amendment)
 - Bilateral trade flows (relationships, time-bounded), network renderer (arcs), concentration metrics
