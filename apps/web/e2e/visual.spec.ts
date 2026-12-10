@@ -89,8 +89,8 @@ test("camera: any input on the globe interrupts an automated flight", async ({ p
   await ready(page);
   const box = (await page.getByTestId("globe").boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  // a deliberately long flight (20 s), so the software renderer cannot finish it first
-  await page.evaluate(() => (window as unknown as Win).__stratum!.engine.flyToLocation(174.8, -41.3, 1_200_000, 20));
+  // a deliberately long flight (60 s), so the software renderer cannot finish it first
+  await page.evaluate(() => (window as unknown as Win).__stratum!.engine.flyToLocation(174.8, -41.3, 1_200_000, 60));
   await expect.poll(async () => (await st(page)).cameraFlying, { timeout: 5000 }).toBe(true);
   await page.waitForTimeout(600);
   // record where and when wheel input lands, and every change of the flight state, so a
@@ -102,14 +102,16 @@ test("camera: any input on the globe interrupts an automated flight", async ({ p
     w.__wheels = [];
     window.addEventListener("wheel", (e) => w.__wheels.push(`${at()}ms ${(e.target as Element).tagName} flying=${w.__stratum.store.getState().cameraFlying}`), { capture: true, passive: true });
     w.__stratum.store.subscribe((s, p) => {
-      if (s.cameraFlying !== p.cameraFlying) w.__wheels.push(`${at()}ms cameraFlying=${s.cameraFlying}\n${new Error().stack?.split("\n").slice(2, 7).join(" | ")}`);
+      if (s.cameraFlying !== p.cameraFlying) w.__wheels.push(`${at()}ms cameraFlying=${s.cameraFlying}`);
     });
   });
   // a wheel step (it does not select anything, unlike a click)
   await page.mouse.wheel(0, -40);
-  // the software renderer in CI can take seconds per frame, so input may be delivered late
+  // In CI the software renderer can take seconds per frame and page.evaluate calls queue
+  // behind them, so wait inside the page. The flight lasts 60 s and this waits at most 30 s,
+  // so only an interrupted flight passes.
   try {
-    await expect.poll(async () => (await st(page)).cameraFlying, { timeout: 15_000 }).toBe(false);
+    await page.waitForFunction(() => !(window as unknown as Win).__stratum!.store.getState().cameraFlying, null, { timeout: 30_000, polling: 100 });
   } catch (e) {
     const wheels = await page.evaluate(() => (window as unknown as { __wheels: string[] }).__wheels);
     throw new Error(`flight not interrupted; trace:\n${wheels.join("\n")}\n${String(e)}`);
