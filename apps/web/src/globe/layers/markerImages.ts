@@ -6,6 +6,7 @@ import { clusterSize, markerSize, SHAPE_PATH, type MarkerSpec } from "../../inte
  * never drift apart or overlap a neighbour's label (defect D4).
  */
 const SCALE = 2;
+const MAX_IMAGES = 800;
 const cache = new Map<string, HTMLCanvasElement>();
 const DARK = "#05070b";
 const LIGHT = "#e9eef3";
@@ -22,6 +23,9 @@ function canvas(px: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
 function cached(key: string, draw: () => HTMLCanvasElement): HTMLCanvasElement {
   let c = cache.get(key);
   if (!c) {
+    // Cluster counts and compositions vary with the window, so the cache is bounded:
+    // past the limit the oldest images are dropped (Map keeps insertion order).
+    if (cache.size >= MAX_IMAGES) for (const k of [...cache.keys()].slice(0, MAX_IMAGES / 4)) cache.delete(k);
     c = draw();
     cache.set(key, c);
   }

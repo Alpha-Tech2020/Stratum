@@ -1,9 +1,9 @@
-import { BillboardCollection, Cartesian2, Cartesian3, Color, NearFarScalar, type Viewer } from "cesium";
+import { BillboardCollection, Cartesian2, Cartesian3, Color, Ellipsoid, EllipsoidalOccluder, NearFarScalar, type Viewer } from "cesium";
 import type { IntelEvent, LayerManifest } from "../../data/types";
 import { cellDegrees, clusterPoints } from "../../intel/cluster";
 import type { IntelEventStore } from "../../intel/eventStore";
 import { categoryColor, matchesIntel } from "../../intel/filter";
-import { composition, countryBoxOffset, declutter, EVIDENCE_SHAPE, isAreaPrecision } from "../../intel/markers";
+import { composition, countryBoxOffset, declutter, EVIDENCE_SHAPE, isAreaPrecision, markerSize, MIN_CLUSTER_GAP_PX, placeClusters, type Project } from "../../intel/markers";
 import { extentWindow, latestWindow, windowInterval, type TimeWindow } from "../../intel/time";
 import { clusterImage, countryBoxImage, markerImage } from "./markerImages";
 import type { AnalysisRenderer, AnalysisSync, IntelLayerRenderer, IntelPick, StatusSink } from "./types";
@@ -103,9 +103,10 @@ export class IntelEventLayerRenderer implements AnalysisRenderer, IntelLayerRend
     this.redraw(false);
   }
 
-  onCamera(height: number) {
+  onCamera(height: number, settled = false) {
     this.height = height;
-    if (cellDegrees(height) !== this.cell) this.redraw(true);
+    // Screen layout (D4) depends on the view, so it is redone when the camera stops.
+    if (settled || cellDegrees(height) !== this.cell) this.redraw(true);
   }
 
   /** Report load status, only when it changes (a report updates the store, which syncs renderers). */
@@ -122,6 +123,23 @@ export class IntelEventLayerRenderer implements AnalysisRenderer, IntelLayerRend
     if (key === this.statusKey) return;
     this.statusKey = key;
     this.onStatus?.(next[0], next[1]);
+  }
+
+  /** Projection to CSS pixels for the current view; null for points behind the globe or far off screen. */
+  private projector(): Project {
+    const v = this.viewer;
+    if (!v) return () => null;
+    const scene = v.scene;
+    const occluder = new EllipsoidalOccluder(Ellipsoid.WGS84, v.camera.positionWC);
+    const w = scene.canvas.clientWidth, h = scene.canvas.clientHeight;
+    const scratch = new Cartesian2();
+    return (lon, lat) => {
+      const p = Cartesian3.fromDegrees(lon, lat, LIFT);
+      if (!occluder.isPointVisible(p)) return null;
+      const s = scene.cartesianToCanvasCoordinates(p, scratch);
+      if (!s || s.x < -w || s.x > 2 * w || s.y < -h || s.y > 2 * h) return null;
+      return [s.x, s.y];
+    };
   }
 
   private redraw(force: boolean) {
@@ -160,8 +178,9 @@ export class IntelEventLayerRenderer implements AnalysisRenderer, IntelLayerRend
     // The selected record is drawn on its own, outside any cluster, so it is never hidden or overlapped.
     const free = located.filter((p) => events[p.idx]!.id !== selectedId);
     const sel = located.find((p) => events[p.idx]!.id === selectedId);
+    // Clusters closer on screen than MIN_CLUSTER_GAP_PX merge, so counts never overprint (D4).
     const minDeg = this.cell * 0.5;
-    const clusters = declutter(clusterPoints(free, this.cell), minDeg);
+    const clusters = placeClusters(declutter(clusterPoints(free, this.cell), minDeg), sel ?? null, this.projector(), MIN_CLUSTER_GAP_PX, markerSize({ hollow: true, state: "selected" }));
     for (const c of clusters) {
       if (c.members.length === 1) {
         const i = c.members[0]!;
@@ -171,12 +190,11 @@ export class IntelEventLayerRenderer implements AnalysisRenderer, IntelLayerRend
       const n = c.members.length;
       sum.clusters++;
       const parts = composition(c.members.map((m) => events[m]!.category)).map((p) => ({ color: categoryColor(p.category), fraction: p.fraction }));
-      const near = sel ? Math.hypot(sel.lon - c.lon, sel.lat - c.lat) < minDeg : false;
       const { image, size } = clusterImage(n, parts, false);
       this.marks.add({
         position: Cartesian3.fromDegrees(c.lon, c.lat, LIFT), image, width: size, height: size,
         // A selected record inside this cluster's footprint is drawn at its own position; the count moves aside.
-        pixelOffset: near ? new Cartesian2(0, -size * 0.9) : undefined,
+        pixelOffset: c.offset[0] || c.offset[1] ? new Cartesian2(c.offset[0], c.offset[1]) : undefined,
         scaleByDistance: SCALE_BY_DISTANCE, disableDepthTestDistance: NO_DEPTH_WITHIN,
         id: this.track({ k: "c", members: c.members, bbox: c.bbox }),
       }).color = this.alpha(a);

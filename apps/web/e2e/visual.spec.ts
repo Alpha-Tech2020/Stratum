@@ -86,17 +86,21 @@ test("graphics quality changes rendering settings and is only changed by the use
 
 test("camera: any input on the globe interrupts an automated flight", async ({ page }) => {
   await ready(page);
-  const input = page.getByRole("textbox", { name: "Search places" });
-  await input.fill("new zealand");
-  await page.getByRole("option").filter({ hasText: "New Zealand" }).first().click();
-  await expect.poll(async () => (await st(page)).cameraFlying, { timeout: 5000 }).toBe(true);
   const box = (await page.getByTestId("globe").boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.mouse.up();
+  // a deliberately long flight (8 s), so the software renderer cannot finish it first
+  await page.evaluate(() => (window as unknown as Win).__stratum!.engine.flyToLocation(174.8, -41.3, 1_200_000, 8));
+  await expect.poll(async () => (await st(page)).cameraFlying, { timeout: 5000 }).toBe(true);
+  await page.waitForTimeout(600);
+  // a wheel step (it does not select anything, unlike a click)
+  await page.mouse.wheel(0, -40);
   await expect.poll(async () => (await st(page)).cameraFlying, { timeout: 5000 }).toBe(false);
-  // the flight stopped where it was: the camera is still far above New Zealand's framing height
-  expect((await st(page)).cameraHeight).toBeGreaterThan(5_000_000);
+  // the flight stopped where it was and does not resume: the camera stays short of the target
+  const h1 = (await st(page)).cameraHeight;
+  await page.waitForTimeout(2500);
+  const h2 = (await st(page)).cameraHeight;
+  expect(Math.abs(h2 - h1) / h1).toBeLessThan(0.2);
+  expect(h2).toBeGreaterThan(2_000_000);
 });
 
 test("reduced motion: flights are instant and the preference is applied to the document", async ({ page }) => {
@@ -107,12 +111,13 @@ test("reduced motion: flights are instant and the preference is applied to the d
   await page.getByRole("option").filter({ hasText: "Japan" }).first().click();
   await expect.poll(async () => (await st(page)).cameraHeight, { timeout: 3000 }).toBeLessThan(5_000_000);
   expect((await st(page)).cameraFlying).toBe(false);
-  const dur = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--dur-3").trim());
-  expect(dur).toBe("0ms");
+  const ms = (v: string) => (v.endsWith("ms") ? parseFloat(v) : parseFloat(v) * 1000);
+  const dur = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--dur-3").trim());
+  expect(ms(await dur())).toBe(0);
   // the explicit choice overrides the system setting
   await page.getByTestId("rail-display").click();
   await page.getByTestId("display-panel").getByRole("radio", { name: "Full" }).click();
-  await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--dur-3").trim())).toBe("340ms");
+  await expect.poll(async () => ms(await dur())).toBe(340);
 });
 
 test("workspaces keep their state when switching between them", async ({ page }) => {
@@ -232,8 +237,11 @@ test("D4: cluster counts and the selected event never overprint each other", asy
           for (let j = 0; j < p.length; j++) {
             const b = p.get(j);
             if (!b.show || !b.id?.k) continue;
+            // front side of the globe only (a sphere test is enough here), and on screen
+            const cam = v.camera.positionWC, q = b.position;
+            if (q.x * (cam.x - q.x) + q.y * (cam.y - q.y) + q.z * (cam.z - q.z) <= 0) continue;
             const w = v.scene.cartesianToCanvasCoordinates(b.position);
-            if (!w) continue;
+            if (!w || w.x < 0 || w.y < 0 || w.x > v.scene.canvas.clientWidth || w.y > v.scene.canvas.clientHeight) continue;
             out.push({ k: b.id.k, x: w.x + b.pixelOffset.x, y: w.y + b.pixelOffset.y, w: b.width ?? 20 });
           }
         } else if (p && typeof p.length === "number") walk(p);

@@ -142,14 +142,14 @@ export class GlobeEngine {
       if (id) this.flyToEntity(id);
     }, ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
 
-    const reportCamera = () => {
+    const reportCamera = (settled: boolean) => {
       const h = camera.positionCartographic.height;
       useStratum.getState().setCameraHeight(h);
-      for (const [, r] of this.layers?.loaded() ?? []) if (isIntelRenderer(r)) r.onCamera(h);
+      for (const [, r] of this.layers?.loaded() ?? []) if (isIntelRenderer(r)) r.onCamera(h, settled);
     };
-    camera.changed.addEventListener(reportCamera);
-    camera.moveEnd.addEventListener(reportCamera);
-    reportCamera();
+    camera.changed.addEventListener(() => reportCamera(false));
+    camera.moveEnd.addEventListener(() => reportCamera(true));
+    reportCamera(false);
 
     const store = useStratum.getState;
     this.layers = new LayerManager({

@@ -66,7 +66,7 @@ globe 0 · overlays (legends, timeline) 10 · docked panels and rail 20 · compa
   around them.
 - **Compact** (portrait tablets, windows under 760 px): workspaces and the inspector are
   bottom sheets (half and full detents, a grabber to drag or tap). Search stays above
-  them; imagery credits have their own row; legends hide while a sheet is open.
+  them; imagery credits have their own row; legends stay under the search strip (sheets cover them at full height).
 - Safe areas are respected in Home Screen mode.
 
 ## Components

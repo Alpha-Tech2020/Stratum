@@ -798,7 +798,7 @@ input[type="range"]::-moz-range-thumb { border-radius: 50%; background: var(--te
 .app.compact.with-right .timeline, .app.compact.with-left .timeline { display: none; }
 .app.compact .overlay-right { top: calc(var(--search-h) + 2 * var(--sp-3)); left: var(--sp-3); right: auto; align-items: flex-start; }
 .app.compact .legend { width: min(300px, calc(100vw - var(--rail-w) - 20px)); }
-.app.compact.with-right .overlay-right, .app.compact.with-left .overlay-right { display: none; }
+.app.compact.with-right .legend .lg-sub, .app.compact.with-right .legend .lg-unit, .app.compact.with-right .legend .lg-muted { display: none; }
 
 /* ---------- touch input (coarse pointer): larger targets ---------- */
 @media (pointer: coarse) {

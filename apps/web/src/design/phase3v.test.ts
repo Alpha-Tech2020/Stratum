@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { adaptiveDuration, insetBBox, offsetCentre, padBBox } from "../globe/camera";
 import { labelTier, MODES, QUALITY, resolutionScale } from "../globe/presentation";
-import { clusterSize, countryBoxOffset, declutter, EVIDENCE_SHAPE, markerSize } from "../intel/markers";
+import { clusterSize, countryBoxOffset, declutter, EVIDENCE_SHAPE, markerSize, placeClusters } from "../intel/markers";
 import { snapshotAge } from "../intel/freshness";
 import { DEFAULT_PREFS, loadPrefs, savePrefs, VISUAL_MODES, QUALITIES } from "./preferences";
 import { DURATION } from "./tokens";
@@ -103,6 +103,24 @@ describe("event marker encoding (ADR-036)", () => {
     expect(out).toHaveLength(2);
     expect(out[0]!.members).toHaveLength(78);
     expect(out[0]!.lon).toBeCloseTo((0 * 75 + 0.4 * 3) / 78);
+  });
+  it("moves a cluster out from under the selected record without landing on another (defect D4)", () => {
+    const c = (lon: number, lat: number, n: number, first: number) => ({ lon, lat, members: Array.from({ length: n }, (_, i) => first + i), bbox: [lon, lat, lon, lat] as [number, number, number, number] });
+    const project = (lon: number, lat: number): [number, number] => [lon * 50, -lat * 50]; // 50 px per degree
+    // a 75-record cluster 2 px below the selection, a neighbour 40 px above that, and one behind the globe
+    const hiddenOne = c(100, 0, 4, 200);
+    const proj = (lon: number, lat: number) => (lon === 100 ? null : project(lon, lat));
+    const out = placeClusters([c(0, 0.04, 75, 0), c(0, 0.04 + 0.8, 3, 100), hiddenOne], { lon: 0, lat: 0 }, proj, 34, 26);
+    const big = out.find((x) => x.members.includes(0))!;
+    const at = (x: (typeof out)[number]) => [project(x.lon, x.lat)[0] + x.offset[0], project(x.lon, x.lat)[1] + x.offset[1]];
+    expect(Math.hypot(at(big)[0]!, at(big)[1]!)).toBeGreaterThanOrEqual(clusterSize(75) / 2 + 13); // clear of the selected marker
+    const shown = out.filter((x) => x !== out.find((y) => y.members.includes(200)));
+    for (let i = 0; i < shown.length; i++) for (let j = i + 1; j < shown.length; j++) {
+      const a = at(shown[i]!), b = at(shown[j]!);
+      expect(Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!)).toBeGreaterThanOrEqual(34);
+    }
+    expect(out.reduce((n, x) => n + x.members.length, 0)).toBe(82); // no record lost
+    expect(out.find((x) => x.members.includes(200))!.members).toEqual([200, 201, 202, 203]); // never merged across the horizon
   });
   it("moves a country count box clear of a cluster drawn at its label point (defect D4)", () => {
     expect(countryBoxOffset({ lon: 0, lat: 0 }, [{ lon: 0.2, lat: 0 }], 1)).toBeGreaterThan(countryBoxOffset({ lon: 0, lat: 0 }, [{ lon: 9, lat: 0 }], 1));

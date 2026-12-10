@@ -100,3 +100,64 @@ export function declutter(clusters: Cluster[], minDeg: number): Cluster[] {
 export function countryBoxOffset(point: { lon: number; lat: number }, clusters: { lon: number; lat: number }[], minDeg: number): number {
   return clusters.some((c) => degDistance(c, point) < minDeg) ? 40 : 20;
 }
+
+/** Minimum on-screen gap (CSS px) between two cluster centres, so their counts never overprint (D4). */
+export const MIN_CLUSTER_GAP_PX = 34;
+
+export interface PlacedCluster extends Cluster {
+  /** Screen offset in CSS px (x right, y down) applied to keep the cluster clear of the selected record. */
+  offset: [number, number];
+}
+
+/** Screen position (CSS px) of a point, or null when it is not visible (behind the globe, off the view). */
+export type Project = (lon: number, lat: number) => [number, number] | null;
+
+/**
+ * Lay clusters out on screen around the selected record (defect D4). A cluster whose count
+ * would sit under the selected marker moves aside, directly away from it, just far enough
+ * to clear it. Then any two visible clusters whose drawn centres are closer than `minGapPx`
+ * merge (the larger keeps its place), so moving one aside never puts it on top of another
+ * and grid edges never put two counts on top of each other. Work is in projected screen
+ * coordinates, so it holds near the horizon too. Clusters that are not visible are left
+ * as they are and never merged with visible ones.
+ */
+export function placeClusters(
+  clusters: Cluster[], sel: { lon: number; lat: number } | null, project: Project, minGapPx: number, selectedSizePx: number,
+): PlacedCluster[] {
+  const items = clusters.map((c) => ({ c: { ...c, members: [...c.members], offset: [0, 0] } as PlacedCluster, p: project(c.lon, c.lat) }));
+  const sp = sel ? project(sel.lon, sel.lat) : null;
+  if (sp) {
+    for (const { c, p } of items) {
+      if (!p) continue;
+      const dx = p[0] - sp[0];
+      const dy = p[1] - sp[1];
+      const cur = Math.hypot(dx, dy);
+      const need = clusterSize(c.members.length) / 2 + selectedSizePx / 2 + 4;
+      if (cur >= need) continue;
+      const [ux, uy] = cur < 1e-6 ? [0, -1] : [dx / cur, dy / cur];
+      c.offset = [ux * (need - cur), uy * (need - cur)];
+    }
+  }
+  const at = (x: (typeof items)[number]) => [x.p![0] + x.c.offset[0], x.p![1] + x.c.offset[1]] as const;
+  const kept: typeof items = [];
+  const hidden: PlacedCluster[] = [];
+  for (const x of [...items].sort((a, b) => b.c.members.length - a.c.members.length)) {
+    if (!x.p) {
+      hidden.push(x.c);
+      continue;
+    }
+    const [x0, y0] = at(x);
+    const near = kept.find((k) => {
+      const [x1, y1] = at(k);
+      return Math.hypot(x1 - x0, y1 - y0) < minGapPx;
+    });
+    if (!near) {
+      kept.push(x);
+      continue;
+    }
+    const n = near.c;
+    n.members.push(...x.c.members);
+    n.bbox = [Math.min(n.bbox[0], x.c.bbox[0]), Math.min(n.bbox[1], x.c.bbox[1]), Math.max(n.bbox[2], x.c.bbox[2]), Math.max(n.bbox[3], x.c.bbox[3])];
+  }
+  return [...kept.map((k) => k.c), ...hidden];
+}
