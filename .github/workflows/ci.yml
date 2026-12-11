@@ -14,7 +14,8 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    # The e2e suite runs about 55 minutes on a hosted runner (single worker, SwiftShader).
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -46,7 +47,7 @@ jobs:
       - run: pnpm test:e2e
         env:
           CI: "true"
-      - if: failure()
+      - if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
           name: e2e-results
