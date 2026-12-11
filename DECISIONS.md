@@ -611,6 +611,9 @@ uniformly navy and the Night rim grey.
   near-grey, Night almost black. Shelves, ridges and basins read as subtle depth while
   observed coastal colour (sediment, shallow seas) is untouched. Nothing is generated.
   Stack: NE II z0, ocean depth z1, Blue Marble NG z2, Landsat WELD z3, night lights z4.
+  *Cost:* the depth layer adds one tile for each planetary Blue Marble tile, so GIBS
+  requests at the default view roughly double (69 → 138, about 1 MB). It is capped at
+  level 6 because it is drawn darkened, and it can be hidden in Layers ("Ocean depth").
 - *Known limit.* Landsat WELD's water is a mosaic of scenes from different dates. Against
   the lighter ocean its darker shelf-sea scenes (North Sea, Black Sea shelf, Caspian) now
   show as rectangular patches at continental zoom. They are observed data with source

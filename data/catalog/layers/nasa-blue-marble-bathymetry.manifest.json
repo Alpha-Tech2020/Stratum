@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "id": "nasa-blue-marble-bathymetry",
   "title": "NASA Blue Marble ocean depth (shaded bathymetry)",
-  "description": "Shaded-relief and bathymetry rendering from NASA's Blue Marble collection, streamed from NASA GIBS (Web Mercator, up to zoom 8, about 500 m per pixel). STRATUM shows it only where Blue Marble: Next Generation has no ocean observation (its flat deep-ocean fill), heavily darkened, so continental shelves and basins read as subtle depth rather than colour. A cartographic depiction of seafloor depth, not an observation of the water.",
+  "description": "Shaded-relief and bathymetry rendering from NASA's Blue Marble collection, streamed from NASA GIBS (Web Mercator; the source goes to zoom 8, STRATUM requests up to zoom 6, about 2.4 km per pixel, because the layer is drawn darkened and only as subtle depth). STRATUM shows it only where Blue Marble: Next Generation has no ocean observation (its flat deep-ocean fill), heavily darkened, so continental shelves and basins read as subtle depth rather than colour. A cartographic depiction of seafloor depth, not an observation of the water.",
   "category": "imagery",
   "data_class": "reference",
   "representation": {
@@ -14,7 +14,7 @@
     "tiling": {
       "scheme": "webmercator",
       "min_level": 0,
-      "max_level": 8,
+      "max_level": 6,
       "tile_size": 256,
       "file_extension": "jpeg"
     }

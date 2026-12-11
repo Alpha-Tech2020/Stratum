@@ -58,7 +58,7 @@ Drawn bottom to top, each layer a fallback for the one above it:
 | z | Layer | Resolution | Drawn | If it fails |
 |---|---|---|---|---|
 | 0 | `natural-earth-ii` (bundled with CesiumJS) | ~20 km/px (TMS level 2) | always | — (bundled, works offline) |
-| 1 | `nasa-blue-marble-bathymetry` (ocean depth) | ~500 m/px (level 8) | only where Blue Marble NG has its flat deep-ocean fill; darkened per mode | Natural Earth II shows |
+| 1 | `nasa-blue-marble-bathymetry` (ocean depth) | ~2.4 km/px (capped at level 6; source has 8) | only where Blue Marble NG has its flat deep-ocean fill; darkened per mode | Natural Earth II shows |
 | 2 | `nasa-blue-marble` (Blue Marble NG) | ~500 m/px (level 8) | always; deep-ocean fill #020514 keyed transparent | ocean depth / Natural Earth II shows |
 | 3 | `landsat-weld-2000` (Landsat WELD) | ~40 m/px (level 12) | land, globe tile level ≥ 6 | Blue Marble shows |
 | 4 | `nasa-black-marble` (night lights) | ~500 m/px (level 8) | Night mode; Cinematic on request | darkened surface |
