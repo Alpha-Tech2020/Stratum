@@ -23,7 +23,7 @@ describe("StaticDataClient against the committed catalogue", () => {
   it("loads and validates the catalogue", async () => {
     const cat = await client.loadCatalog();
     expect(cat.manifests.map((m) => m.id).sort()).toEqual([
-      "eia-oil-chokepoints", "gdelt-events-7d", "landsat-weld-2000", "nasa-black-marble", "nasa-blue-marble", "natural-earth-ii", "ne-admin0-countries", "ne-ports",
+      "eia-oil-chokepoints", "gdelt-events-7d", "landsat-weld-2000", "nasa-black-marble", "nasa-blue-marble", "nasa-blue-marble-bathymetry", "natural-earth-ii", "ne-admin0-countries", "ne-ports",
       "stratum-entity-registry", "ucdp-candidate-events", "ucdp-ged-counts", "ucdp-ged-events", "unga-vote-agreement",
       "usgs-earthquakes-live", "usgs-earthquakes-m6", "wdi-indicators", "wikidata-igo-membership",
     ]);

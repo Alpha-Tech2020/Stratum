@@ -445,11 +445,14 @@ See DESIGN.md and ADR-039.
 
 ## 12. Planetary rendering *(implemented, 2026-12-10)*
 See ADR-040, DESIGN.md (Globe) and DATA_SOURCES.md (Imagery stack).
-- **Imagery stack.** Four raster manifests, ordered by `display.z_index`:
+- **Imagery stack.** Five raster manifests, ordered by `display.z_index`:
   - z0 `natural-earth-ii`, bundled;
-  - z1 `nasa-blue-marble`, GIBS Blue Marble NG;
-  - z2 `landsat-weld-2000`, GIBS Landsat WELD;
-  - z3 `nasa-black-marble`, night lights.
+  - z1 `nasa-blue-marble-bathymetry`, GIBS shaded bathymetry (ocean depth), graded with
+    the mode's `ocean` grade (`OCEAN_LAYER` in GlobeEngine) instead of `imagery`;
+  - z2 `nasa-blue-marble`, GIBS Blue Marble NG, its flat deep-ocean fill keyed transparent
+    so z1 shows only there;
+  - z3 `landsat-weld-2000`, GIBS Landsat WELD;
+  - z4 `nasa-black-marble`, night lights.
 
   `encoding.imagery` (schema) carries `min_display_level` and `no_data_color`/`tolerance`.
   `rasterLayerOptions()` maps them to Cesium's `minimumTerrainLevel` and `colorToAlpha`,

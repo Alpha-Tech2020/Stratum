@@ -106,6 +106,9 @@ Display → Motion), including camera flights; auto-rotation is then unavailable
   planetary scale, Landsat WELD (2000) taking over on land at regional zoom, the bundled
   Natural Earth II beneath both so the globe is never blank. No imagery is generated,
   upscaled or sharpened; past a source's native resolution the image is simply soft.
+- **Ocean**: observed coastal colour from Blue Marble NG; where it has only a flat
+  deep-ocean fill, NASA's shaded bathymetry shows instead, darkened and slightly
+  desaturated so depth reads as quiet structure, never bright blue.
 - **Lighting** (Cinematic): a key light from behind the viewer, up and to the left, so
   the side you look at is in daylight and a soft terminator falls past the right limb.
   Display says it is presentation lighting, "not where the Sun is". **Solar time**
@@ -113,7 +116,8 @@ Display → Motion), including camera flights; auto-rotation is then unavailable
   disc is drawn.
 - **Space** is near-black (#020306) with a sparse field of real stars (the brightest
   Tycho-2 stars only). No nebulae, no glow.
-- **Atmosphere**: a thin, near-neutral rim; ground haze follows the same grading.
+- **Atmosphere**: a thin, near-neutral rim; ground haze follows the same grading. Night
+  keeps a very faint blue rim.
 - **Night lights** are pale and near-neutral, never gold, and load only when shown.
 - **Country names** are optional (Display → Country names), off by default; when on,
   large countries are named from far away and smaller ones only as you descend.
@@ -134,8 +138,13 @@ Display → Motion), including camera flights; auto-rotation is then unavailable
 - Sequential indicators: one blue-green family with rising lightness (dark slate-teal to
   pale green). Diverging: blue below the centre, neutral grey at it, red-orange above,
   matched steps. Neither uses gold (selection) nor the ocean's navy.
-- No data: a faint neutral fill with the imagery showing through, and its own legend
-  swatch ("No observation for <year>").
+- No data: neutral grey #939495 at alpha 0.42 (data is drawn at 0.85), so the imagery
+  shows through, with its own legend swatch ("No observation for <year>"). Translucency
+  is the cue that survives red-green colour-vision deficiency; `palette.test.ts`
+  measures the ramps and the grey in CIELAB under simulated CVD.
+- Text over imagery (wordmark, subtitle) uses `--text-on-imagery` with
+  `--shadow-on-imagery`, a tight dark outline rather than a glow; the footer sits on
+  `--footer-scrim`.
 - Indicator charts use the ramp's upper-middle step for their line.
 
 ## Immersive mode

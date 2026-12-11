@@ -307,7 +307,7 @@ Planetary rendering additions (Phase 3.V.2, ADR-040; checked only in headless Ch
 with SwiftShader, which says nothing about GPU cost or Safari colour):
 
 36. Planetary view: the globe fills most of the screen, in natural colour (Blue Marble
-    NG) with dark oceans, a thin pale rim and a few stars; no sun disc. The visible side
+    NG) with dark oceans showing faint depth, a thin pale rim and a few stars; no sun disc. The visible side
     is in daylight in **Cinematic**.
 37. Zoom towards a region (below roughly 1,000 km): field patterns and rivers sharpen as
     the Landsat 2000 mosaic takes over on land; the sea keeps Blue Marble. Report any
@@ -324,4 +324,10 @@ with SwiftShader, which says nothing about GPU cost or Safari colour):
 42. Glass panels over green or desert terrain stay neutral grey (no colour tint).
 43. Battery and heat over ten minutes of panning in **Balanced** (the suggested default
     for this iPad) compared with **High**.
+44. Final refinement: open ocean shows faint depth structure (shelves, Mid-Atlantic ridge)
+    rather than flat navy, with no bright blue; coastal water keeps its colour. Report
+    whether Landsat's rectangular water patches on shelf seas (North Sea, Black Sea
+    shelf) are distracting at continental zoom.
+45. **Night**: a faint blue rim on the limb; the wordmark, subtitle and footer text stay
+    legible over bright desert and ice.
 

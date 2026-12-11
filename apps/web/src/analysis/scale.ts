@@ -37,8 +37,14 @@ export const SEQUENTIAL = ["#1b3a3d", "#1f5154", "#236868", "#2e817b", "#4d9c8b"
  */
 export const DIVERGING = ["#a9cdec", "#5a98cc", "#2f5f8c", "#4a4f57", "#9c4632", "#d4694c", "#f2b29b"];
 /** Countries without an observation for the selected year (distinct from every ramp colour). */
-export const NO_DATA = "#c9d1d9";
-export const NO_DATA_ALPHA = 0.07;
+/**
+ * Missing data: a neutral grey veil (zero chroma, unlike every ramp step, which stays
+ * chromatic for normal and simulated protan/deutan/tritan vision), translucent so the
+ * imagery under it shows: "nothing measured here", not a low value. Verified in
+ * analysis.test.ts (palette accessibility).
+ */
+export const NO_DATA = "#939495";
+export const NO_DATA_ALPHA = 0.42;
 
 export function quantile(sorted: number[], q: number): number {
   if (!sorted.length) return Number.NaN;

@@ -29,6 +29,15 @@
       "notes": "MODIS-based true-colour composite (2004), GIBS layer BlueMarble_NextGeneration. Replaced the shaded-relief-and-bathymetry variant on 2026-12-10 (Phase 3.V.2): its hillshade and bright bathymetry fought the scene lighting. Fetched tile-by-tile by the browser (CORS: access-control-allow-origin *, checked 2026-12-10). Loading confirmed by the owner on a physical iPad Air M3 for the earlier variant (Vercel preview, 2026-12-08); the Next Generation layer is from the same service."
     },
     {
+      "id": "nasa-gibs-blue-marble-bathymetry",
+      "name": "NASA Blue Marble: Shaded Relief and Bathymetry (via GIBS), ocean only",
+      "publisher": "NASA Earth Observatory / NASA ESDIS GIBS",
+      "homepage": "https://www.earthdata.nasa.gov/gibs",
+      "license_id": "nasa-esdis-open-data",
+      "citation": "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).",
+      "notes": "GIBS layer BlueMarble_ShadedRelief_Bathymetry (the planetary layer before 2026-12-10). Since Phase 3.V.2 (final refinement) it is drawn only under Blue Marble NG's flat deep-ocean fill and darkened per visual mode, to give the open ocean subtle, real depth structure (shelves, ridges, basins) without its former saturated blue. Loading of this layer was confirmed by the owner on a physical iPad Air M3 (Vercel preview, 2026-12-08)."
+    },
+    {
       "id": "nasa-gibs-black-marble",
       "name": "NASA Black Marble night lights, 2016 (VIIRS, via GIBS)",
       "publisher": "NASA Earth Observatory / NASA ESDIS GIBS",

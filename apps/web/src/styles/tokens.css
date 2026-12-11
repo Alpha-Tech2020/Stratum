@@ -52,6 +52,11 @@
   --text-body: #e2e5ea; /* body text in panels */
   --text-2: #a1a8b3;    /* secondary: labels, subtitles */
   --text-3: #8a929e;    /* tertiary: captions, metadata */
+  /* text drawn straight on imagery (wordmark, footer), not on glass: brighter, with a tight
+     dark keyline and a soft halo so it holds over desert, snow and cloud (3.V.2) */
+  --text-on-imagery: #d6dae0;
+  --shadow-on-imagery: 0 0 1px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.7), 0 0 14px rgba(0, 0, 0, 0.5);
+  --footer-scrim: rgba(4, 5, 7, 0.74);
   --text-4: #5b636e;    /* disabled, decorative separators */
   --text-on-accent: #1a1408;
 

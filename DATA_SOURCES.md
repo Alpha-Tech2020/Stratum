@@ -12,6 +12,7 @@ authoritative; fix this file.
 | `ne-admin0-countries` | Natural Earth 1:50m Admin-0 Countries v5.1.2 | Public domain | Permitted, no attribution required | Bundled (processed by pipeline) | reference (+ `estimated` attributes) | Snapshot 2022-05-13 |
 | `natural-earth-ii` | Natural Earth II shaded relief (tiles shipped in `cesium` npm package) | Public domain | Permitted | Bundled | reference | Static |
 | `nasa-blue-marble` | NASA Blue Marble: Next Generation (MODIS, 2004) via GIBS | NASA ESDIS data use policy (CC0 unless marked) | Permitted; acknowledge NASA; no implied endorsement | **Interim:** fetched by browser, CORS-enabled (checked from the build environment 2026-12-10) | observed | Static composite (2004) |
+| `nasa-blue-marble-bathymetry` | NASA Blue Marble: Shaded Relief and Bathymetry via GIBS (ocean only) | NASA ESDIS data use policy | Permitted; acknowledge NASA | **Interim:** fetched by browser, CORS-enabled | reference (cartographic depiction of seafloor depth) | Static |
 | `landsat-weld-2000` | Landsat WELD annual true-colour mosaic, 2000 (Landsat 7, v3.1) via GIBS | NASA ESDIS data use policy (product page not read, see below) | Permitted; acknowledge NASA | **Interim:** fetched by browser, only at regional zoom | observed | 2000 annual composite (not current) |
 | `wdi-indicators` | World Bank World Development Indicators (12 series), release 2026-11-11 | CC BY 4.0 (World Bank dataset terms) | Permitted with attribution | Bundled (pipeline snapshot, one partition per indicator) | observed / estimated per indicator | Annual, 1990–2025 |
 | `usgs-earthquakes-m6` | USGS ANSS ComCat, M ≥ 6.0 | U.S. public domain (**unverified**) | Expected permitted; credit USGS | Bundled (pipeline snapshot, partitioned by decade) | observed | 1990-01-01 – 2026-11-30 |
@@ -57,17 +58,21 @@ Drawn bottom to top, each layer a fallback for the one above it:
 | z | Layer | Resolution | Drawn | If it fails |
 |---|---|---|---|---|
 | 0 | `natural-earth-ii` (bundled with CesiumJS) | ~20 km/px (TMS level 2) | always | — (bundled, works offline) |
-| 1 | `nasa-blue-marble` (Blue Marble NG) | ~500 m/px (level 8) | always | Natural Earth II shows |
-| 2 | `landsat-weld-2000` (Landsat WELD) | ~40 m/px (level 12) | land, globe tile level ≥ 6 | Blue Marble shows |
-| 3 | `nasa-black-marble` (night lights) | ~500 m/px (level 8) | Night mode; Cinematic on request | darkened surface |
+| 1 | `nasa-blue-marble-bathymetry` (ocean depth) | ~500 m/px (level 8) | only where Blue Marble NG has its flat deep-ocean fill; darkened per mode | Natural Earth II shows |
+| 2 | `nasa-blue-marble` (Blue Marble NG) | ~500 m/px (level 8) | always; deep-ocean fill #020514 keyed transparent | ocean depth / Natural Earth II shows |
+| 3 | `landsat-weld-2000` (Landsat WELD) | ~40 m/px (level 12) | land, globe tile level ≥ 6 | Blue Marble shows |
+| 4 | `nasa-black-marble` (night lights) | ~500 m/px (level 8) | Night mode; Cinematic on request | darkened surface |
 
 Nothing is upscaled, generated or sharpened: past each source's native level the GPU
 magnifies the last real tile, which looks soft and is the honest limit.
 
 **Evaluated and not adopted:**
-- *Blue Marble Shaded Relief & Bathymetry* (the previous planetary layer): its baked
-  hillshade and bright synthetic bathymetry fight the scene lighting and read as an
-  atlas, not a photograph.
+- *Blue Marble Shaded Relief & Bathymetry as the planetary layer* (before 2026-12-10):
+  its baked hillshade and bright bathymetry fight the scene lighting and read as an
+  atlas. Since the final refinement it returns only as the darkened ocean-depth layer
+  beneath Blue Marble NG's flat deep-ocean fill (z1 above). Landsat WELD's water is a
+  multi-date scene mosaic and shows rectangular seams on shelf seas at continental zoom
+  (observed data; a land mask is deferred).
 - *Natural Earth II at higher resolution* (naciscdn.org, public domain): an artistic
   land-cover rendering, not imagery; bundling a level 4–5 tile pyramid would grow the static bundle for a
   fallback. Kept at the CesiumJS-bundled level 2.

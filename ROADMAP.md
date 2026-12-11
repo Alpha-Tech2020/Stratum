@@ -127,11 +127,13 @@ Design in ADR-040, ARCHITECTURE.md §12, DESIGN.md and DATA_SOURCES.md.
 - [x] Neutral night lights; optional zoom-aware country names; larger planetary framing
 - [x] Perceptual choropleth ramps; neutral glass; timeline hidden without dated data; quieter status line
 - [x] Markers: champagne selection halo, dark keyline under hollow (imprecise) markers
+- [x] Final refinement (2026-12-11): ocean depth beneath Blue Marble NG's flat ocean fill; faint blue Night rim; text-on-imagery contrast; inspector never overlaps map controls; measured palette and translucent no-data
 
 **Deferred (with reasons in ADR-040):** static cloud layer (no legitimate static composite in GIBS),
-terrain (no ion; no free global terrain service verified).
+terrain (no ion; no free global terrain service verified), a land mask for Landsat WELD (its multi-date
+water scenes show rectangular seams on shelf seas).
 
-**Open items:** owner's device check of DEPLOYMENT.md items 36–43.
+**Open items:** owner's device check of DEPLOYMENT.md items 36–45.
 
 ## Phase 4: Economic Engine
 - Prerequisite: country entities move from the Zustand store into the entity registry (ADR-025 amendment)

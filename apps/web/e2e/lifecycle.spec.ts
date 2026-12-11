@@ -14,12 +14,13 @@ const layer = (page: Page, id: string) =>
 const imageryCount = (page: Page) => page.evaluate(() => (window as unknown as Win).__stratum!.engine.viewer.imageryLayers.length);
 
 const BLUE_MARBLE = "nasa-blue-marble";
-/** Imagery attached by default with Blue Marble made optional: bundled Natural Earth II and regional Landsat. */
+/** Imagery attached by default with Blue Marble and ocean depth made optional: bundled Natural Earth II and regional Landsat. */
 const BASE_IMAGERY = 2;
 
 async function setup(page: Page) {
   const gibs: string[] = [];
-  await page.route("**/data/catalog/layers/nasa-blue-marble.manifest.json", async (route) => {
+  // Blue Marble and the ocean-depth layer beneath it are made optional here.
+  await page.route(/\/data\/catalog\/layers\/nasa-blue-marble(-bathymetry)?\.manifest\.json$/, async (route) => {
     const response = await route.fetch();
     const manifest = await response.json();
     manifest.display.default_visible = false;

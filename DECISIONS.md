@@ -599,3 +599,36 @@ from source limits:
 - The Blue Marble NG and Landsat product pages could not be read from the build
   environment. The licence rests on the ESDIS policy and the GIBS data-use guidance,
   noted in the register.
+
+**Addendum: final refinement (2026-12-11).** Founder review found the ocean flat and
+uniformly navy and the Night rim grey.
+- *Ocean.* Blue Marble NG's deep ocean is one constant fill (RGB 2, 5, 20), a mask rather
+  than an observation; its coastal water does carry real colour. That fill is now keyed
+  transparent (`no_data_color #020514`, tolerance 0.05), and a new z1 layer,
+  `nasa-blue-marble-bathymetry` (the former planetary layer, `reference`), shows through
+  only there. It has its own per-mode grade (`ModeStyle.ocean`, applied to
+  `OCEAN_LAYER` in GlobeEngine): Cinematic brightness 0.4 and saturation 0.92, Analytical
+  near-grey, Night almost black. Shelves, ridges and basins read as subtle depth while
+  observed coastal colour (sediment, shallow seas) is untouched. Nothing is generated.
+  Stack: NE II z0, ocean depth z1, Blue Marble NG z2, Landsat WELD z3, night lights z4.
+- *Known limit.* Landsat WELD's water is a mosaic of scenes from different dates. Against
+  the lighter ocean its darker shelf-sea scenes (North Sea, Black Sea shelf, Caspian) now
+  show as rectangular patches at continental zoom. They are observed data with source
+  seams, not a rendering fault. A colour key cannot remove them cleanly (the water varies
+  scene by scene) and raising the take-over level to 7 changed nothing at that zoom, so
+  WELD keeps level 6. A land mask for WELD would be the real fix (deferred).
+- *Night rim.* Sky-atmosphere saturation shift -0.08 (was -0.5) and light intensity 7 (was
+  5): a faint blue rim; city lights stay neutral and space black.
+- *Text over imagery.* Tokens `--text-on-imagery` and `--shadow-on-imagery` (a tight dark
+  outline, not a glow) for the wordmark and subtitle; the footer gets a `--footer-scrim`
+  and `--text-2` text.
+- *Inspector and map controls.* The inspector's maximum height subtracts the map-control
+  row (`--map-ctl-h`, 48 px on touch), so the two never overlap; e2e asserts an 8 px gap on
+  desktop and touch landscape.
+- *Missing data.* Neutral grey #939495 at alpha 0.42, against data drawn at 0.85.
+  `palette.test.ts` measures the ramps in CIELAB under simulated protan, deutan and tritan
+  vision (Machado 2009). It confirms monotonic lightness, neighbouring steps ΔE ≥ 8 and no
+  ramp colour near the selection gold. It also records that under protan and deutan the
+  mid sequential steps come within ΔE 4–6 of the grey. For those readers the distinction
+  rests on translucency (the imagery shows through no-data countries), which the test
+  enforces as no-data alpha ≤ half the data opacity.

@@ -7,6 +7,10 @@
       "manifest": "catalog/layers/natural-earth-ii.manifest.json"
     },
     {
+      "id": "nasa-blue-marble-bathymetry",
+      "manifest": "catalog/layers/nasa-blue-marble-bathymetry.manifest.json"
+    },
+    {
       "id": "nasa-blue-marble",
       "manifest": "catalog/layers/nasa-blue-marble.manifest.json"
     },

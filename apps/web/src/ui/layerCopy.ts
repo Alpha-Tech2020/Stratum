@@ -20,6 +20,7 @@ const COPY: Record<string, { name: string; sub: string; Icon: React.ComponentTyp
   "wdi-indicators": { name: "Indicators", sub: "World Bank WDI choropleth", Icon: IconChart },
   "natural-earth-ii": { name: "Shaded relief", sub: "Natural Earth II, bundled", Icon: IconTerrain },
   "nasa-blue-marble": { name: "Blue Marble", sub: "NASA true colour, planetary scale", Icon: IconImage },
+  "nasa-blue-marble-bathymetry": { name: "Ocean depth", sub: "NASA shaded bathymetry, open ocean only", Icon: IconImage },
   "landsat-weld-2000": { name: "Landsat mosaic", sub: "Regional detail on land, year 2000", Icon: IconImage },
   "nasa-black-marble": { name: "Night lights", sub: "NASA Black Marble, 2016 composite", Icon: IconMoon },
 };

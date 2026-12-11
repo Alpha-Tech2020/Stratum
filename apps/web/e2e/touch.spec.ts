@@ -48,6 +48,9 @@ test("touch: tap selects a country, no hover state, tapped coordinates shown", a
     await expect
       .poll(() => page.evaluate(() => (window as unknown as { __stratum: { engine: { insets: { right: number } } } }).__stratum.engine.insets.right))
       .toBeGreaterThan(sb.width * 0.8);
+    // the inspector ends above the (touch-sized) map controls, never over them
+    const mc = (await page.locator(".map-controls").boundingBox())!;
+    expect(mc.y - (sb.y + sb.height)).toBeGreaterThanOrEqual(8);
   }
   await page.waitForTimeout(800);
   await page.screenshot({ path: `e2e/.results/${info.project.name}-selected.png` });

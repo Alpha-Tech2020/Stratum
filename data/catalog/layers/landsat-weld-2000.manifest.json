@@ -42,7 +42,7 @@
   "display": {
     "default_visible": true,
     "default_opacity": 1,
-    "z_index": 2
+    "z_index": 3
   },
   "attribution": "Regional imagery: NASA GIBS / Landsat WELD 2000"
 }

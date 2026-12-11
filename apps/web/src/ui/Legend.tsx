@@ -1,4 +1,4 @@
-import { legendTicks, NO_DATA, rampFor, scaleForSeries } from "../analysis/scale";
+import { legendTicks, NO_DATA, NO_DATA_ALPHA, rampFor, scaleForSeries } from "../analysis/scale";
 import { stepYear } from "../analysis/time";
 import { useSeries } from "../data/runtime";
 import { formatValue } from "../format";
@@ -53,7 +53,7 @@ export function Legend() {
           ))}
         </div>
         <div className="lg-row">
-          <span className="lg-nodata" style={{ borderColor: NO_DATA }} aria-hidden /> No observation for {year ?? "—"}
+          <span className="lg-nodata" style={{ borderColor: NO_DATA, background: hexAlpha(NO_DATA, NO_DATA_ALPHA) }} aria-hidden /> No observation for {year ?? "—"}
           <span className="lg-cov mono" data-testid="legend-coverage">{covered}/{series.entityIds.length} countries</span>
         </div>
         <div className="lg-row lg-muted">
@@ -103,4 +103,10 @@ export function Legend() {
       )}
     </section>
   );
+}
+
+/** The globe's no-data fill as a CSS colour, so the legend swatch matches the map. */
+function hexAlpha(hex: string, a: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
 }

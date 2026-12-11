@@ -655,7 +655,8 @@ input[type="range"]::-moz-range-thumb { border-radius: 50%; background: var(--te
 .left:is([data-panel="intel"], [data-panel="analysis"], [data-panel="investigate"], [data-panel="catalogue"], [data-panel="sources"]) { height: calc(100% - var(--chrome-top) - var(--chrome-bottom)); }
 .insp-host {
   z-index: var(--z-panel); top: var(--chrome-top); right: var(--edge); width: var(--right-w);
-  max-height: calc(100% - var(--chrome-top) - var(--chrome-bottom) - var(--ctl) - var(--gap));
+  /* ends one gap above the map controls, whatever height they take (44 px, 48 px on touch) */
+  max-height: calc(100% - var(--chrome-top) - var(--chrome-bottom) - var(--map-ctl-h, var(--ctl)) - var(--gap));
   transform-origin: right top;
 }
 .insp-host > .inspector, .insp-host > aside { flex: 1; min-height: 0; display: flex; flex-direction: column; background: none; }
@@ -932,7 +933,7 @@ a { color: var(--accent-ink); }
 .statusbar {
   position: absolute; z-index: var(--z-overlay); left: 0; right: 0; bottom: 0; height: var(--bottom-h);
   display: flex; align-items: center; gap: 0; padding: 0 var(--edge); overflow: hidden;
-  color: var(--text-3); font-size: var(--fs-2xs); background: rgba(5, 8, 13, 0.5);
+  color: var(--text-2); font-size: var(--fs-2xs); background: var(--footer-scrim);
 }
 .statusbar::-webkit-scrollbar { display: none; }
 .sb-item { padding: 0 var(--sp-3) 0 0; margin-right: var(--sp-3); white-space: nowrap; line-height: var(--footer-h); display: inline-flex; align-items: center; gap: 6px; }
@@ -946,10 +947,10 @@ a { color: var(--accent-ink); }
 .sb-dot:has(.sb-spin)::before { display: none; }
 .statusbar .sb-credits, .statusbar .sb-credits.cesium-widget-credits {
   position: static; margin-left: auto; padding: 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-  color: var(--text-3); font-size: var(--fs-2xs); display: flex; align-items: center; gap: 6px; height: 100%;
+  color: var(--text-2); font-size: var(--fs-2xs); display: flex; align-items: center; gap: 6px; height: 100%;
 }
 .sb-credits img { height: 12px; opacity: 0.6; vertical-align: middle; }
-.sb-credits a { color: var(--text-3); }
+.sb-credits a { color: var(--text-2); }
 .sb-credits a:hover { color: var(--text-1); }
 .sb-credits .cesium-widget-credits { position: static !important; display: flex; align-items: center; gap: 8px; }
 .sb-credits .cesium-credit-expand-link { display: none !important; }
@@ -1129,10 +1130,11 @@ a { color: var(--accent-ink); }
   .ws-switch { height: var(--top-h); padding: 3px; }
   .ws-pill { top: 3px; bottom: 3px; }
   .map-controls { --ctl: 48px; }
+  .app { --map-ctl-h: 48px; }
 }
 
 /* ---- Phase 3.V.2: quieter status line ---- */
-.statusbar { color: var(--text-3); }
+.statusbar { color: var(--text-2); }
 .sb-more {
   flex: none; width: 24px; height: 24px; margin-right: var(--sp-2); display: grid; place-items: center; border: 0; border-radius: var(--r-pill);
   background: none; color: var(--text-3); cursor: pointer; transition: color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
@@ -1144,7 +1146,9 @@ a { color: var(--accent-ink); }
 .sb-more { position: relative; }
 .sb-more::after { content: ""; position: absolute; inset: -8px; }
 /* the wordmark sits on the globe, not on glass: a soft shadow keeps it legible over bright imagery */
-.brand { text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55); }
+.brand { text-shadow: var(--shadow-on-imagery); }
+.brand .mark { filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 8px rgba(0, 0, 0, 0.5)); }
+.brand-sub { color: var(--text-on-imagery); border-left-color: rgba(255, 255, 255, 0.28); }
 /* indicator opacity row aligns with the panel's text column (it ran edge to edge) */
 .layer-opacity.ind-opacity { margin: 2px var(--sp-5) var(--sp-2); }
 .layer-opacity.ind-opacity .lbl { width: 52px; color: var(--text-2); }

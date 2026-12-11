@@ -17,8 +17,13 @@ export interface ImageryGrade {
 export interface ModeStyle {
   label: string;
   description: string;
-  /** Daytime imagery grading (Natural Earth II, Blue Marble). */
+  /** Daytime imagery grading (Natural Earth II, Blue Marble, Landsat). */
   imagery: ImageryGrade;
+  /**
+   * Ocean-depth grading (shaded bathymetry under Blue Marble NG's flat deep-ocean fill):
+   * dark and restrained, so shelves and basins read as depth, not colour (ADR-040).
+   */
+  ocean: ImageryGrade;
   /** Lighting with a day/night terminator at planetary scale (key light or real Sun, see Sunlight). */
   lighting: boolean;
   /** Night-lights imagery: off, only on the night side (with lighting), or over the whole globe. */
@@ -42,6 +47,7 @@ export const MODES: Record<VisualMode, ModeStyle> = {
     description: "Blue Marble and, close up, Landsat imagery in natural colour, lit by a key light, with a thin atmosphere and a near-black sky.",
     // Blue Marble NG is a dark product (true reflectance); lift the midtones, not the blacks.
     imagery: { brightness: 1.08, contrast: 1.04, saturation: 1.04, gamma: 1.18 },
+    ocean: { brightness: 0.4, contrast: 1.0, saturation: 0.92, gamma: 1.0 },
     lighting: true,
     nightLights: "night-side",
     stars: true,
@@ -58,6 +64,7 @@ export const MODES: Record<VisualMode, ModeStyle> = {
     label: "Analytical",
     description: "A quiet, evenly lit grey surface with clear borders, so data colours carry the meaning.",
     imagery: { brightness: 0.62, contrast: 0.92, saturation: 0.12, gamma: 1.2 },
+    ocean: { brightness: 0.34, contrast: 0.85, saturation: 0.12, gamma: 1.1 },
     lighting: false,
     nightLights: "off",
     stars: false,
@@ -73,12 +80,14 @@ export const MODES: Record<VisualMode, ModeStyle> = {
     label: "Night",
     description: "Night lights from NASA Black Marble (a 2016 composite, not live) over a darkened surface.",
     imagery: { brightness: 0.16, contrast: 1.1, saturation: 0.0, gamma: 1.0 },
+    ocean: { brightness: 0.1, contrast: 1.0, saturation: 0.5, gamma: 1.0 },
     lighting: false,
     nightLights: "full",
     stars: true,
     groundAtmosphere: true,
-    sky: { show: true, brightnessShift: -0.6, saturationShift: -0.5, hueShift: 0 },
-    atmosphereLightIntensity: 5,
+    // a faint blue rim (not grey): the planet's edge stays legible against black space
+    sky: { show: true, brightnessShift: -0.52, saturationShift: -0.08, hueShift: 0 },
+    atmosphereLightIntensity: 7,
     fog: true,
     background: "#010204",
     globeBase: "#03060a",

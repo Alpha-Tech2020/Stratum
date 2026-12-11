@@ -35,6 +35,8 @@ Ion.defaultAccessToken = "";
 
 /** Night-lights imagery layer, shown by the Cinematic (night side) and Night visual modes. */
 export const NIGHT_LAYER = "nasa-black-marble";
+/** Ocean-depth layer, graded separately (it shows only under Blue Marble NG's deep-ocean fill). */
+export const OCEAN_LAYER = "nasa-blue-marble-bathymetry";
 
 /** The last automated framing, so it can be repeated when panels change the visible area. */
 type Framing = { kind: "entity"; id: string; mode: "focus" | "extent" } | { kind: "point"; lon: number; lat: number; height: number };
@@ -303,7 +305,7 @@ export class GlobeEngine {
     if (r instanceof RasterLayerRenderer) {
       if (r.manifest.id === NIGHT_LAYER) {
         r.setGrade(NIGHT_LIGHTS_GRADE, mode.nightLights === "night-side" ? "night-side" : "full");
-      } else r.setGrade(mode.imagery);
+      } else r.setGrade(r.manifest.id === OCEAN_LAYER ? mode.ocean : mode.imagery);
     } else if (r instanceof EntityPolygonLayerRenderer) {
       r.setStyle({
         stroke: mode.borders.stroke, alpha: mode.borders.alpha, fillAlpha: mode.borders.fillAlpha,

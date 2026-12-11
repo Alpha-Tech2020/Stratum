@@ -12,13 +12,14 @@ const layer = (id: string): LayerManifest =>
 describe("imagery stack (ADR-040)", () => {
   it("draws planetary Blue Marble, then regional Landsat over it, above the bundled fallback", () => {
     const ne = layer("natural-earth-ii");
+    const depth = layer("nasa-blue-marble-bathymetry");
     const bm = layer("nasa-blue-marble");
     const weld = layer("landsat-weld-2000");
     const night = layer("nasa-black-marble");
     expect(ne.access.mode).toBe("bundled"); // the globe never depends on a remote service
-    expect([ne, bm, weld, night].map((m) => m.display.z_index)).toEqual([0, 1, 2, 3]);
+    expect([ne, depth, bm, weld, night].map((m) => m.display.z_index)).toEqual([0, 1, 2, 3, 4]);
     expect(weld.encoding.tiling?.max_level).toBeGreaterThan(bm.encoding.tiling!.max_level);
-    for (const m of [bm, weld, night]) {
+    for (const m of [depth, bm, weld, night]) {
       expect(m.encoding.url).toMatch(/^https:\/\/gibs\.earthdata\.nasa\.gov\//);
       expect(m.attribution).toMatch(/NASA GIBS/);
     }
@@ -31,7 +32,21 @@ describe("imagery stack (ADR-040)", () => {
     expect(o.minimumTerrainLevel).toBe(6);
     expect(Color.equals(o.colorToAlpha!, Color.BLACK)).toBe(true);
     expect(o.colorToAlphaThreshold).toBeGreaterThan(0);
-    expect(rasterLayerOptions(layer("nasa-blue-marble"))).toEqual({});
+    expect(rasterLayerOptions(layer("nasa-blue-marble-bathymetry"))).toEqual({});
+  });
+
+  it("keys only Blue Marble's flat deep-ocean fill, so measured depth shows beneath real coastal water", () => {
+    const o = rasterLayerOptions(layer("nasa-blue-marble"));
+    expect(o.colorToAlpha!.toCssHexString()).toBe("#020514");
+    expect(o.colorToAlphaThreshold).toBeLessThanOrEqual(0.05); // a narrow key: lit coastal water stays opaque
+    expect(o.minimumTerrainLevel).toBeUndefined();
+  });
+
+  it("grades the ocean-depth layer separately and more quietly than land", () => {
+    for (const m of Object.values(MODES)) {
+      expect(m.ocean.brightness).toBeLessThan(m.imagery.brightness + 1e-9);
+      expect(m.ocean.saturation).toBeLessThanOrEqual(1);
+    }
   });
 });
 

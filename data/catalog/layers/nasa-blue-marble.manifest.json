@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "id": "nasa-blue-marble",
   "title": "NASA Blue Marble: Next Generation",
-  "description": "Blue Marble: Next Generation true-colour composite of MODIS observations (land surface, shallow-water and sea-ice reflectance; open ocean is dark, as seen from orbit), streamed from NASA GIBS (Web Mercator, up to zoom 8, about 500 m per pixel). The planetary image surface; at regional zoom the Landsat mosaic draws over it on land.",
+  "description": "Blue Marble: Next Generation true-colour composite of MODIS observations (land surface, shallow-water and sea-ice reflectance), streamed from NASA GIBS (Web Mercator, up to zoom 8, about 500 m per pixel). Deep ocean in this product is one flat fill colour (RGB 2, 5, 20), not an observation: it is drawn transparent so the ocean-depth layer underneath shows. At regional zoom the Landsat mosaic draws over it on land.",
   "category": "imagery",
   "data_class": "observed",
   "representation": {
@@ -17,6 +17,10 @@
       "max_level": 8,
       "tile_size": 256,
       "file_extension": "jpeg"
+    },
+    "imagery": {
+      "no_data_color": "#020514",
+      "no_data_tolerance": 0.05
     }
   },
   "access": {
@@ -36,7 +40,7 @@
   "display": {
     "default_visible": true,
     "default_opacity": 1,
-    "z_index": 1
+    "z_index": 2
   },
   "attribution": "Imagery: NASA GIBS / Blue Marble NG"
 }

@@ -65,7 +65,7 @@ test("surfaces float over a full-bleed globe and share one top line", async ({ p
   await expect(page.getByTestId("timeline")).toBeHidden();
   const [mc, sb] = [await box(".map-controls"), await box(".statusbar")];
   expect(mc.bottom).toBeLessThanOrEqual(sb.top);
-  expect(insp.bottom).toBeLessThanOrEqual(mc.top);
+  expect(mc.top - insp.bottom).toBeGreaterThanOrEqual(8); // never overlapping, never touching
 });
 
 /** Shown country-name labels in the scene (property names survive minification; class names do not). */
