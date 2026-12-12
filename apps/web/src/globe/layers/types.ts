@@ -85,7 +85,7 @@ export interface IntelLayerRenderer extends LayerRenderer {
   readonly intelPickable: true;
   intelFromPick(picked: unknown): IntelPick | null;
   /** Re-cluster for a new camera height (metres). */
-  onCamera(height: number): void;
+  onCamera(height: number, settled?: boolean): void;
 }
 
 export function isIntelRenderer(r: LayerRenderer): r is IntelLayerRenderer {

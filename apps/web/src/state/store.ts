@@ -5,6 +5,7 @@ import { EMPTY_FILTER, type IntelFilter } from "../intel/filter";
 import type { Resolution, TimeWindow } from "../intel/time";
 import { EntitySearchIndex } from "../search/searchIndex";
 import type { EventLayerInfo } from "../globe/layers/EventPointLayerRenderer";
+import { applyMotionAttr, applyQualityAttr, loadPrefs, savePrefs, type DisplayPrefs, type GraphicsQuality, type MotionPref, type Sunlight, type VisualMode } from "../design/preferences";
 
 /** `idle` = not loaded (nothing fetched or held); layers load when shown. */
 export type LayerStatus = "idle" | "loading" | "ready" | "degraded" | "error";
@@ -16,7 +17,16 @@ export interface LayerState {
   message?: string;
 }
 
-export type LeftPanel = "layers" | "analysis" | "intel" | "investigate" | "catalogue" | "sources" | null;
+export type LeftPanel = "layers" | "analysis" | "intel" | "investigate" | "catalogue" | "sources" | "display" | null;
+/** Compact layout: height of the bottom sheet (compact peek, medium, expanded). */
+export type SheetDetent = "peek" | "half" | "full";
+/**
+ * Workspaces (top navigation). Explore is the globe with layers and profiles; the others
+ * open their own panel. The tool rail opens tools (layers, catalogue, sources) within any
+ * workspace, so the two never offer the same destination.
+ */
+export type Workspace = "explore" | "intel" | "analysis" | "investigate";
+export const WORKSPACE_PANELS = ["intel", "analysis", "investigate"] as const;
 export type RightPanel = "inspector" | "compare";
 
 /** The layer that renders WDI indicators as a choropleth. */
@@ -90,7 +100,6 @@ interface StratumState {
 
   leftPanel: LeftPanel;
   rightPanel: RightPanel;
-  timelineOpen: boolean;
   searchFocusNonce: number;
 
   /** Selected indicator (variable id) shown by the choropleth, and its scale. */
@@ -119,6 +128,23 @@ interface StratumState {
   intelVersion: number;
   /** Bumped when the entity registry finishes loading (data lives in EntityRegistry). */
   registryVersion: number;
+  /** Presentation only (ADR-035): never changes data, layers, selection or time. */
+  visualMode: VisualMode;
+  nightLights: boolean;
+  sunlight: Sunlight;
+  countryLabels: boolean;
+  quality: GraphicsQuality;
+  motion: MotionPref;
+  sheetDetent: SheetDetent;
+  workspace: Workspace;
+  /** Immersive mode: interface chrome hidden except exit, navigation and attribution. Presentation only. */
+  immersive: boolean;
+  /** Slow planetary rotation, offered only in immersive mode; stops on any input. */
+  autoRotate: boolean;
+  /** Camera heading in degrees (0 = north up), for the compass. */
+  cameraHeading: number;
+  /** An automated camera flight is in progress (user input cancels it). */
+  cameraFlying: boolean;
 
   setCatalog(c: Catalog): void;
   setCatalogError(msg: string): void;
@@ -130,12 +156,14 @@ interface StratumState {
   setSelected(id: string | null): void;
   setCursor(c: { lon: number; lat: number } | null): void;
   setCameraHeight(h: number): void;
+  setCameraHeading(deg: number): void;
+  setWorkspace(w: Workspace): void;
+  setImmersive(on: boolean): void;
+  setAutoRotate(on: boolean): void;
   setApiStatus(s: "online" | "offline" | "disabled"): void;
   setRenderError(msg: string | null): void;
   setCompact(c: boolean): void;
   setLeftPanel(p: LeftPanel): void;
-  toggleTimeline(): void;
-  setTimelineOpen(open: boolean): void;
   focusSearch(): void;
   setRightPanel(p: RightPanel): void;
   setIndicator(id: string | null): void;
@@ -163,7 +191,21 @@ interface StratumState {
   setHoveredIntel(h: HoveredIntel | null): void;
   bumpIntel(): void;
   bumpRegistry(): void;
+  setVisualMode(m: VisualMode): void;
+  setNightLights(on: boolean): void;
+  setSunlight(s: Sunlight): void;
+  setCountryLabels(on: boolean): void;
+  setQuality(q: GraphicsQuality): void;
+  setMotion(m: MotionPref): void;
+  setSheetDetent(d: SheetDetent): void;
+  setCameraFlying(f: boolean): void;
 }
+
+const prefs = loadPrefs();
+const currentPrefs = (s: DisplayPrefs): DisplayPrefs =>
+  ({ visualMode: s.visualMode, quality: s.quality, motion: s.motion, nightLights: s.nightLights, sunlight: s.sunlight, countryLabels: s.countryLabels });
+applyMotionAttr(prefs.motion);
+applyQualityAttr(prefs.quality);
 
 export const useStratum = create<StratumState>((set, get) => ({
   catalogStatus: "loading",
@@ -181,7 +223,6 @@ export const useStratum = create<StratumState>((set, get) => ({
   compact: false,
   leftPanel: "layers",
   rightPanel: "inspector",
-  timelineOpen: false,
   searchFocusNonce: 0,
   indicator: null,
   scale: null,
@@ -201,6 +242,18 @@ export const useStratum = create<StratumState>((set, get) => ({
   hoveredIntel: null,
   intelVersion: 0,
   registryVersion: 0,
+  visualMode: prefs.visualMode,
+  nightLights: prefs.nightLights,
+  sunlight: prefs.sunlight,
+  countryLabels: prefs.countryLabels,
+  quality: prefs.quality,
+  motion: prefs.motion,
+  sheetDetent: "half",
+  workspace: "explore",
+  immersive: false,
+  autoRotate: false,
+  cameraHeading: 0,
+  cameraFlying: false,
 
   setCatalog: (catalog) =>
     set({
@@ -259,12 +312,22 @@ export const useStratum = create<StratumState>((set, get) => ({
     set(selectedId ? { selectedId, selectedEvent: null, selectedIntel: null, rightPanel: "inspector" } : { selectedId }),
   setCursor: (cursor) => set({ cursor }),
   setCameraHeight: (cameraHeight) => set({ cameraHeight }),
+  setCameraHeading: (cameraHeading) => get().cameraHeading !== cameraHeading && set({ cameraHeading }),
+  setWorkspace: (workspace) => {
+    // Explore puts a workspace panel away; the others open their own panel.
+    const lp = get().leftPanel;
+    if (workspace === "explore") set({ workspace, leftPanel: (WORKSPACE_PANELS as readonly string[]).includes(lp ?? "") ? null : lp });
+    else set({ workspace, leftPanel: workspace });
+  },
+  setImmersive: (immersive) => set(immersive ? { immersive } : { immersive, autoRotate: false }),
+  setAutoRotate: (autoRotate) => set({ autoRotate }),
   setApiStatus: (apiStatus) => set({ apiStatus }),
   setRenderError: (renderError) => set({ renderError }),
   setCompact: (compact) => set({ compact }),
-  setLeftPanel: (leftPanel) => set({ leftPanel }),
-  toggleTimeline: () => set({ timelineOpen: !get().timelineOpen }),
-  setTimelineOpen: (timelineOpen) => set({ timelineOpen }),
+  // The switcher always names what the panel shows: a workspace panel selects its
+  // workspace; a tool panel (Layers, Catalogue, Sources, Display) or no panel is Explore.
+  setLeftPanel: (leftPanel) =>
+    set({ leftPanel, workspace: (WORKSPACE_PANELS as readonly string[]).includes(leftPanel ?? "") ? (leftPanel as Workspace) : "explore" }),
   focusSearch: () => set({ searchFocusNonce: get().searchFocusNonce + 1 }),
   setRightPanel: (rightPanel) => set({ rightPanel }),
   setIndicator: (indicator) => {
@@ -340,4 +403,32 @@ export const useStratum = create<StratumState>((set, get) => ({
   },
   bumpIntel: () => set({ intelVersion: get().intelVersion + 1 }),
   bumpRegistry: () => set({ registryVersion: get().registryVersion + 1 }),
+  setVisualMode: (visualMode) => {
+    set({ visualMode });
+    savePrefs(currentPrefs(get()));
+  },
+  setQuality: (quality) => {
+    applyQualityAttr(quality);
+    set({ quality });
+    savePrefs(currentPrefs(get()));
+  },
+  setMotion: (motion) => {
+    applyMotionAttr(motion);
+    set({ motion });
+    savePrefs(currentPrefs(get()));
+  },
+  setNightLights: (nightLights) => {
+    set({ nightLights });
+    savePrefs(currentPrefs(get()));
+  },
+  setSunlight: (sunlight) => {
+    set({ sunlight });
+    savePrefs(currentPrefs(get()));
+  },
+  setCountryLabels: (countryLabels) => {
+    set({ countryLabels });
+    savePrefs(currentPrefs(get()));
+  },
+  setSheetDetent: (sheetDetent) => set({ sheetDetent }),
+  setCameraFlying: (cameraFlying) => get().cameraFlying !== cameraFlying && set({ cameraFlying }),
 }));

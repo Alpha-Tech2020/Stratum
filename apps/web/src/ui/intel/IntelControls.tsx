@@ -7,6 +7,7 @@ import { coverageOf, useActiveIntelLayers, useIntelResults, type IntelRow } from
 import { useRegistry } from "../../data/runtime";
 import { useStratum } from "../../state/store";
 import type { EvidenceStatus, IntelEvent } from "../../data/types";
+import { SnapshotAge } from "./SnapshotAge";
 
 function tally<K>(rows: IntelRow[], key: (e: IntelEvent) => K): Map<K, number> {
   const m = new Map<K, number>();
@@ -44,6 +45,7 @@ export function IntelDatasets() {
               <div className="layer-status">
                 <span className="mono">{m.temporal.start?.slice(0, 10)} – {m.temporal.end?.slice(0, 10)}</span>
                 {on && <DatasetStatus m={m} />}
+                {on && m.provenance?.retrieved_at && <SnapshotAge iso={m.provenance.retrieved_at} staleAfterDays={m.id.startsWith("gdelt") ? 7 : 45} />}
               </div>
             </li>
           );
@@ -101,7 +103,7 @@ export function IntelWindowControls() {
         <button onClick={() => setWindow(prev)} disabled={!canPrev} aria-label="Previous window">‹</button>
         <span className="mono intel-wlabel" data-testid="intel-window-label">{windowLabel(t.window, t.resolution)}</span>
         <button onClick={() => setWindow(next)} disabled={!canNext} aria-label="Next window">›</button>
-        <button className={t.followLatest ? "on" : ""} aria-pressed={t.followLatest} onClick={() => setWindow(null, { followLatest: true })} title="Follow the most recent data">
+        <button className={t.followLatest ? "on" : ""} aria-pressed={t.followLatest} onClick={() => setWindow(null, { followLatest: true })} title="Follow the newest data in the bundled snapshots (not live)">
           Latest
         </button>
         <button onClick={() => setPlaying(!t.playing)} aria-pressed={t.playing} disabled={!canNext && !t.playing}>{t.playing ? "Pause" : "Play"}</button>
@@ -110,6 +112,7 @@ export function IntelWindowControls() {
         </select>
       </div>
       <p className="note">Coverage of shown datasets: <span className="mono">{cov.from} – {lastDay(cov)}</span></p>
+      {t.followLatest && <p className="note" data-testid="latest-note">Latest means the newest data in the bundled snapshots. It is not a live feed.</p>}
     </div>
   );
 }

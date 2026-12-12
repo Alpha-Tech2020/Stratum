@@ -288,6 +288,17 @@ a plain class loaded on demand, not Zustand state.
 **Consequences.** Unresolved codes are visible in records (`unresolved`) and manifests
 instead of being guessed. A wrong curated identifier fails the build (Wikidata labels
 are asserted).
+**Amendment (2026-12-10, Phase 3 correction 9): recorded deviation.** The registry
+covers actors, organisations and places, but *country* entities (`adm0:ne:*`) still
+live in the Zustand store's `entities` map, loaded with the country polygon layer, and
+ports and chokepoints join that map when their layers load. This departs from
+"registry separate from the store": country names, codes and parents are read from two
+places (`useRegistry().name()` falls back to the store). Moving countries into the
+registry touches selection, the choropleth, comparison and every inspector, so Phase
+3.V does not do it; it is listed in ROADMAP.md as a Phase 4 prerequisite. Until then,
+nothing new may put entity records in React state, and search reads ports and
+chokepoints from compact per-layer search indexes (ADR-037) instead of loading their
+layers into the store.
 
 ## ADR-026 Intelligence events: one versioned schema, columnar partitions (2026-12-09)
 **Decision.** `schema/intel-event.schema.json` (`intel-event/1.0`) is the single record
@@ -349,6 +360,13 @@ records whose schema is a flat object (`properties`, `required`,
 damaged records). The integrity tests damage a copy of the catalogue that leaves out the
 three largest layers; the committed catalogue is still checked in full.
 **Consequences.** `stratum-data validate` takes ~16 s for the full catalogue.
+**Amendment (2026-12-10, Phase 3 correction 6).** Equivalence is now a test, not a
+claim: `test_validation_equivalence.py` applies seeded mutations (wrong types, missing
+and extra properties, out-of-range values, bad enums and formats) to real GDELT, UCDP
+and USGS records and EIA observations and asserts that `records_schema_errors` and
+per-record validation flag exactly the same records. The same 686 cases are written to
+`schema/tests/validation-equivalence.json`, and `validation.equivalence.test.ts` checks
+that the browser's Ajv validators return the same verdicts as Python.
 
 ## ADR-031 Event window independent of the annual cursor (2026-12-09)
 **Context.** Phase 2 has one annual cursor (`time.year`) shared by indicators, profiles
@@ -400,3 +418,220 @@ with no invented capacity or ranking.
 crosswalk adds reviewed codes where Natural Earth leaves FIPS blank (Norway, Israel,
 Palestine, South Sudan), following the WDI `XKX` precedent (ADR-025); units with no FIPS
 code of their own stay unmatched.
+
+## ADR-034 Design system and the amended UI convention (2026-12-10)
+**Context.** Phase 3.V asks for a premium, restrained visual identity. Earlier phases
+used ad-hoc values in one stylesheet and the rule "square corners, no gradients, glows
+or decorative animation".
+**Decision.** `apps/web/src/styles/tokens.css` is the single source of colours
+(obsidian and graphite surfaces, ice-blue accent, teal for the time cursor; amber, red
+and green only for meaning), type sizes and weights, a 4 px spacing scale, radii,
+elevation, motion durations and easings, z-index layers and layout sizes;
+`src/design/tokens.ts` mirrors what TypeScript needs. The convention is amended, not
+dropped: data surfaces (tables, charts, layer rows, choropleth ramps) stay square;
+controls get a 3 px radius and floating surfaces 6–10 px; floating surfaces over the
+globe may use a soft shadow and backdrop blur. Still no gradients, glows or decorative
+animation. Motion is functional only (transform and opacity; 140/220/340/440 ms), is
+zero under `prefers-reduced-motion` or the user's Display choice, and never blocks
+input. Icons come from Lucide (ISC), imported only through `ui/icons.tsx`. Numbers use
+tabular figures.
+**Consequences.** Restyling is a token change. Component rules written before the
+tokens use aliases (`--panel`, `--line`, `--muted`) that point at tokens.
+
+## ADR-035 Visual modes and graphics quality are presentation only (2026-12-10)
+**Decision.** Three visual modes (Cinematic, Analytical, Night) and three graphics
+levels (Performance, Balanced, High) are tables in `globe/presentation.ts` applied by
+`GlobeEngine.applyPresentation()`. A mode changes imagery grading, sun lighting,
+atmosphere, fog, stars, border and label styling and night lights (NASA Black Marble
+2016: always in Night mode; in Cinematic only on the night side and only if the user
+turns them on, so no optional remote layer loads by default); it never changes which layers the user has on,
+the selection, the annual cursor or the event window. Quality sets the resolution cap,
+FXAA or MSAA, terrain/imagery screen-space error and per-fragment atmosphere. Both are
+the user's choice, stored locally (`stratum.display.v1`); STRATUM never switches quality
+by itself. Sun lighting uses the time the page was opened (frozen; "Update to now" in
+Display) and the interface says the imagery is a composite, not live. Terrain stays
+off: there is no free, keyless terrain service that meets the licence rules without
+Cesium ion.
+**Consequences.** Night lights add one optional remote layer (`nasa-black-marble`,
+NASA GIBS, unverified from the build environment, failing to the darkened basemap).
+Frame rates measured in CI are SwiftShader numbers and say nothing about a device's GPU.
+
+## ADR-036 Event markers: shape for evidence, fill for precision, colour for category (2026-12-10)
+**Context.** ADR-032 drew every event as a dot coloured by category, so evidence status
+was invisible on the globe and approximate locations looked exact.
+**Decision.** One vocabulary in `intel/markers.ts`, used by the renderer and the legend:
+shape = evidence status (documented circle, preliminary diamond, reported triangle,
+disputed square, inferred hexagon); filled = place known, hollow ring = only an area is
+known; colour = category. Size encodes state (hover, selected) and, for clusters, the
+record count on a capped logarithmic scale; it never encodes fatalities or severity.
+Clusters show their category mix as a ring with the count inside; overlapping clusters
+merge (`declutter`) and the selected event is drawn apart from clusters, so labels
+never overprint (defect D4). Country-level records stay count boxes, never points.
+**Consequences.** The globe distinguishes a preliminary UCDP candidate from a GDELT
+report without colour. A legend (`EventLegend`) appears whenever an event layer is shown.
+
+## ADR-037 Compact search metadata for infrastructure (2026-12-10)
+**Context.** Ports and chokepoints could be found only after their layers were shown.
+**Decision.** Infrastructure pipelines also write `search.json` (`search-index` schema:
+id, name, category, lon, lat, parent) listed as `encoding.search_path` and as a
+manifest artefact with role `search`; the integrity check requires each row to repeat
+its entity's fields exactly. The browser loads these indexes on first use of search
+(22 KB gzip for ports) and shows grouped results; choosing one shows the layer and
+selects the record when it arrives. This is search metadata, not a second entity
+registry (see the ADR-025 amendment).
+**Consequences.** Search finds Rotterdam or the Strait of Hormuz with every layer off.
+
+## ADR-038 Shell: workspaces, sheets and panel-aware framing (2026-12-10)
+**Decision.** Wide layouts keep docked panels (the canvas narrows, so framing is
+automatic). Compact layouts (portrait tablets, narrow windows) use bottom sheets with
+half and full detents for both workspaces and the inspector; the search strip stays
+above every sheet (defect D1) and imagery credits get their own row between the stage
+and the status bar (defect D3). The Analysis, Intelligence and Investigate workspaces
+stay mounted once opened, so switching keeps filters, scroll positions and tabs.
+Floating UI that covers the canvas (search, timeline, sheets) is measured and passed to
+`GlobeEngine.setInsets`; automated flights frame selections in the visible part and are
+retargeted when a sheet opens. Any pointer, wheel or touch input on the globe cancels an
+automated flight. Flight time adapts to distance (0.6–2.8 s), north stays up, and
+reduced motion makes flights instant.
+**Consequences.** The compact layout no longer covers search with a panel; Escape
+closes the selection, then the comparison, then the workspace.
+
+
+## ADR-039 Spatial design language (2026-12-10)
+**Context.** The founder asked for a spatial, immersive interface in the spirit of
+Apple's platform design, with a reference image: the globe full-bleed, floating glass
+surfaces, a champagne accent, a single bottom timeline and no text on the globe. The
+Phase 3.V shell docked panels beside a narrowed canvas and used an ice-blue accent.
+**Decision.**
+- *Composition.* The globe always fills the viewport. Surfaces float over it: a top bar
+  (wordmark, workspace switcher, search, Display), a rail of contextual tools (Layers,
+  Catalogue, Sources and licences; never workspaces), one contextual panel, the
+  inspector, map controls, one timeline and a footer for status and attribution.
+  Workspaces (Explore, Intelligence, Analysis, Investigate) live only in the top bar;
+  Explore means "no workspace panel". The panel-aware framing of ADR-038 now measures
+  floating surfaces instead of relying on a narrowed canvas.
+- *Material.* Glass is graphite at 70–97% opacity with a 22 px backdrop blur; nested
+  glass never blurs twice; an opaque fallback applies without `backdrop-filter`, under
+  `prefers-reduced-transparency` and in Performance quality. ADR-034's "no glows" is
+  amended for one case: a narrow translucent halo under the selected country's border.
+- *Colour.* Champagne (#D9B875 / #F0D396) replaces ice blue and is reserved for
+  selection, focus and the primary action. Category colours that were close to gold
+  (protest, GED state-based violence) moved away from it; estimates stay orange.
+- *Globe.* Country name labels are removed: names appear in the tooltip, inspector and
+  search. Borders thin out with distance; the selection gets a gold border, tint and
+  halo. Cinematic grading is slightly deeper, with a softer atmosphere.
+- *Timeline.* One surface for both clocks (ADR-031 unchanged): the Intelligence
+  workspace drives the event window, other workspaces the annual cursor, with a switch
+  when both are available. Resolutions appear only where the data supports them;
+  **Latest** names the newest bundled date and is never called "Now".
+- *Immersive mode* hides the chrome but keeps exit, attribution, map controls, layers
+  and the selection. Slow rotation exists only there, is off by default, stops on any
+  input and is unavailable under reduced motion.
+- *Compact layout.* Sheets gain a peek detent, follow the finger while dragged and
+  dismiss when dragged down from peek.
+- *Not adopted from the reference:* a Systems workspace, notifications, window
+  controls, Energy and Trade inspector tabs, and Capital and Area facts. STRATUM has no
+  data or function behind them, and the non-negotiables forbid controls without
+  function and invented values.
+**Consequences.** The look is a token change plus a new shell; data, layers, analysis
+and evidence handling are unchanged. Backdrop blur costs GPU time on tablets: it is
+user-switchable through Graphics quality and unverified on a device (DEPLOYMENT.md
+items 30–35). Tests that relied on the rail's workspace buttons now find them in the top
+bar under the same test ids.
+
+## ADR-040 Planetary rendering: progressive imagery, presentation lighting (2026-12-10)
+**Context.** Phase 3.V.2 asked for a globe that reads like an orbital photograph. The
+audit found the globe blurry, flat and dark. Most of that came from configuration, not
+from source limits:
+- In the build environment GIBS was blocked by network policy, so only Natural Earth II
+  at TMS level 2 (about 20 km per pixel) showed. That was environment-only: the deployed
+  preview loads GIBS with CORS.
+- In browsers, the planetary layer was Blue Marble Shaded Relief & Bathymetry (level 8).
+  Its baked hillshade and bright bathymetry looked like an atlas, and level 8 is soft at
+  regional zoom.
+- Lighting used the real Sun at page load, so the side facing the viewer was often at
+  night.
+- The Tycho-2 sky box and the sun sprite were noisy, and a +40% backdrop saturation
+  tinted the glass with the terrain under it.
+
+**Decision.**
+- *Imagery stack.* Bundled Natural Earth II (z0), then Blue Marble: Next Generation via
+  GIBS (z1, planetary), then Landsat WELD 2000 via GIBS (z2, about 40 m per pixel). The
+  Landsat layer is drawn only on land and only at globe tile level 6 and above, with its
+  black no-data drawn transparent. Night lights sit on top (z3).
+  - The manifest schema gains `encoding.imagery` (`min_display_level`, `no_data_color`,
+    `no_data_tolerance`). These are presentation hints that map to Cesium's
+    `minimumTerrainLevel` and `colorToAlpha`.
+  - Each layer falls back to the one beneath it, and the bundled layer means the globe is
+    never blank. Nothing is upscaled or generated.
+  - Every imagery source is dated and labelled; Landsat carries its year.
+- *Lighting.* The default is a key light that follows the camera, from behind the viewer,
+  up and to the left. The visible side is lit and the terminator falls past the right
+  limb. Display labels it as presentation, "not where the Sun is". "Solar time" restores
+  the real Sun at a stated instant (page load or "Update to now"). Analytical is evenly
+  lit. No sun disc is drawn.
+- *Space.* Near-black background with a sparse starfield. It is derived from the bundled
+  Tycho-2 sky box by keeping only the brightest stars (`scripts/derive-starfield.py`).
+- *Atmosphere.* Thinner and more neutral rim: atmosphere light intensity 16 (Cesium
+  default 50), with brightness and saturation lowered.
+- *Night lights.* Graded pale and near-neutral, not gold.
+- *Country names* return as an optional Display setting, off by default. They are
+  disclosed by country size with distance (ADR-039's "no text on the globe" becomes the
+  default, not a rule).
+- *Choropleth.* A perceptual blue-green sequential ramp and a blue/red diverging ramp,
+  away from both gold and the ocean's navy.
+- *Glass.* Neutral graphite with the backdrop desaturated to 55%, so terrain colour does
+  not tint panels.
+- *Timeline.* Hidden when nothing dated is shown (no placeholder); nothing reserves its
+  height.
+- *Quality.* The presets now also bound the tile cache (60/100/160). Balanced stays the
+  default and is the suggested setting for an iPad Air (M3). Nothing switches
+  automatically.
+
+**Consequences.**
+- Remote imagery stays browser-fetched (interim, ADR-006 target unchanged). Landsat
+  requests start only at regional zoom.
+- Landsat 2000 is 26 years old and shows scene seams; it is labelled as a historical
+  mosaic.
+- Clouds are deferred: GIBS offers only daily science products, and using one as typical
+  weather would misrepresent it.
+- Terrain is deferred: no ion, and no free global terrain service was verified.
+- The Blue Marble NG and Landsat product pages could not be read from the build
+  environment. The licence rests on the ESDIS policy and the GIBS data-use guidance,
+  noted in the register.
+
+**Addendum: final refinement (2026-12-11).** Founder review found the ocean flat and
+uniformly navy and the Night rim grey.
+- *Ocean.* Blue Marble NG's deep ocean is one constant fill (RGB 2, 5, 20), a mask rather
+  than an observation; its coastal water does carry real colour. That fill is now keyed
+  transparent (`no_data_color #020514`, tolerance 0.05), and a new z1 layer,
+  `nasa-blue-marble-bathymetry` (the former planetary layer, `reference`), shows through
+  only there. It has its own per-mode grade (`ModeStyle.ocean`, applied to
+  `OCEAN_LAYER` in GlobeEngine): Cinematic brightness 0.4 and saturation 0.92, Analytical
+  near-grey, Night almost black. Shelves, ridges and basins read as subtle depth while
+  observed coastal colour (sediment, shallow seas) is untouched. Nothing is generated.
+  Stack: NE II z0, ocean depth z1, Blue Marble NG z2, Landsat WELD z3, night lights z4.
+  *Cost:* the depth layer adds one tile for each planetary Blue Marble tile, so GIBS
+  requests at the default view roughly double (69 → 138, about 1 MB). It is capped at
+  level 6 because it is drawn darkened, and it can be hidden in Layers ("Ocean depth").
+- *Known limit.* Landsat WELD's water is a mosaic of scenes from different dates. Against
+  the lighter ocean its darker shelf-sea scenes (North Sea, Black Sea shelf, Caspian) now
+  show as rectangular patches at continental zoom. They are observed data with source
+  seams, not a rendering fault. A colour key cannot remove them cleanly (the water varies
+  scene by scene) and raising the take-over level to 7 changed nothing at that zoom, so
+  WELD keeps level 6. A land mask for WELD would be the real fix (deferred).
+- *Night rim.* Sky-atmosphere saturation shift -0.08 (was -0.5) and light intensity 7 (was
+  5): a faint blue rim; city lights stay neutral and space black.
+- *Text over imagery.* Tokens `--text-on-imagery` and `--shadow-on-imagery` (a tight dark
+  outline, not a glow) for the wordmark and subtitle; the footer gets a `--footer-scrim`
+  and `--text-2` text.
+- *Inspector and map controls.* The inspector's maximum height subtracts the map-control
+  row (`--map-ctl-h`, 48 px on touch), so the two never overlap; e2e asserts an 8 px gap on
+  desktop and touch landscape.
+- *Missing data.* Neutral grey #939495 at alpha 0.42, against data drawn at 0.85.
+  `palette.test.ts` measures the ramps in CIELAB under simulated protan, deutan and tritan
+  vision (Machado 2009). It confirms monotonic lightness, neighbouring steps ΔE ≥ 8 and no
+  ramp colour near the selection gold. It also records that under protan and deutan the
+  mid sequential steps come within ΔE 4–6 of the grey. For those readers the distinction
+  rests on translucency (the imagery shows through no-data countries), which the test
+  enforces as no-data alpha ≤ half the data opacity.

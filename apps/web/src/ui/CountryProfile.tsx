@@ -5,10 +5,12 @@ import { MAX_COMPARE, useStratum } from "../state/store";
 import { useSeriesList } from "../data/runtime";
 import type { GeoEntity, Observation, Variable } from "../data/types";
 import type { Series } from "../analysis/series";
+import { SERIES_LINE } from "../analysis/scale";
 import { GeopoliticsTab } from "./GeopoliticsTab";
 import { DataClassTag } from "./DataClassTag";
-import { IconClose } from "./icons";
+import { IconClose, IconExtent, IconFrame } from "./icons";
 import { IndicatorBlock } from "./IndicatorBlock";
+import { Facts, Flag, HeroStats, RecentEvents, Silhouette } from "./InspectorParts";
 import { LineChart } from "./charts/LineChart";
 import { TOPICS, entityCoverage, fmt, useIndicatorVariables, valueAt, yearRanges } from "./indicators";
 
@@ -71,19 +73,23 @@ export function CountryProfile({ entity }: { entity: GeoEntity }) {
 
   return (
     <aside className="inspector" aria-label="Inspector">
-      <header>
-        <div>
-          <div className="eyebrow">{entity.kind === "adm0" ? "Country / territory" : entity.kind}</div>
+      <header className="insp-head">
+        <Flag alpha2={entity.identifiers.iso3166_1_alpha2 ?? undefined} />
+        <div className="insp-id">
           <h2>{entity.name}</h2>
-          {entity.names?.formal && entity.names.formal !== entity.name && <div className="sub">{entity.names.formal}</div>}
+          <div className="sub">
+            {entity.kind === "adm0" ? (entity.status && entity.status !== "Sovereign country" ? entity.status : "Country") : entity.kind}
+            {(entity.classification?.subregion ?? entity.classification?.continent) && <> · {entity.classification?.subregion ?? entity.classification?.continent}</>}
+          </div>
+          {entity.names?.formal && entity.names.formal !== entity.name && <div className="formal">{entity.names.formal}</div>}
         </div>
         <button className="icon-btn" onClick={() => setSelected(null)} aria-label="Close inspector" title="Close (Esc)">
           <IconClose />
         </button>
       </header>
       <div className="insp-actions">
-        <button onClick={() => getEngine()?.flyToEntity(entity.id, "focus")}>Frame</button>
-        <button onClick={() => getEngine()?.flyToEntity(entity.id, "extent")}>Full extent</button>
+        <button onClick={() => getEngine()?.flyToEntity(entity.id, "focus")}><IconFrame /> Frame</button>
+        <button onClick={() => getEngine()?.flyToEntity(entity.id, "extent")}><IconExtent /> Full extent</button>
         {entity.kind === "adm0" && (
           <button
             className={inCompare ? "on" : ""}
@@ -130,6 +136,14 @@ function Overview({ entity, observations, variables, series, onTrend }: {
   const key = variables.filter((v) => OVERVIEW_VARS.includes(v.id));
   return (
     <>
+      <section className="ov-top">
+        <HeroStats entityId={entity.id} variables={variables} series={series} />
+        <div className="ov-identity">
+          <Silhouette id={entity.id} />
+          <Facts entity={entity} />
+        </div>
+      </section>
+      {entity.kind === "adm0" && <RecentEvents entity={entity} />}
       {key.length > 0 && (
         <section>
           <h3>Key indicators <span className="h-src">World Bank WDI</span></h3>
@@ -317,7 +331,7 @@ function Trends({ entity, variables, series, variableId, onVariable }: {
         <>
           <LineChart
             years={s.years}
-            series={[{ id: v.id, label: v.short_label, color: "#e76624", values: row }]}
+            series={[{ id: v.id, label: v.short_label, color: SERIES_LINE, values: row }]}
             format={fmt(v, true)}
             cursorYear={year}
             onYear={setYear}

@@ -1,0 +1,210 @@
+/*
+ * STRATUM design tokens (spatial design language, ADR-039; token architecture ADR-034).
+ *
+ * The single source of visual values. Components use these custom properties only; no
+ * raw colours, durations or z-indices appear elsewhere in the stylesheets, except the
+ * few documented in app.css next to the rule that needs them. TypeScript reads motion,
+ * breakpoint and globe colours from src/design/tokens.ts, which mirrors this file.
+ *
+ * Palette: space black and graphite, smoked-glass surfaces, one champagne accent for
+ * selection, focus and the primary action. Champagne is never used for data: event
+ * categories, data classes and status colours are kept away from its hue (ADR-039).
+ * Contrast: text-1 to text-3 meet WCAG AA (≥4.5:1) on glass over the darkest and the
+ * brightest imagery (glass alpha ≥ 0.68); text-4 is for disabled controls only.
+ */
+:root {
+  color-scheme: dark;
+
+  /* ---- base palette ---- */
+  --space: #05080d;            /* behind the globe */
+  --bg: #05080d;
+  --graphite: #10151d;         /* deep graphite: opaque fallbacks, inputs */
+  --graphite-2: #1b222c;       /* elevated graphite: menus, selected rows */
+
+  /* ---- glass (floating surfaces over the globe) ---- */
+  --surface-glass: rgba(22, 24, 28, 0.72);      /* neutral graphite: no blue cast */
+  --surface-glass-elevated: rgba(30, 32, 37, 0.86);
+  --surface-glass-solid: rgba(18, 20, 24, 0.97);   /* reduced transparency / performance */
+  --surface-glass-hover: rgba(255, 255, 255, 0.07);
+  --surface-glass-press: rgba(255, 255, 255, 0.11);
+  --border-glass: rgba(255, 255, 255, 0.11);
+  --border-highlight: rgba(255, 255, 255, 0.2);
+  --glass-blur: 22px;
+  --glass-saturation: 55%;      /* desaturate what shows through: terrain must not tint the panels (3.V.2) */
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+
+  /* surfaces inside glass (legacy names kept: component rules use them) */
+  --surface-1: transparent;
+  --surface-2: rgba(255, 255, 255, 0.045);   /* inputs, segmented tracks, cards */
+  --surface-3: rgba(255, 255, 255, 0.08);    /* hover, pressed */
+  --surface-4: rgba(255, 255, 255, 0.12);    /* selected rows, active chips */
+  --surface-float: var(--surface-glass);
+  --surface-float-solid: var(--surface-glass-solid);
+  --scrim: rgba(3, 5, 8, 0.55);
+
+  /* ---- borders ---- */
+  --border-1: rgba(255, 255, 255, 0.07);   /* hairlines and dividers inside glass */
+  --border-2: rgba(255, 255, 255, 0.12);   /* control outlines, glass edges */
+  --border-3: rgba(255, 255, 255, 0.24);   /* hover, focus ring base */
+
+  /* ---- text ---- */
+  --text-1: #f5f5f7;    /* primary: titles, values */
+  --text-body: #e2e5ea; /* body text in panels */
+  --text-2: #a1a8b3;    /* secondary: labels, subtitles */
+  --text-3: #8a929e;    /* tertiary: captions, metadata */
+  /* text drawn straight on imagery (wordmark, footer), not on glass: brighter, with a tight
+     dark keyline and a soft halo so it holds over desert, snow and cloud (3.V.2) */
+  --text-on-imagery: #d6dae0;
+  --shadow-on-imagery: 0 0 1px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.7), 0 0 14px rgba(0, 0, 0, 0.5);
+  --footer-scrim: rgba(4, 5, 7, 0.74);
+  --text-4: #5b636e;    /* disabled, decorative separators */
+  --text-on-accent: #1a1408;
+
+  /* ---- accent: champagne (selection, focus, primary interaction only) ---- */
+  --accent: #d9b875;
+  --accent-strong: #f0d396;
+  --accent-soft: rgba(217, 184, 117, 0.16);
+  --accent-glass: rgba(217, 184, 117, 0.22);   /* selected capsule over glass */
+  --accent-line: rgba(217, 184, 117, 0.55);
+  --accent-ink: #e7cd95;                        /* accent text on glass (AA) */
+  --teal: #d9b875;              /* legacy alias: the temporal cursor is the accent */
+  --teal-soft: rgba(217, 184, 117, 0.14);
+
+  /* ---- semantic (meaning only; hues kept clear of champagne) ---- */
+  --ok: #6fc49a;
+  --warn: #ec9460;    /* orange: estimates, partial loads, staleness */
+  --err: #f07470;     /* red: failures */
+  --ok-soft: rgba(111, 196, 154, 0.13);
+  --warn-soft: rgba(236, 148, 96, 0.13);
+  --err-soft: rgba(240, 116, 112, 0.13);
+
+  /* ---- data classes (schema: observed, estimated, reference, simulated) ---- */
+  --c-observed: #8ccbe6;
+  --c-estimated: #ec9460;
+  --c-reference: #a7b1bd;
+  --c-simulated: #b99ddc;
+
+  /* ---- evidence status (shape carries the distinction; colour is secondary) ---- */
+  --ev-documented: #eef1f4;
+  --ev-preliminary: #cfd6dd;
+  --ev-reported: #a7b1bd;
+
+  /* ---- typography: the platform's system font (SF on Apple devices; nothing bundled) ---- */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fs-2xs: 11px;   /* axis ticks, tags */
+  --fs-xs: 12px;    /* secondary metadata, notes */
+  --fs-sm: 13px;    /* standard content (dense) */
+  --fs-md: 14px;    /* standard content, inputs */
+  --fs-lg: 15px;    /* emphasised values */
+  --fs-xl: 19px;    /* panel titles */
+  --fs-2xl: 26px;   /* entity titles, hero values */
+  --fs-hero: 28px;  /* primary numerical values */
+  --fs-wordmark: 21px;
+  --lh-tight: 1.2;
+  --lh-body: 1.45;
+  --tracking-eyebrow: 0.06em;
+  --tracking-wordmark: 0.24em;
+
+  /* ---- spacing (4 px grid) ---- */
+  --sp-0: 2px;
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* ---- radii: data marks stay square; controls and glass are rounded ---- */
+  --r-0: 0;
+  --r-1: 7px;      /* tags, small buttons, inputs inside panels */
+  --r-2: 12px;     /* rows, menus, cards */
+  --r-3: 18px;     /* sheets */
+  --r-control: 14px;
+  --r-panel: 24px;
+  --r-pill: 999px;
+
+  /* ---- elevation ---- */
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.32), 0 1px 3px rgba(0, 0, 0, 0.24);
+  --shadow-3: 0 24px 60px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.28);
+  --blur-float: var(--glass-blur);
+
+  /* ---- motion ---- */
+  --dur-instant: 120ms;  /* press feedback */
+  --dur-1: 200ms;        /* toggles, hover, small state */
+  --dur-2: 260ms;        /* segmented controls, tabs, menus, sections */
+  --dur-3: 340ms;        /* panels */
+  --dur-4: 420ms;        /* sheets, workspace changes, loading completion */
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: var(--ease-enter);
+  --ease-in: var(--ease-exit);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.3, 1.18, 0.55, 1);   /* sheet snap: one small settle */
+
+  /* ---- layering ---- */
+  --z-globe: 0;
+  --z-overlay: 10;    /* legends, map controls, timeline */
+  --z-panel: 20;      /* floating panels, rail */
+  --z-sheet: 30;      /* compact sheets */
+  --z-search: 40;     /* top bar and search results stay above panels (defect D1) */
+  --z-tooltip: 50;
+  --z-toast: 60;
+  --z-splash: 70;
+
+  /* ---- layout ---- */
+  --edge: 16px;              /* outer margin of floating chrome */
+  --gap: 12px;               /* gap between floating surfaces */
+  --top-h: 52px;             /* top navigation row */
+  --rail-w: 60px;
+  --left-w: 320px;
+  --right-w: 380px;
+  --timeline-h: 76px;
+  --footer-h: 22px;
+  --ctl: 44px;               /* map control size */
+  --status-h: var(--footer-h);
+  --search-h: 40px;
+  --touch-min: 44px;
+}
+
+/* Touch screens: larger targets and type (Apple HIG minimum 44 pt). */
+@media (pointer: coarse) {
+  :root {
+    --rail-w: 64px;
+    --search-h: 44px;
+    --top-h: 56px;
+  }
+}
+
+@media (min-width: 1500px) {
+  :root { --edge: 24px; --left-w: 336px; --right-w: 400px; }
+}
+@media (max-width: 1280px) {
+  :root { --left-w: 300px; --right-w: 350px; }
+}
+
+/* Reduced transparency (system setting) and the Performance quality: opaque surfaces, no blur. */
+@media (prefers-reduced-transparency: reduce) {
+  :root { --surface-glass: var(--surface-glass-solid); --surface-glass-elevated: var(--surface-glass-solid); }
+}
+:root[data-quality="performance"] {
+  --surface-glass: rgba(19, 21, 25, 0.94);
+  --surface-glass-elevated: var(--surface-glass-solid);
+}
+
+/* Reduced motion: the system preference, or the user's choice in Display (data-motion). */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) {
+    --dur-instant: 0ms; --dur-1: 0ms; --dur-2: 0ms; --dur-3: 0ms; --dur-4: 0ms;
+  }
+}
+:root[data-motion="reduce"] {
+  --dur-instant: 0ms; --dur-1: 0ms; --dur-2: 0ms; --dur-3: 0ms; --dur-4: 0ms;
+}

@@ -88,7 +88,55 @@ Design in ARCHITECTURE.md §9, ADR-025 to ADR-033.
 - GDELT is a snapshot; a scheduled refresh needs the owner's approval.
 - Not started: disputed-boundary variants, regional aggregation.
 
+## Phase 3.V: Visual identity, graphics and experience ✅ (2026-12-10, PR pending review)
+Design in DESIGN.md and ARCHITECTURE.md §10, ADR-034 to ADR-038.
+- [x] Design tokens (colour, type, spacing, radii, elevation, motion, layers); Lucide icons; reduced-motion support
+- [x] Visual modes (Cinematic, Analytical, Night) and graphics quality (Performance, Balanced, High), user-chosen and stored locally
+- [x] Sun lighting with a stated scene time; optional NASA Black Marble 2016 night lights (not live)
+- [x] Camera: adaptive duration, north-up, interruptible by any input, panel-aware framing, instant under reduced motion
+- [x] Shell: nav rail with tooltips, compact sheets with detents, workspaces kept mounted, splash naming what loads
+- [x] Search grouped by countries, chokepoints and ports; ports and chokepoints found without their layers (compact search metadata)
+- [x] Event markers: evidence by shape, precision by fill, category by colour; legend; decluttered clusters
+- [x] Phase 3 corrections 1–9 and defects D1–D4, each with a regression test
+- Tests: see the PR
+
+**Open items:**
+- Owner's device check of the Phase 3.V items in DEPLOYMENT.md (iPad sheets, orientation change, standalone mode, Safari backdrop blur).
+- NASA GIBS (Blue Marble and Black Marble) unreachable from the build environment; night lights unverified in a browser.
+- Countries still live in the Zustand store (ADR-025 amendment); moving them into the registry is a Phase 4 prerequisite.
+
+## Spatial design transformation ✅ (2026-12-10, part of the Phase 3.V PR, pending review)
+Design in DESIGN.md, ARCHITECTURE.md §11 and ADR-039.
+- [x] Glass material, champagne accent and type scale as tokens, with opaque fallbacks
+- [x] Top bar with workspace switcher; contextual tool rail; floating panels aligned to one top line
+- [x] Layers panel with sections, friendly names, switches and details on demand
+- [x] Country inspector: flag, headline figures with dates and classes, silhouette, facts, recent events
+- [x] One bottom timeline for both clocks with Latest; map controls; immersive mode with optional rotation
+- [x] Globe: no country labels, distance-aware borders, gold selection with halo
+- [x] Compact sheets with peek, half and full detents, interactive drag and swipe to dismiss
+
+**Open items:**
+- Owner's device check of DEPLOYMENT.md items 30–35 (glass cost and look in Safari, sheets, map controls).
+- WebKit was not available in the build environment; no Safari behaviour is claimed.
+
+## Phase 3.V.2: Planetary rendering and visual craftsmanship ✅ (2026-12-10, part of the Phase 3.V PR, pending review)
+Design in ADR-040, ARCHITECTURE.md §12, DESIGN.md and DATA_SOURCES.md.
+- [x] Rendering audit (imagery, lighting, sky, atmosphere, quality); GIBS block traced to the build environment's network policy
+- [x] Progressive imagery: bundled Natural Earth II → Blue Marble NG → Landsat WELD 2000 at regional zoom
+- [x] Presentation key light with an explicit Solar-time option; sparse real starfield; no sun disc; thinner rim
+- [x] Neutral night lights; optional zoom-aware country names; larger planetary framing
+- [x] Perceptual choropleth ramps; neutral glass; timeline hidden without dated data; quieter status line
+- [x] Markers: champagne selection halo, dark keyline under hollow (imprecise) markers
+- [x] Final refinement (2026-12-11): ocean depth beneath Blue Marble NG's flat ocean fill; faint blue Night rim; text-on-imagery contrast; inspector never overlaps map controls; measured palette and translucent no-data
+
+**Deferred (with reasons in ADR-040):** static cloud layer (no legitimate static composite in GIBS),
+terrain (no ion; no free global terrain service verified), a land mask for Landsat WELD (its multi-date
+water scenes show rectangular seams on shelf seas).
+
+**Open items:** owner's device check of DEPLOYMENT.md items 36–45.
+
 ## Phase 4: Economic Engine
+- Prerequisite: country entities move from the Zustand store into the entity registry (ADR-025 amendment)
 - Bilateral trade flows (relationships, time-bounded), network renderer (arcs), concentration metrics
 - Supply-chain graph prototypes (NetworkX), with documented methodology
 

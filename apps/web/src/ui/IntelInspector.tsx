@@ -8,6 +8,7 @@ import { useStratum, type SelectedIntel } from "../state/store";
 import { DataClassTag } from "./DataClassTag";
 import { IconClose } from "./icons";
 import { openIntel } from "./intel/IntelFeed";
+import { SnapshotAge } from "./intel/SnapshotAge";
 
 const ROLE_LABEL: Record<string, string> = {
   location_country: "Location (country)",
@@ -163,6 +164,13 @@ export function IntelInspector({ selected }: { selected: SelectedIntel }) {
               ))}
             </ul>
           ) : <p className="note">The provider lists no sources for this record.</p>}
+          {e.evidence_status === "reported" && (
+            <p className="caveat" data-testid="corroboration-caveat">
+              <b>Source counts are not corroboration.</b> The provider counts the articles that mention this event. Many
+              articles repeat one wire report or one another, so a higher count does not mean independent confirmation,
+              and the event itself has not been verified.
+            </p>
+          )}
         </section>
         {e.dedup && (
           <section>
@@ -212,7 +220,15 @@ export function IntelInspector({ selected }: { selected: SelectedIntel }) {
                   {license?.verification?.status === "unverified" && <span className="unverified"> (unverified)</span>}
                 </td>
               </tr>
-              {manifest?.provenance?.retrieved_at && <tr><th>Snapshot retrieved</th><td className="mono">{formatDateTime(manifest.provenance.retrieved_at)}</td></tr>}
+              {manifest?.provenance?.retrieved_at && (
+                <tr>
+                  <th>Snapshot retrieved</th>
+                  <td>
+                    <span className="mono">{formatDateTime(manifest.provenance.retrieved_at)}</span>
+                    <SnapshotAge iso={manifest.provenance.retrieved_at} staleAfterDays={layerId.startsWith("gdelt") ? 7 : 45} />
+                  </td>
+                </tr>
+              )}
               <tr><th>Layer</th><td className="mono">{layerId}</td></tr>
             </tbody>
           </table>

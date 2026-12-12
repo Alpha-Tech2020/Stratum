@@ -39,10 +39,18 @@ test("touch: tap selects a country, no hover state, tapped coordinates shown", a
     expect(sb.y).toBeGreaterThan(box.y + box.height * 0.4);
   } else {
     expect(s.compact).toBe(false);
-    // docked to the right in landscape: the globe narrows and the inspector sits beside it
+    // landscape (ADR-039): the globe stays full-bleed and the inspector floats at the right
+    // edge; framing accounts for it through the right inset instead of a narrower canvas
     const after = (await page.getByTestId("globe").boundingBox())!;
-    expect(after.width).toBeLessThan(box.width);
-    expect(sb.x).toBeGreaterThanOrEqual(after.x + after.width - 1);
+    expect(after.width).toBe(box.width);
+    expect(sb.x + sb.width).toBeGreaterThan(after.x + after.width - 40);
+    expect(sb.x).toBeGreaterThan(after.x + after.width / 2);
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __stratum: { engine: { insets: { right: number } } } }).__stratum.engine.insets.right))
+      .toBeGreaterThan(sb.width * 0.8);
+    // the inspector ends above the (touch-sized) map controls, never over them
+    const mc = (await page.locator(".map-controls").boundingBox())!;
+    expect(mc.y - (sb.y + sb.height)).toBeGreaterThanOrEqual(8);
   }
   await page.waitForTimeout(800);
   await page.screenshot({ path: `e2e/.results/${info.project.name}-selected.png` });
@@ -65,6 +73,7 @@ test("touch: catalogue panel, layer toggle and opacity by tap", async ({ page },
   expect((await st(page)).layers["ne-admin0-countries"].visible).toBe(false);
   await row.locator(".check").tap();
   expect((await st(page)).layers["ne-admin0-countries"].visible).toBe(true);
+  await row.getByRole("button", { name: /details/ }).tap();
   await row.getByRole("slider").fill("40");
   expect((await st(page)).layers["ne-admin0-countries"].opacity).toBeCloseTo(0.4);
   await page.screenshot({ path: `e2e/.results/${info.project.name}-layers.png` });
@@ -166,9 +175,9 @@ test("touch: intelligence feed, event inspector and geopolitics tab by tap", asy
   const panel = page.getByTestId("intel-panel");
   await panel.locator('[data-layer-id="ucdp-candidate-events"] input').tap();
   await expect.poll(async () => (await S()).status).toBe("ready");
-  // controls are touch-sized
+  // controls are touch-sized (in the panel in portrait, in the timeline in landscape)
   for (const name of ["Previous window", "Latest"]) {
-    const b = (await panel.getByRole("button", { name }).boundingBox())!;
+    const b = (await page.getByRole("button", { name, exact: true }).boundingBox())!;
     expect(b.height).toBeGreaterThanOrEqual(30);
   }
   const row = page.locator(".feed-row").first();

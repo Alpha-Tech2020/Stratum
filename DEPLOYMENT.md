@@ -118,14 +118,19 @@ Every later `git push` to `main` redeploys automatically.
   tapped coordinates. Double-tap a country to fly to it, or use **Frame** in the
   inspector.
 - **Search:** tap the search field, type, then tap a result.
-- **Layers, analysis, catalogue, and sources & licences:** use the rail buttons on the left.
+- **Workspaces:** **Explore**, **Intelligence**, **Analysis** and **Investigate** are in
+  the bar at the top. **Layers**, **Catalogue** and **Sources and licences** are tools
+  in the rail on the left; the gear at the top right opens **Display**.
+- **Map controls** (lower right): compass (tap to face north), zoom in and out,
+  planetary view, and immersive mode (hides the interface; tap again or press Escape
+  to return).
 - **Indicators:** in **Analysis**, choose an indicator to colour the countries; step
   years with the legend arrows or the timeline, or press **Play**.
 - **Country profile and comparison:** tap a country, switch tabs, tap **Compare** on
   two to four countries, then **Comparison**.
-- **Portrait:** the catalogue slides over the globe and the inspector is a bottom
-  sheet. Selecting a country closes the catalogue.
-- **Landscape:** panels dock beside the globe.
+- **Portrait:** panels and the inspector are bottom sheets. Drag the handle to resize
+  (small, half, full), drag down from the smallest size to close.
+- **Landscape:** panels float beside the globe.
 - **Trackpad or mouse** (Magic Keyboard): hover highlighting works as on desktop.
 
 ## Troubleshooting
@@ -172,6 +177,13 @@ Every later `git push` to `main` redeploys automatically.
   The report did not list its other checks or map them to the numbered checklist
   below, so no other item is recorded here as individually confirmed. Send the full
   list to record each one.
+
+  *Discrepancy, recorded rather than resolved (Phase 3 correction 8):* when the report
+  was made, the checklist had **12** numbered items (1–7 from Phase 1, 8–12 from Phase
+  2), so "14 checks" cannot be one result per item. The two extra checks may be
+  sub-steps (for example portrait and landscape counted separately) or checks outside
+  the list. Until the owner sends the list, only the four named checks above and the
+  seven Phase 1 checks count as device-verified; items 7, 9 and 11 stay unconfirmed.
 - **Verified in the build environment:**
   - Production build, unit tests and all browser tests pass, with browser tests on
     Playwright's default headless Chromium shell (the same browser as CI): desktop, and
@@ -192,8 +204,9 @@ Every later `git push` to `main` redeploys automatically.
   The checklist below records what to confirm; report results to update this section.
 
 ### First-launch checklist on iPad
-1. The status bar shows **6 layers** with no red, or **1 unavailable** if Blue Marble
-   failed, and **Static mode**.
+1. The status bar shows **Static mode** and the layer count (16 layers since Phase
+   3.V) with no red, or **2 unavailable** if NASA GIBS (Blue Marble, Black Marble)
+   cannot be reached.
 2. The globe rotates with one finger, zooms with pinch, and tilts with two fingers.
 3. Tapping a country highlights it and opens the inspector.
 4. Searching `japan` flies to Japan.
@@ -204,8 +217,8 @@ Every later `git push` to `main` redeploys automatically.
    the clock or battery indicator.
 
 Phase 2 additions (items 8, 10 and 12 confirmed on the owner's iPad Air M3, 2026-12-09;
-items 9 and 11 are covered by the owner's "14 checks, all passed" report but were not
-named individually):
+items 9 and 11 may be among the owner's "14 checks, all passed" but were not named, so
+they are not recorded as confirmed; see the discrepancy note above):
 
 8. **Analysis** → *GDP per capita*: countries are coloured, the legend shows the year
    and coverage; **‹ / ›** and the timeline change the year; **Play** steps smoothly.
@@ -242,3 +255,79 @@ which does not prove Safari behaviour):
 
 Still unconfirmed on a device from earlier phases: Home Screen (standalone) mode, two-finger
 tilt, double-tap framing and recovery from a lost graphics context.
+
+Phase 3.V additions (not yet checked on a device; Chromium emulation of an iPad Air
+11″ passes, which does not prove Safari or WebKit behaviour):
+
+21. Portrait: open **Analysis** or **Intelligence** from the top bar. It opens as a sheet
+    from the bottom; the search field stays visible and usable above it. Drag the
+    grabber up and down (or tap it): the sheet switches between half and full height.
+22. Portrait, event sheet open: the imagery credits sit in their own row above the
+    status bar and cover no part of the sheet.
+23. **Display** (gear icon, top right): switch **Cinematic**, **Analytical** and **Night**.
+    The globe's look changes; shown layers, the selection and the time cursors do not.
+    In Night mode (or Cinematic with *Show on the night side* ticked) city lights
+    appear if NASA GIBS loads.
+24. **Display** → Graphics **Performance / Balanced / High**: the image sharpness
+    changes; the app stays responsive. Report whether High is smooth on the iPad.
+25. Search `rotterdam` with every layer off: a **Ports** group appears; tapping it
+    turns on Ports and opens the port sheet with an **inferred** country tag.
+26. Tap a search result, then touch the globe while the camera is moving: the
+    movement stops at once and the globe follows your finger.
+27. With **Reduce Motion** on in iPadOS Settings (Accessibility → Motion), panels
+    appear without sliding and the camera jumps instead of flying.
+28. Rotate the iPad with a sheet open: the sheet becomes a docked panel (and back),
+    keeping the selection, the feed position and the workspace's filters.
+29. Home Screen app: the search field, rail and status bar clear the clock, camera and
+    home indicator in both orientations; the sheets' blur renders (Safari supports
+    backdrop blur; the build environment could not test it).
+
+Spatial design additions (ADR-039; not yet checked on a device; only Chromium emulation
+was run, so Safari, WebKit and the real GPU cost of backdrop blur are unconfirmed):
+
+30. The panels, rail, top bar and timeline look like frosted dark glass over the globe
+    (the globe shows through, blurred). In **Display → Performance** they turn opaque.
+    Report whether scrolling a panel over the globe stays smooth in **Balanced**.
+31. Tap **Explore / Intelligence / Analysis / Investigate**: the gold capsule slides to
+    the chosen workspace and the matching panel opens.
+32. Portrait: drag a sheet's handle slowly: the sheet follows your finger; release near
+    the small, half or full size and it settles there. Drag down from the small size:
+    it closes. Content inside scrolls without moving the sheet.
+33. Map controls: the compass turns as you twist the globe with two fingers and taps
+    back to north; **+ / −** zoom; the expand button hides everything except the map
+    controls and credits; the rotate button (shown only then) spins the globe slowly
+    and stops as soon as you touch it.
+34. Tap a country: a thin gold border with a soft halo, no name on the globe; the
+    inspector shows the flag, three headline figures with years, and a gold outline of
+    the country.
+35. Magic Keyboard: **⌘K** focuses search; **F** toggles immersive mode; **Escape**
+    leaves it.
+
+Planetary rendering additions (Phase 3.V.2, ADR-040; checked only in headless Chromium
+with SwiftShader, which says nothing about GPU cost or Safari colour):
+
+36. Planetary view: the globe fills most of the screen, in natural colour (Blue Marble
+    NG) with dark oceans showing faint depth, a thin pale rim and a few stars; no sun disc. The visible side
+    is in daylight in **Cinematic**.
+37. Zoom towards a region (below roughly 1,000 km): field patterns and rivers sharpen as
+    the Landsat 2000 mosaic takes over on land; the sea keeps Blue Marble. Report any
+    checkerboard, blank tiles or harsh seams, and whether Layers lists *Landsat mosaic*
+    as *Shown*.
+38. **Display → Lighting**: *Key light* keeps the near side lit wherever you look;
+    *Solar time* shows the real terminator for the stated time.
+39. **Display → Country names**: names appear (larger countries first) and disappear
+    when turned off; nothing else changes.
+40. **Night** mode: city lights look pale white, not gold, and event markers stay
+    distinguishable over them.
+41. With no indicator or event layer shown there is no timeline, and the map controls sit
+    near the bottom; showing *GDP per capita* brings the timeline back.
+42. Glass panels over green or desert terrain stay neutral grey (no colour tint).
+43. Battery and heat over ten minutes of panning in **Balanced** (the suggested default
+    for this iPad) compared with **High**.
+44. Final refinement: open ocean shows faint depth structure (shelves, Mid-Atlantic ridge)
+    rather than flat navy, with no bright blue; coastal water keeps its colour. Report
+    whether Landsat's rectangular water patches on shelf seas (North Sea, Black Sea
+    shelf) are distracting at continental zoom.
+45. **Night**: a faint blue rim on the limb; the wordmark, subtitle and footer text stay
+    legible over bright desert and ice.
+

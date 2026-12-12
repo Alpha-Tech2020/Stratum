@@ -7,8 +7,20 @@
       "manifest": "catalog/layers/natural-earth-ii.manifest.json"
     },
     {
+      "id": "nasa-blue-marble-bathymetry",
+      "manifest": "catalog/layers/nasa-blue-marble-bathymetry.manifest.json"
+    },
+    {
       "id": "nasa-blue-marble",
       "manifest": "catalog/layers/nasa-blue-marble.manifest.json"
+    },
+    {
+      "id": "landsat-weld-2000",
+      "manifest": "catalog/layers/landsat-weld-2000.manifest.json"
+    },
+    {
+      "id": "nasa-black-marble",
+      "manifest": "catalog/layers/nasa-black-marble.manifest.json"
     },
     {
       "id": "ne-admin0-countries",

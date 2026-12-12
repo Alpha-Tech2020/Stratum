@@ -380,3 +380,100 @@ is hash-pinned. Validation was made fast enough to check every record on every b
 - No disputed-boundary variants, maritime zones or trade networks (later phases or backlog).
 - Entities from the country layer still live in the Zustand store; the registry holds
   the new kinds only.
+
+## 10. Phase 3.V: visual identity and experience *(implemented, 2026-12-10)*
+See DESIGN.md for the design language and ADR-034 to ADR-038 for the decisions.
+
+### 10.1 Presentation pipeline
+`design/preferences.ts` stores the visual mode, graphics quality and motion preference
+(localStorage `stratum.display.v1`); the store exposes them and `GlobeEngine` subscribes.
+`applyPresentation()` reads `MODES[mode]` and `QUALITY[quality]` from
+`globe/presentation.ts` and sets imagery grading (`RasterLayerRenderer.setGrade`),
+lighting and fade distances, atmosphere, fog, sky box, sun, resolution scale, FXAA/MSAA
+and screen-space error, then restyles polygon layers (`EntityPolygonLayerRenderer.setStyle`:
+borders; country labels were removed in ADR-039). Layer visibility, selection and both time
+cursors are not touched. The night-lights layer (`NIGHT_LAYER`) is a normal raster layer
+whose visibility the mode sets.
+
+### 10.2 Camera
+`globe/camera.ts` is pure where it can be: `insetBBox`, `offsetCentre` and
+`adaptiveDuration` are unit-tested. `GlobeEngine.flight()` tags each flight with a
+sequence number so only the latest flight's completion clears `cameraFlying`;
+`onUserInput` (pointerdown, wheel, touchstart on the canvas) cancels a running flight and
+marks the view as user-owned, after which inset changes no longer re-frame it.
+`ui/useGlobeInsets.ts` measures floating UI with ResizeObserver/MutationObserver and calls
+`setInsets`.
+
+### 10.3 Shell
+*Superseded in part by §11.* `App.tsx` renders the stage (globe) full-bleed and floats
+the top bar, rail, workspace host (`aside.left`), inspector host (`.insp-host`), legends,
+map controls, timeline, splash and footer over it.
+`usePresence` keeps a panel mounted while it animates out. Workspaces with working state
+stay mounted while hidden. In compact layouts both hosts become bottom sheets with
+`data-detent` half/full and a `SheetGrabber`.
+
+### 10.4 Event markers
+`IntelEventLayerRenderer` draws everything with one `BillboardCollection`; images come from
+`layers/markerImages.ts` (canvas, cached, drawn at 2×) using the shapes in
+`intel/markers.ts`. Clusters are decluttered after gridding; the selected event is drawn
+outside clusters.
+
+### 10.5 Search
+`SearchBox` merges the store's country index with `search/assetIndex.ts`, which loads
+each manifest's `encoding.search_path` once on first focus.
+
+
+## 11. Spatial design language *(implemented, 2026-12-10)*
+See DESIGN.md and ADR-039.
+- **Store.** `workspace` (`explore | intel | analysis | investigate`) is derived from and
+  kept in step with `leftPanel` (`setWorkspace`, `setLeftPanel`); `immersive`,
+  `autoRotate` and `cameraHeading` are presentation state. `quality` is mirrored to
+  `<html data-quality>` so CSS can drop backdrop blur in Performance mode.
+- **Components.** `ui/TopBar.tsx` (wordmark, `WorkspaceSwitcher` with a measured sliding
+  capsule, search, Display), `ui/NavRail.tsx` (contextual tools), `ui/MapControls.tsx`
+  (compass from `cameraHeading`, `GlobeEngine.zoomBy`, `resetNorth`, `home`, immersive and
+  rotation toggles), `ui/Timeline.tsx` (annual and event modes; tick labels thinned to
+  the measured axis width), `ui/InspectorParts.tsx` (flag, headline figures, silhouette,
+  facts, recent events), `ui/layerCopy.ts` (friendly names, subtitles, icons, sections).
+- **Engine.** `EntityPolygonLayerRenderer` keeps outer rings per entity
+  (`outline(id)`, used for the silhouette), draws the selection halo as a wider ground
+  polyline, and scales border opacity by camera height (`setCameraHeight`, called when
+  the camera settles). Rotation is a `requestAnimationFrame` loop that any user input or
+  leaving immersive mode stops.
+- **Insets.** `useGlobeInsets` measures the top bar, timeline, rail and panels (sheets in
+  compact layout) and ignores hidden, exiting and immersive-hidden surfaces.
+
+## 12. Planetary rendering *(implemented, 2026-12-10)*
+See ADR-040, DESIGN.md (Globe) and DATA_SOURCES.md (Imagery stack).
+- **Imagery stack.** Five raster manifests, ordered by `display.z_index`:
+  - z0 `natural-earth-ii`, bundled;
+  - z1 `nasa-blue-marble-bathymetry`, GIBS shaded bathymetry (ocean depth), graded with
+    the mode's `ocean` grade (`OCEAN_LAYER` in GlobeEngine) instead of `imagery`;
+  - z2 `nasa-blue-marble`, GIBS Blue Marble NG, its flat deep-ocean fill keyed transparent
+    so z1 shows only there;
+  - z3 `landsat-weld-2000`, GIBS Landsat WELD;
+  - z4 `nasa-black-marble`, night lights.
+
+  `encoding.imagery` (schema) carries `min_display_level` and `no_data_color`/`tolerance`.
+  `rasterLayerOptions()` maps them to Cesium's `minimumTerrainLevel` and `colorToAlpha`,
+  so a regional layer requests no tiles until the camera is close and leaves ocean to the
+  layer below. A regional layer reports *ready* when attached; tile failures still
+  report degraded or error.
+- **Lighting.** `GlobeEngine` holds two lights:
+  - a `SunLight` at `sunTime`, used for Sunlight "solar";
+  - a camera-following `DirectionalLight`, used for "presentation". `preRender`
+    re-aims it each rendered frame from `presentationLightDirection()`.
+
+  `applyPresentation()` selects `scene.light` and sets
+  `dynamicAtmosphereLightingFromSun` to match. No `Sun` primitive is created.
+- **Sky.** `SkyBox` faces from `public/sky/` (`scripts/derive-starfield.py`);
+  `skyAtmosphere.atmosphereLightIntensity` comes from the mode table.
+- **Preferences.** `DisplayPrefs` gains `sunlight` and `countryLabels`, persisted with
+  the others and validated on load. Changing either re-runs `applyPresentation()` only.
+- **Country names.** `EntityPolygonLayerRenderer.setLabels(on)` builds a
+  `LabelCollection` on first use, from label points kept at attach time. Size tiers come
+  from `labelTier()`, and labels are released in `destroy()`.
+- **Quality.** `QualityStyle.tileCacheSize` bounds `globe.tileCacheSize` (60/100/160).
+- **Timeline.** `ui/Timeline.tsx` renders `hidden` when nothing is dated; CSS sets
+  `--timeline-h: 0` through `.app:has(.timeline[hidden])`, so the dock, legends and map
+  controls close the gap.

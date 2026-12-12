@@ -75,7 +75,7 @@ def test_committed_catalogue_passes_every_check():
     report = check_catalog(data_dir())
     assert report.problems == []
     assert report.stats["entities"] == 242 + 1081 + 8          # countries, ports, chokepoints
-    assert report.stats["artefacts_verified"] == 264
+    assert report.stats["artefacts_verified"] == 266  # incl. the two infrastructure search indexes
     assert report.stats["intel_events"] > 70_000
     assert report.stats["relationships"] > 300_000
     assert report.stats["registry_entities"] > 3_000
@@ -509,3 +509,31 @@ def test_crosswalk_code_both_mapped_and_unmatched_detected(root):
     write(root, path, doc)
     rehash_layer(root, REGISTRY_MANIFEST)
     assert_problems(root, (path, code), ("adm0:ne:ZZZ",))
+
+
+def test_search_index_must_repeat_entity_fields_only(root):
+    """Synthetic fixture: a search row whose name differs from its entity is reported."""
+    rel = "processed/eia-oil-chokepoints/search.json"
+    idx = read(root, rel)
+    idx["rows"][0][1] = "Invented name"
+    write(root, rel, idx)
+    m = read(root, "catalog/layers/eia-oil-chokepoints.manifest.json")
+    for art in m["provenance"]["artefacts"]:
+        p = root / art["path"]
+        art["sha256"], art["bytes"] = sha256_file(p), p.stat().st_size
+    write(root, "catalog/layers/eia-oil-chokepoints.manifest.json", m)
+    assert_problem(root, "search.json", "does not match its entity")
+
+
+def test_suez_sumed_row_does_not_claim_the_canal_identifier():
+    """The combined EIA row (canal + pipeline) must not assert identity with Wikidata Q899."""
+    ents = json.loads((data_dir() / "processed/eia-oil-chokepoints/entities.json").read_text(encoding="utf-8"))["entities"]
+    suez = next(e for e in ents if e["id"] == "infrastructure:eia:suez-canal-sumed")
+    assert "wikidata" not in suez["identifiers"]
+    assert [c["name"] for c in suez["attributes"]["components"]] == ["Suez Canal", "SUMED pipeline"]
+
+
+def test_port_countries_are_marked_inferred():
+    ents = json.loads((data_dir() / "processed/ne-ports/entities.json").read_text(encoding="utf-8"))["entities"]
+    assert all(e["attributes"]["country_inferred"] is True for e in ents)
+    assert all(e["attributes"]["country_method"] for e in ents)

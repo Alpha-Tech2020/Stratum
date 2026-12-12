@@ -23,7 +23,7 @@ describe("StaticDataClient against the committed catalogue", () => {
   it("loads and validates the catalogue", async () => {
     const cat = await client.loadCatalog();
     expect(cat.manifests.map((m) => m.id).sort()).toEqual([
-      "eia-oil-chokepoints", "gdelt-events-7d", "nasa-blue-marble", "natural-earth-ii", "ne-admin0-countries", "ne-ports",
+      "eia-oil-chokepoints", "gdelt-events-7d", "landsat-weld-2000", "nasa-black-marble", "nasa-blue-marble", "nasa-blue-marble-bathymetry", "natural-earth-ii", "ne-admin0-countries", "ne-ports",
       "stratum-entity-registry", "ucdp-candidate-events", "ucdp-ged-counts", "ucdp-ged-events", "unga-vote-agreement",
       "usgs-earthquakes-live", "usgs-earthquakes-m6", "wdi-indicators", "wikidata-igo-membership",
     ]);
@@ -133,5 +133,35 @@ describe("Phase 3 partitions against the committed catalogue", () => {
     const m = await manifest("gdelt-events-7d");
     const other = await manifest("ucdp-ged-events");
     await expect(client.loadIntelEvents(other, { ...m.encoding.partitions![0]!, role: "intel-events" })).rejects.toThrow(/does not belong/);
+  });
+});
+
+describe("Phase 3.V: attribution and asset search over the committed catalogue", () => {
+  const client = new StaticDataClient("/data", fsFetch);
+
+  it("gives every layer an attribution, a registered source and a registered licence (correction 1)", async () => {
+    const cat = await client.loadCatalog();
+    for (const m of cat.manifests) {
+      expect(m.attribution.trim(), m.id).not.toBe("");
+      for (const s of m.source_ids) expect(cat.sources.some((x) => x.id === s), `${m.id} source ${s}`).toBe(true);
+      for (const l of m.license_ids) expect(cat.licenses.some((x) => x.id === l), `${m.id} licence ${l}`).toBe(true);
+    }
+    const { attributions } = await import("../ui/SourcesPanel");
+    const listed = attributions(cat.manifests).flatMap(([, layers]) => layers);
+    expect(listed.sort()).toEqual(cat.manifests.map((m) => m.title).sort());
+  });
+
+  it("finds ports and chokepoints without their layers being loaded (search metadata)", async () => {
+    const { loadAssetIndex, resetAssetIndex } = await import("../search/assetIndex");
+    resetAssetIndex();
+    const cat = await client.loadCatalog();
+    const { index, layerOf } = await loadAssetIndex(cat, client);
+    const suez = index.search("suez", 5).map((h) => h.entity);
+    expect(suez[0]?.id).toBe("infrastructure:eia:suez-canal-sumed");
+    expect(layerOf.get(suez[0]!.id)).toBe("eia-oil-chokepoints");
+    const rotterdam = index.search("rotterdam", 3)[0]?.entity;
+    expect(rotterdam?.attributes?.category).toBe("port");
+    expect(layerOf.get(rotterdam!.id)).toBe("ne-ports");
+    expect(rotterdam?.parent_ids).toEqual(["adm0:ne:NLD"]);
   });
 });

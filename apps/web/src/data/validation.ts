@@ -13,6 +13,7 @@ import layerManifest from "@schema/layer-manifest.schema.json";
 import licenses from "@schema/licenses.schema.json";
 import observation from "@schema/observation.schema.json";
 import relationship from "@schema/relationship.schema.json";
+import searchIndex from "@schema/search-index.schema.json";
 import series from "@schema/series.schema.json";
 import simulationOutput from "@schema/simulation-output.schema.json";
 import sources from "@schema/sources.schema.json";
@@ -22,7 +23,7 @@ const ajv = new Ajv2020({ allErrors: true, strict: false });
 addFormats(ajv);
 for (const s of [
   common, catalogIndex, entity, event, eventsPartition, layerManifest, licenses, observation, relationship, series, simulationOutput, sources,
-  variables, columnarPartition, entityRegistryPartition, eventCounts, intelEvent,
+  variables, columnarPartition, entityRegistryPartition, eventCounts, intelEvent, searchIndex,
 ]) {
   ajv.addSchema(s as object);
 }
@@ -31,7 +32,7 @@ const BASE = "https://stratum.local/schema/";
 export type SchemaName =
   | "catalog-index" | "layer-manifest" | "licenses" | "sources" | "variables" | "entity" | "observation" | "event"
   | "events-partition" | "series" | "relationship" | "simulation-output"
-  | "columnar-partition" | "entity-registry-partition" | "event-counts" | "intel-event";
+  | "columnar-partition" | "entity-registry-partition" | "event-counts" | "intel-event" | "search-index";
 
 export class SchemaError extends Error {
   constructor(public readonly schema: SchemaName, public readonly where: string, public readonly details: string[]) {

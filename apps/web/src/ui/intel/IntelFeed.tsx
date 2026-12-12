@@ -6,6 +6,8 @@ import { formatOccurred } from "../../intel/time";
 import { useActiveIntelLayers, useIntelResults, type IntelRow } from "../../intel/useIntelEngine";
 import { intelStore } from "../../data/runtime";
 import { useStratum } from "../../state/store";
+import { EVIDENCE_SHAPE, SHAPE_PATH } from "../../intel/markers";
+import type { EvidenceStatus } from "../../data/types";
 
 const ROW = 62; // px; fixed so the list can be virtualised
 const OVERSCAN = 6;
@@ -82,6 +84,7 @@ export function IntelFeed() {
         <span className="mono">{rows.length.toLocaleString("en-GB")}</span> records
         {inWindow.length !== rows.length && <> of <span className="mono">{inWindow.length.toLocaleString("en-GB")}</span> in window</>}
         {loading && <span className="st-loading"> · loading</span>}
+        <EvidenceBreakdown rows={rows} />
         {failed > 0 && <span className="st-error"> · {failed} partition{failed === 1 ? "" : "s"} unavailable</span>}
       </div>
       <div className="intel-feed" ref={ref} onScroll={(e) => setView({ top: e.currentTarget.scrollTop, height: e.currentTarget.clientHeight })}
@@ -104,13 +107,41 @@ export function IntelFeed() {
                     <span className="mono">{formatOccurred(e.occurred)}</span> · {where}
                     {e.location.precision === "country" || e.location.precision === "unknown" ? ` (${PRECISION_LABEL[e.location.precision].toLowerCase()})` : ""}
                   </span>
-                  <span className="feed-meta">{EVIDENCE_LABEL[e.evidence_status]} · {sourceName(r.layerId)}</span>
+                  <span className="feed-meta"><EvidenceGlyph status={e.evidence_status} />{EVIDENCE_LABEL[e.evidence_status]} · {sourceName(r.layerId)}</span>
                 </button>
               );
             })}
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Small evidence-status shape, the same vocabulary as the globe markers (ADR-036). */
+export function EvidenceGlyph({ status }: { status: EvidenceStatus }) {
+  return (
+    <svg className="ev-shape" width="10" height="10" viewBox="0 0 24 24" aria-hidden>
+      <path d={SHAPE_PATH[EVIDENCE_SHAPE[status]]} fill="currentColor" />
+    </svg>
+  );
+}
+
+/**
+ * Phase 3 correction 3: a combined count mixes records of different evidence status
+ * (documented, preliminary, reported) from different datasets. The split is shown, and
+ * the total is described as a count of records, not of incidents.
+ */
+function EvidenceBreakdown({ rows }: { rows: { event: { evidence_status: EvidenceStatus } }[] }) {
+  const n = new Map<EvidenceStatus, number>();
+  for (const r of rows) n.set(r.event.evidence_status, (n.get(r.event.evidence_status) ?? 0) + 1);
+  if (n.size < 2) return null;
+  return (
+    <div className="feed-breakdown" data-testid="evidence-breakdown">
+      {[...n].map(([k, v]) => (
+        <span key={k}><EvidenceGlyph status={k} /><span className="mono">{v.toLocaleString("en-GB")}</span> {EVIDENCE_LABEL[k].toLowerCase()}</span>
+      ))}
+      <span className="dim">Records of different evidence status from separate datasets; one incident can appear in several, so the total is not a count of incidents.</span>
     </div>
   );
 }

@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "id": "landsat-weld-2000",
+  "title": "Landsat WELD surface reflectance mosaic (2000)",
+  "description": "Annual true-colour mosaic of Landsat 7 surface reflectance for 2000 (Web-Enabled Landsat Data, v3.1), streamed from NASA GIBS (Web Mercator, up to zoom 12, about 40 m per pixel). Land only: it is drawn at regional zoom, over Blue Marble, and open-ocean gaps stay transparent. A historical mosaic, not current conditions; scene seams and gaps are part of the source.",
+  "category": "imagery",
+  "data_class": "observed",
+  "representation": {
+    "type": "raster"
+  },
+  "encoding": {
+    "format": "xyz",
+    "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual/default/2000-12-01/GoogleMapsCompatible_Level12/{z}/{y}/{x}.jpg",
+    "tiling": {
+      "scheme": "webmercator",
+      "min_level": 0,
+      "max_level": 12,
+      "tile_size": 256,
+      "file_extension": "jpg"
+    },
+    "imagery": {
+      "min_display_level": 6,
+      "no_data_color": "#000000",
+      "no_data_tolerance": 0.03
+    }
+  },
+  "access": {
+    "mode": "remote_client",
+    "notes": "Tiles are requested directly by the browser from NASA GIBS (CORS-enabled), only once the camera is at regional zoom. If tiles fail, the layer reports an error and Blue Marble and the bundled Natural Earth II remain."
+  },
+  "source_ids": [
+    "nasa-gibs-landsat-weld"
+  ],
+  "license_ids": [
+    "nasa-esdis-open-data"
+  ],
+  "temporal": {
+    "type": "snapshot",
+    "reference_date": "2000-12-01",
+    "notes": "GIBS date key for the 2000 annual composite (observations from calendar year 2000). Not updated by STRATUM and not current."
+  },
+  "display": {
+    "default_visible": true,
+    "default_opacity": 1,
+    "z_index": 3
+  },
+  "attribution": "Regional imagery: NASA GIBS / Landsat WELD 2000"
+}

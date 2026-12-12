@@ -86,7 +86,17 @@ point `PLAYWRIGHT_CHROME_PATH` at a full Chrome to make tests pass.
   talks to it through the Zustand store and `getEngine()`.
 - `requestRenderMode` is on, so call `scene.requestRender()` after changing anything
   visual.
-- UI: dark, restrained, square corners, no gradients, glows or decorative animation.
-  Dense but legible. Use monospace for identifiers and numbers.
+- UI: dark, restrained, spatial (ADR-039): smoked-glass surfaces float over a full-bleed
+  globe, with an opaque fallback; no gradients, shimmer or decorative animation, and the
+  only glow is the narrow halo under a selected country. Champagne gold is reserved for
+  selection, focus and the primary action, never for data. Take every colour,
+  size, radius, duration and z-index from `styles/tokens.css` (ADR-034): data surfaces stay
+  square, controls and floating surfaces use the radius tokens. Motion is functional only
+  (transform/opacity, token durations) and must respect reduced motion. Icons come from
+  `ui/icons.tsx` (Lucide). Dense but legible; monospace and tabular figures for
+  identifiers and numbers.
+- Visual modes and graphics quality are presentation only (ADR-035): they never change
+  layers, selection or time. Never switch quality automatically and never present
+  SwiftShader frame rates as device performance.
 - Report limitations honestly. If something could not be verified (e.g. a remote tile
   service unreachable from the build environment), say so in the docs.

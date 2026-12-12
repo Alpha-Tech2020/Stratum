@@ -14,10 +14,13 @@ const layer = (page: Page, id: string) =>
 const imageryCount = (page: Page) => page.evaluate(() => (window as unknown as Win).__stratum!.engine.viewer.imageryLayers.length);
 
 const BLUE_MARBLE = "nasa-blue-marble";
+/** Imagery attached by default with Blue Marble and ocean depth made optional: bundled Natural Earth II and regional Landsat. */
+const BASE_IMAGERY = 2;
 
 async function setup(page: Page) {
   const gibs: string[] = [];
-  await page.route("**/data/catalog/layers/nasa-blue-marble.manifest.json", async (route) => {
+  // Blue Marble and the ocean-depth layer beneath it are made optional here.
+  await page.route(/\/data\/catalog\/layers\/nasa-blue-marble(-bathymetry)?\.manifest\.json$/, async (route) => {
     const response = await route.fetch();
     const manifest = await response.json();
     manifest.display.default_visible = false;
@@ -37,9 +40,14 @@ test("optional layers stay unloaded while the default globe is usable", async ({
   await expect.poll(async () => (await layer(page, "natural-earth-ii"))?.status).toBe("ready");
   await page.waitForTimeout(1500);
   expect((await layer(page, BLUE_MARBLE))?.status).toBe("idle");
-  expect(gibs).toEqual([]); // nothing requested for a layer that is not shown
-  expect(await imageryCount(page)).toBe(1);
-  await expect(page.locator(`[data-layer-id="${BLUE_MARBLE}"] .layer-status`)).toHaveText("Not loaded");
+  // nothing requested for a layer that is not shown, nor by the regional Landsat layer,
+  // which is attached but requests tiles only at regional zoom (ADR-040)
+  expect(gibs).toEqual([]);
+  expect(await imageryCount(page)).toBe(BASE_IMAGERY);
+  const row = page.locator(`[data-layer-id="${BLUE_MARBLE}"]`);
+  await expect(row).toHaveAttribute("data-status", "idle");
+  await row.getByRole("button", { name: /details/ }).click();
+  await expect(row.locator(".layer-state")).toHaveText("Not loaded");
 });
 
 test("showing an optional layer loads it; hiding it releases it; showing it again reloads", async ({ page }) => {
@@ -48,19 +56,19 @@ test("showing an optional layer loads it; hiding it releases it; showing it agai
   await row.getByRole("checkbox").check();
   await expect.poll(async () => (await layer(page, BLUE_MARBLE))?.status).not.toBe("idle");
   await expect.poll(() => gibs.length).toBeGreaterThan(0);
-  expect(await imageryCount(page)).toBe(2);
+  expect(await imageryCount(page)).toBe(BASE_IMAGERY + 1);
   // GIBS is blocked here, so the layer must end in a definite, reported failure.
   await expect.poll(async () => (await layer(page, BLUE_MARBLE))?.status, { timeout: 60_000 }).toBe("error");
   await expect(row.getByRole("button", { name: "Retry" })).toBeVisible();
 
   await row.getByRole("checkbox").uncheck();
   await expect.poll(async () => (await layer(page, BLUE_MARBLE))?.status).toBe("idle");
-  expect(await imageryCount(page)).toBe(1); // imagery layer and its tiles released
+  expect(await imageryCount(page)).toBe(BASE_IMAGERY); // imagery layer and its tiles released
 
   const before = gibs.length;
   await row.getByRole("checkbox").check();
   await expect.poll(() => gibs.length).toBeGreaterThan(before);
-  expect(await imageryCount(page)).toBe(2);
+  expect(await imageryCount(page)).toBe(BASE_IMAGERY + 1);
 });
 
 test("hiding the country layer keeps its data; search still works", async ({ page }) => {

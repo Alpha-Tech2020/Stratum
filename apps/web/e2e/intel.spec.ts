@@ -92,7 +92,7 @@ test("intelligence: latest window, lazy partitions, feed, filters and inspector"
 
   // clear filters; back to latest
   await panel.getByRole("button", { name: "Clear all" }).click();
-  await panel.getByRole("button", { name: "Latest" }).click();
+  await page.getByRole("button", { name: "Latest", exact: true }).click(); // the timeline holds the window controls on wide layouts
   await expect(page.getByTestId("intel-window-label")).toHaveText("Oct 2026");
 });
 

@@ -42,8 +42,10 @@ CHOKEPOINTS: dict[str, tuple[str, str, str, str, str]] = {
     "Strait of Malacca": ("strait-of-malacca", "Q48359", "Strait of Malacca", "chokepoint", ""),
     "Strait of Hormuz": ("strait-of-hormuz", "Q79883", "Strait of Hormuz", "chokepoint", ""),
     "Suez Canal and SUMED Pipeline": ("suez-canal-sumed", "Q899", "Suez Canal", "chokepoint",
-                                      "EIA reports the Suez Canal and the SUMED pipeline together; the point is the "
-                                      "Suez Canal's Wikidata coordinate."),
+                                      "EIA reports the Suez Canal and the SUMED pipeline as one combined row; its volumes "
+                                      "cannot be split between them. The point is the Suez Canal's Wikidata coordinate. "
+                                      "The SUMED pipeline is a separate route (Ain Sukhna on the Gulf of Suez to Sidi Kerir "
+                                      "on the Mediterranean) and is not drawn."),
     "Bab el-Mandeb": ("bab-el-mandeb", "Q83318", "Bab-el-Mandeb", "chokepoint", ""),
     "Danish Straits": ("danish-straits", "Q816210", "Danish straits", "chokepoint",
                        "EIA: the Danish Straits volumes do not include flows through the Kiel Canal."),
@@ -54,6 +56,13 @@ CHOKEPOINTS: dict[str, tuple[str, str, str, str, str]] = {
                      "EIA: Panama Canal data are by fiscal year (1 October to 30 September)."),
     "Cape of Good Hope": ("cape-of-good-hope", "Q4092", "Cape of Good Hope", "route",
                           "EIA: not a chokepoint but a major trade route and alternative to other chokepoints."),
+}
+# EIA rows that cover more than one asset: the Wikidata item locates one component only.
+COMBINED_ROWS: dict[str, list[dict[str, str]]] = {
+    "Q899": [
+        {"name": "Suez Canal", "wikidata": "Q899", "drawn": "yes (representative point)"},
+        {"name": "SUMED pipeline", "drawn": "no: Ain Sukhna (Gulf of Suez) to Sidi Kerir (Mediterranean); no geometry is bundled"},
+    ],
 }
 COORD_QUERY = """SELECT ?item ?label ?coord WHERE {
   VALUES ?item { %s }
@@ -83,7 +92,10 @@ def transform_ports(raw: dict[str, Any], locator: PolygonLocator) -> tuple[list[
         lon, lat = (round(c, 5) for c in f["geometry"]["coordinates"])
         eid = f"infrastructure:ne:{p['ne_id']}"
         country, method = country_of(locator, lon, lat)
-        attrs: dict[str, Any] = {"category": "port", "ne_scalerank": p["scalerank"], "country_method": method}
+        # Natural Earth gives no country for a port. STRATUM infers one geometrically; the
+        # record says so (``country_inferred``) so no view can present it as provider data.
+        attrs: dict[str, Any] = {"category": "port", "ne_scalerank": p["scalerank"], "country_method": method,
+                                 "country_inferred": True}
         if p.get("website"):
             attrs["website"] = p["website"]
         ent: dict[str, Any] = {"id": eid, "kind": "infrastructure", "name": p["name"], "identifiers": {"ne_id": str(p["ne_id"])},
@@ -162,7 +174,15 @@ def transform_chokepoints(page: str, coords: list[dict[str, Any]]):
         attrs: dict[str, Any] = {"category": category, "eia_name": label, "coordinate_source": f"Wikidata {q} (P625)"}
         if note:
             attrs["note"] = note
-        ent: dict[str, Any] = {"id": eid, "kind": "infrastructure", "name": label, "identifiers": {"wikidata": q},
+        # A Wikidata identifier asserts that the record IS that item. For a combined EIA row
+        # (Suez Canal + SUMED) the item names only one component, so it is recorded as the
+        # source of the point, not as the record's identifier.
+        combined = q in COMBINED_ROWS
+        if combined:
+            attrs["components"] = COMBINED_ROWS[q]
+            attrs["point_reference"] = f"Wikidata {q} ({expected}), one component of this combined row"
+        ent: dict[str, Any] = {"id": eid, "kind": "infrastructure", "name": label,
+                               "identifiers": {} if combined else {"wikidata": q},
                                "label_point": [round(lon, 4), round(lat, 4)], "location_precision": "approximate",
                                "source_id": "eia-chokepoints", "attributes": attrs}
         entities.append(ent)
@@ -187,6 +207,16 @@ def transform_chokepoints(page: str, coords: list[dict[str, Any]]):
     return entities, {"type": "FeatureCollection", "features": features}, observations, updated
 
 
+def search_index(layer_id: str, entities: list[dict[str, Any]]) -> dict[str, Any]:
+    """Compact name index so search can find assets without loading (or showing) the layer.
+
+    Columns only: id, name, category, lon, lat, parent country (or null). It repeats fields
+    of ``entities.json``; nothing is added."""
+    rows = [[e["id"], e["name"], e["attributes"]["category"], e["label_point"][0], e["label_point"][1],
+             (e.get("parent_ids") or [None])[0]] for e in entities]
+    return {"layer_id": layer_id, "columns": ["id", "name", "category", "lon", "lat", "parent_id"], "rows": rows}
+
+
 def _inp(a) -> dict[str, Any]:
     return {"url": a.url, "sha256": a.sha256, "bytes": a.bytes, "retrieved_at": a.retrieved_at}
 
@@ -205,8 +235,10 @@ def build(data_root: Path, *, refresh: bool = False, update_pins: bool = False) 
     out = data_root / "processed" / PORTS_LAYER
     write_json(out / "entities.json", {"layer_id": PORTS_LAYER, "entities": ents}, compact=True)
     write_json(out / "geometry.geojson", geo, compact=True)
+    write_json(out / "search.json", search_index(PORTS_LAYER, ents), compact=True)
     arts = [artefact(data_root, f"processed/{PORTS_LAYER}/entities.json", "entities"),
-            artefact(data_root, f"processed/{PORTS_LAYER}/geometry.geojson", "geometry")]
+            artefact(data_root, f"processed/{PORTS_LAYER}/geometry.geojson", "geometry"),
+            artefact(data_root, f"processed/{PORTS_LAYER}/search.json", "search")]
     ports_manifest = {
         "schema_version": "1.0", "id": PORTS_LAYER, "title": "Ports (Natural Earth)",
         "description": (f"{len(ents)} ports from Natural Earth 1:10m cultural vectors (version 5.1.2): names and locations "
@@ -214,7 +246,8 @@ def build(data_root: Path, *, refresh: bool = False, update_pins: bool = False) 
         "category": "infrastructure", "data_class": "reference", "entity_kind": "infrastructure",
         "representation": {"type": "vector", "geometry": "point"},
         "encoding": {"format": "stratum-entities", "geometry_path": f"processed/{PORTS_LAYER}/geometry.geojson",
-                     "entities_path": f"processed/{PORTS_LAYER}/entities.json"},
+                     "entities_path": f"processed/{PORTS_LAYER}/entities.json",
+                     "search_path": f"processed/{PORTS_LAYER}/search.json"},
         "access": {"mode": "bundled", "notes": "Processed by stratum-pipelines from the pinned Natural Earth GeoJSON."},
         "source_ids": ["natural-earth-vector"], "license_ids": ["natural-earth-public-domain"],
         "temporal": {"type": "snapshot", "reference_date": "2022-05-13",
@@ -234,8 +267,10 @@ def build(data_root: Path, *, refresh: bool = False, update_pins: bool = False) 
     write_json(cout / "entities.json", {"layer_id": CHOKE_LAYER, "entities": cents})
     write_json(cout / "geometry.geojson", cgeo)
     write_json(cout / "observations.json", {"layer_id": CHOKE_LAYER, "observations": cobs})
+    write_json(cout / "search.json", search_index(CHOKE_LAYER, cents), compact=True)
     carts = [artefact(data_root, f"processed/{CHOKE_LAYER}/{n}", r)
-             for n, r in (("entities.json", "entities"), ("geometry.geojson", "geometry"), ("observations.json", "observations"))]
+             for n, r in (("entities.json", "entities"), ("geometry.geojson", "geometry"), ("observations.json", "observations"),
+                          ("search.json", "search"))]
     choke_manifest = {
         "schema_version": "1.0", "id": CHOKE_LAYER, "title": "World oil transit chokepoints (EIA)",
         "description": ("The seven chokepoints and the Cape of Good Hope route analysed by the U.S. Energy Information "
@@ -245,7 +280,8 @@ def build(data_root: Path, *, refresh: bool = False, update_pins: bool = False) 
         "representation": {"type": "vector", "geometry": "point"},
         "encoding": {"format": "stratum-entities", "geometry_path": f"processed/{CHOKE_LAYER}/geometry.geojson",
                      "entities_path": f"processed/{CHOKE_LAYER}/entities.json",
-                     "observations_path": f"processed/{CHOKE_LAYER}/observations.json"},
+                     "observations_path": f"processed/{CHOKE_LAYER}/observations.json",
+                     "search_path": f"processed/{CHOKE_LAYER}/search.json"},
         "access": {"mode": "bundled", "notes": "EIA page and Wikidata coordinates pinned by stratum-pipelines."},
         "source_ids": ["eia-chokepoints", "wikidata"], "license_ids": ["eia-public-domain", "cc0-1-0"],
         "temporal": {"type": "period", "start": "2020-01-01", "end": "2025-06-30", "resolution": "P1Y",

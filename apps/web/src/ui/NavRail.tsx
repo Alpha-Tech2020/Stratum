@@ -1,40 +1,44 @@
-import { getEngine } from "../globe/GlobeEngine";
 import { useStratum, type LeftPanel } from "../state/store";
-import { IconCatalogue, IconChart, IconGlobe, IconIntel, IconInvestigate, IconLayers, IconSearch, IconSources } from "./icons";
+import { IconDatabase, IconRailLayers, IconRailSources } from "./icons";
 
+type Panel = Exclude<LeftPanel, null>;
+interface Tool {
+  id: Panel;
+  label: string;
+  hint: string;
+  Icon: React.ComponentType;
+  testId?: string;
+}
+
+/**
+ * Tools available in every workspace. Workspaces are chosen in the top navigation; the rail
+ * only opens tools, so no destination appears in both places (ADR-039).
+ */
+const TOOLS: Tool[] = [
+  { id: "layers", label: "Layers", hint: "Map layers, opacity and status", Icon: IconRailLayers, testId: "rail-layers" },
+  { id: "catalogue", label: "Catalogue", hint: "Indicators, datasets, coverage and methods", Icon: IconDatabase, testId: "rail-catalogue" },
+  { id: "sources", label: "Sources and licences", hint: "Attribution, licences and verification", Icon: IconRailSources, testId: "rail-sources" },
+];
+
+/** Contextual tool rail: one continuous glass column; the open tool is lit. */
 export function NavRail() {
   const leftPanel = useStratum((s) => s.leftPanel);
   const setLeftPanel = useStratum((s) => s.setLeftPanel);
-  const focusSearch = useStratum((s) => s.focusSearch);
-  const toggle = (p: Exclude<LeftPanel, null>) => setLeftPanel(leftPanel === p ? null : p);
   return (
-    <nav className="rail" aria-label="Primary">
-      <div className="rail-mark" title="STRATUM">S</div>
-      <button className={`rail-btn ${leftPanel === "layers" ? "on" : ""}`} onClick={() => toggle("layers")} title="Layers" aria-label="Layers" aria-pressed={leftPanel === "layers"}>
-        <IconLayers />
-      </button>
-      <button className={`rail-btn ${leftPanel === "analysis" ? "on" : ""}`} onClick={() => toggle("analysis")} title="Analysis: indicators, time and events" aria-label="Analysis" aria-pressed={leftPanel === "analysis"} data-testid="rail-analysis">
-        <IconChart />
-      </button>
-      <button className={`rail-btn ${leftPanel === "intel" ? "on" : ""}`} onClick={() => toggle("intel")} title="Intelligence: event feed, window and filters" aria-label="Intelligence" aria-pressed={leftPanel === "intel"} data-testid="rail-intel">
-        <IconIntel />
-      </button>
-      <button className={`rail-btn ${leftPanel === "investigate" ? "on" : ""}`} onClick={() => toggle("investigate")} title="Investigate: counts over time, comparison, coverage" aria-label="Investigate" aria-pressed={leftPanel === "investigate"} data-testid="rail-investigate">
-        <IconInvestigate />
-      </button>
-      <button className={`rail-btn ${leftPanel === "catalogue" ? "on" : ""}`} onClick={() => toggle("catalogue")} title="Intelligence catalogue: indicators, coverage, methods" aria-label="Catalogue" aria-pressed={leftPanel === "catalogue"} data-testid="rail-catalogue">
-        <IconCatalogue />
-      </button>
-      <button className={`rail-btn ${leftPanel === "sources" ? "on" : ""}`} onClick={() => toggle("sources")} title="Sources and licences" aria-label="Sources and licences" aria-pressed={leftPanel === "sources"}>
-        <IconSources />
-      </button>
-      <button className="rail-btn" onClick={focusSearch} title="Search places ( / )">
-        <IconSearch />
-      </button>
-      <div className="rail-spacer" />
-      <button className="rail-btn" onClick={() => getEngine()?.home()} title="Planetary view">
-        <IconGlobe />
-      </button>
+    <nav className="rail glass" aria-label="Tools">
+      {TOOLS.map((t) => (
+        <button
+          key={t.id}
+          className={`rail-btn ${leftPanel === t.id ? "on" : ""}`}
+          onClick={() => setLeftPanel(leftPanel === t.id ? null : t.id)}
+          aria-label={t.label}
+          aria-pressed={leftPanel === t.id}
+          data-tip={`${t.label} — ${t.hint}`}
+          data-testid={t.testId}
+        >
+          <t.Icon />
+        </button>
+      ))}
     </nav>
   );
 }

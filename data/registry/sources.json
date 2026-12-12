@@ -21,12 +21,40 @@
     },
     {
       "id": "nasa-gibs-blue-marble",
-      "name": "NASA Blue Marble: Shaded Relief and Bathymetry (via GIBS)",
+      "name": "NASA Blue Marble: Next Generation (via GIBS)",
       "publisher": "NASA Earth Observatory / NASA ESDIS GIBS",
       "homepage": "https://www.earthdata.nasa.gov/gibs",
       "license_id": "nasa-esdis-open-data",
       "citation": "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).",
-      "notes": "Fetched tile-by-tile by the browser (interim). Imagery loading confirmed by the owner on a physical iPad Air M3 (Vercel preview, 2026-12-08). Not reachable from the build environment, so automated tests cannot check it."
+      "notes": "MODIS-based true-colour composite (2004), GIBS layer BlueMarble_NextGeneration. Replaced the shaded-relief-and-bathymetry variant on 2026-12-10 (Phase 3.V.2): its hillshade and bright bathymetry fought the scene lighting. Fetched tile-by-tile by the browser (CORS: access-control-allow-origin *, checked 2026-12-10). Loading confirmed by the owner on a physical iPad Air M3 for the earlier variant (Vercel preview, 2026-12-08); the Next Generation layer is from the same service."
+    },
+    {
+      "id": "nasa-gibs-blue-marble-bathymetry",
+      "name": "NASA Blue Marble: Shaded Relief and Bathymetry (via GIBS), ocean only",
+      "publisher": "NASA Earth Observatory / NASA ESDIS GIBS",
+      "homepage": "https://www.earthdata.nasa.gov/gibs",
+      "license_id": "nasa-esdis-open-data",
+      "citation": "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).",
+      "notes": "GIBS layer BlueMarble_ShadedRelief_Bathymetry (the planetary layer before 2026-12-10). Since Phase 3.V.2 (final refinement) it is drawn only under Blue Marble NG's flat deep-ocean fill and darkened per visual mode, to give the open ocean subtle, real depth structure (shelves, ridges, basins) without its former saturated blue. Loading of this layer was confirmed by the owner on a physical iPad Air M3 (Vercel preview, 2026-12-08)."
+    },
+    {
+      "id": "nasa-gibs-black-marble",
+      "name": "NASA Black Marble night lights, 2016 (VIIRS, via GIBS)",
+      "publisher": "NASA Earth Observatory / NASA ESDIS GIBS",
+      "homepage": "https://www.earthdata.nasa.gov/gibs",
+      "license_id": "nasa-esdis-open-data",
+      "citation": "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).",
+      "notes": "A 2016 composite of cloud-free VIIRS Day/Night Band observations: a still picture of artificial light, not live and not current. Fetched tile-by-tile by the browser (interim, like Blue Marble). GIBS is not reachable from the build environment, so the layer identifier and tile URL could not be checked there: confirm on a device. If tiles fail, the layer reports Unavailable and the Night and Cinematic modes fall back to the darkened basemap."
+    },
+    {
+      "id": "nasa-gibs-landsat-weld",
+      "name": "Landsat WELD annual surface reflectance, true colour, 2000 (via GIBS)",
+      "publisher": "NASA MEaSUREs Web-Enabled Landsat Data (South Dakota State University), from USGS/NASA Landsat 7 ETM+; served by NASA ESDIS GIBS",
+      "homepage": "https://www.earthdata.nasa.gov/gibs",
+      "license_id": "nasa-esdis-open-data",
+      "version": "v3.1, 2000 annual composite (GIBS time 2000-12-01)",
+      "citation": "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).",
+      "notes": "GIBS layer Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual, GoogleMapsCompatible_Level12 (about 38 m per pixel at the equator). Land only: open ocean is black no-data, drawn transparent by STRATUM. Annual composites exist for 1984-1986, 1989-1991 and 1999-2001 only; 2000 is the newest. Tile requests checked from the build environment on 2026-12-10 (HTTP 200, CORS *). The LP DAAC citation-policy page refused automated requests (HTTP 403), so the product-specific page was not read; the product is NASA-funded and distributed by NASA, which the ESDIS data use policy and the GIBS data-use guidance cover."
     },
     {
       "id": "world-bank-wdi",

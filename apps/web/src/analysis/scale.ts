@@ -24,16 +24,27 @@ export interface ColorScale {
 }
 
 /**
- * Sequential ramp for a dark surface: one hue (orange), low values recede (dark), high
- * values are light. Orange rather than blue so land values never read as water against
- * the blue oceans of the basemaps.
+ * Sequential ramp for a dark surface (Phase 3.V.2): one blue-green hue family with
+ * monotonically rising lightness, so order reads without colour vision (low values recede
+ * into the dark, high values are pale). Neither gold (reserved for selection) nor a hue that
+ * competes with event markers; Blue Marble's open ocean is near-black, and in the Analytical
+ * mode the surface is grey, so the ramp does not read as water.
  */
-export const SEQUENTIAL = ["#3b1d0c", "#66300f", "#924214", "#be5519", "#e76624", "#f2995e", "#fbcca8"];
-/** Diverging: purple (below centre) - neutral grey - orange (above centre); extremes lightest. */
-export const DIVERGING = ["#c3b6f5", "#8f7ae8", "#5b4d9e", "#4a4f57", "#9a4a17", "#e76624", "#f9b98a"];
+export const SEQUENTIAL = ["#1b3a3d", "#1f5154", "#236868", "#2e817b", "#4d9c8b", "#82b99f", "#c6dfbf"];
+/**
+ * Diverging around a meaningful centre: blue below, neutral grey at the centre, red-orange
+ * above; both arms rise in lightness towards the extremes at matched steps.
+ */
+export const DIVERGING = ["#a9cdec", "#5a98cc", "#2f5f8c", "#4a4f57", "#9c4632", "#d4694c", "#f2b29b"];
 /** Countries without an observation for the selected year (distinct from every ramp colour). */
-export const NO_DATA = "#c9d1d9";
-export const NO_DATA_ALPHA = 0.07;
+/**
+ * Missing data: a neutral grey veil (zero chroma, unlike every ramp step, which stays
+ * chromatic for normal and simulated protan/deutan/tritan vision), translucent so the
+ * imagery under it shows: "nothing measured here", not a low value. Verified in
+ * analysis.test.ts (palette accessibility).
+ */
+export const NO_DATA = "#939495";
+export const NO_DATA_ALPHA = 0.42;
 
 export function quantile(sorted: number[], q: number): number {
   if (!sorted.length) return Number.NaN;
@@ -146,3 +157,6 @@ export function scaleForSeries(series: { allValues(): number[]; variable: Variab
 
 /** Comparison series colours (validated categorical slots 1-4 for the dark surface). */
 export const COMPARE_COLORS = ["#338ced", "#e76624", "#00a888", "#d28e05"];
+
+/** Line colour for a single indicator series in charts: the ramp's upper-middle step. */
+export const SERIES_LINE = SEQUENTIAL[5]!;

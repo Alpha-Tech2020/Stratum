@@ -152,6 +152,29 @@
             }
           }
         },
+        "imagery": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Raster presentation hints (raster layers only). Presentation, never data: they decide where an image layer is drawn, not what it says.",
+          "properties": {
+            "min_display_level": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Globe tile level below which the layer is not drawn, so coarser imagery underneath shows instead. Lets a regional layer take over from a planetary one without replacing it."
+            },
+            "no_data_color": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "description": "Pixel colour the source uses where it has no observation (e.g. open ocean in a land-only mosaic). Drawn transparent so the layer underneath shows."
+            },
+            "no_data_tolerance": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Colour distance (0-1) within which pixels count as no_data_color."
+            }
+          }
+        },
         "geometry_path": {
           "type": "string"
         },
@@ -160,6 +183,10 @@
         },
         "observations_path": {
           "type": "string"
+        },
+        "search_path": {
+          "type": "string",
+          "description": "Compact name index (id, name, category, point, parent) so search can find the layer's entities without loading or showing the layer. Must be listed in provenance.artefacts with role 'search'."
         },
         "adapter": {
           "enum": [

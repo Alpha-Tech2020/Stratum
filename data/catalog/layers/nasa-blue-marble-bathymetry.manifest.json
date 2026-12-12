@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "id": "nasa-blue-marble-bathymetry",
+  "title": "NASA Blue Marble ocean depth (shaded bathymetry)",
+  "description": "Shaded-relief and bathymetry rendering from NASA's Blue Marble collection, streamed from NASA GIBS (Web Mercator; the source goes to zoom 8, STRATUM requests up to zoom 6, about 2.4 km per pixel, because the layer is drawn darkened and only as subtle depth). STRATUM shows it only where Blue Marble: Next Generation has no ocean observation (its flat deep-ocean fill), heavily darkened, so continental shelves and basins read as subtle depth rather than colour. A cartographic depiction of seafloor depth, not an observation of the water.",
+  "category": "imagery",
+  "data_class": "reference",
+  "representation": {
+    "type": "raster"
+  },
+  "encoding": {
+    "format": "xyz",
+    "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg",
+    "tiling": {
+      "scheme": "webmercator",
+      "min_level": 0,
+      "max_level": 6,
+      "tile_size": 256,
+      "file_extension": "jpeg"
+    }
+  },
+  "access": {
+    "mode": "remote_client",
+    "notes": "Tiles are requested directly by the browser from NASA GIBS (CORS-enabled). If they fail, the layer reports an error and the open ocean shows the globe's dark base colour."
+  },
+  "source_ids": [
+    "nasa-gibs-blue-marble-bathymetry"
+  ],
+  "license_ids": [
+    "nasa-esdis-open-data"
+  ],
+  "temporal": {
+    "type": "static",
+    "notes": "Static cartographic composite; no observation date."
+  },
+  "display": {
+    "default_visible": true,
+    "default_opacity": 1,
+    "z_index": 1
+  },
+  "attribution": "Ocean depth: NASA GIBS / Blue Marble shaded relief and bathymetry"
+}

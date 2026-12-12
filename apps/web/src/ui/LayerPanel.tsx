@@ -6,12 +6,7 @@ import { canRender } from "../globe/layers/registry";
 import { useStratum } from "../state/store";
 import { DataClassTag } from "./DataClassTag";
 import { IconChevron } from "./icons";
-
-const CATEGORY_ORDER = ["boundaries", "geopolitics", "economy", "environment", "infrastructure", "events", "simulation", "imagery", "basemap"];
-const CATEGORY_LABEL: Record<string, string> = {
-  basemap: "Basemap", imagery: "Imagery", boundaries: "Boundaries", infrastructure: "Infrastructure",
-  environment: "Environment", economy: "Economy", geopolitics: "Geopolitics", events: "Events", simulation: "Simulation",
-};
+import { LAYER_SECTIONS, layerCopy } from "./layerCopy";
 const ACCESS_LABEL = { bundled: "Bundled with app", api: "STRATUM API", remote_client: "Interim: fetched live by browser" };
 
 function temporalText(m: LayerManifest): string {
@@ -34,23 +29,22 @@ function LayerRow({ m }: { m: LayerManifest }) {
     ls.status === "loading" ? "Loading"
       : ls.status === "error" ? "Unavailable"
         : ls.status === "degraded" ? "Partial"
-          : ls.status === "idle" && !ls.visible ? "Not loaded"
-            : ls.status === "ready" && ls.visible && ls.message ? "Shown"
+          : ls.status === "ready" && ls.visible && ls.message ? "Shown"
               : null;
+  const copy = layerCopy(m);
   return (
-    <li className={`layer ${ls.visible ? "" : "off"}`} data-layer-id={m.id}>
+    <li className={`layer ${ls.visible ? "" : "off"} ${open ? "open" : ""}`} data-layer-id={m.id} data-status={ls.status}>
       <div className="layer-head">
-        <label className="check">
+        <span className="layer-icon" aria-hidden><copy.Icon /></span>
+        <button className="layer-title" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={`${copy.name} details`} title={m.title}>
+          <span className="layer-name">{copy.name}</span>
+          <span className="layer-sub">{copy.sub}</span>
+        </button>
+        <IconChevron open={open} />
+        <label className="check switch">
           <input type="checkbox" checked={ls.visible} onChange={(e) => setLayer(m.id, { visible: e.target.checked })} aria-label={`Show ${m.title}`} />
           <span />
         </label>
-        <button className="layer-title" onClick={() => setOpen(!open)} aria-expanded={open}>
-          <IconChevron open={open} />
-          <span>{m.title}</span>
-        </button>
-        {m.encoding.format === "stratum-series"
-          ? <span className="dc-tag dc-reference" title="Data class is set per indicator (see Analysis or Catalogue)">Per indicator</span>
-          : <DataClassTag value={m.data_class} />}
       </div>
       {statusText && (
         <div className={`layer-status st-${ls.status}`} title={ls.message}>
@@ -61,15 +55,27 @@ function LayerRow({ m }: { m: LayerManifest }) {
           )}
         </div>
       )}
-      <div className="layer-opacity">
-        <input
-          type="range" min={0} max={100} step={1} value={Math.round(ls.opacity * 100)} disabled={!ls.visible}
-          onChange={(e) => setLayer(m.id, { opacity: Number(e.target.value) / 100 })} aria-label={`${m.title} opacity`}
-        />
-        <span className="mono">{Math.round(ls.opacity * 100)}%</span>
-      </div>
       {open && (
+        <div className="layer-detail">
+        <div className="layer-opacity">
+          <span className="lo-label">Opacity</span>
+          <input
+            type="range" min={0} max={100} step={1} value={Math.round(ls.opacity * 100)} disabled={!ls.visible}
+            onChange={(e) => setLayer(m.id, { opacity: Number(e.target.value) / 100 })} aria-label={`${m.title} opacity`}
+          />
+          <span className="mono">{Math.round(ls.opacity * 100)}%</span>
+        </div>
         <dl className="layer-meta">
+          <dt>Layer</dt>
+          <dd>{m.title}</dd>
+          <dt>Status</dt>
+          <dd className="layer-state">{ls.status === "idle" ? (ls.visible ? "Waiting" : "Not loaded") : ls.status === "ready" ? (ls.visible ? "Shown" : "Loaded, hidden") : ls.status === "loading" ? "Loading" : ls.status === "degraded" ? "Partial" : "Unavailable"}</dd>
+          <dt>Data class</dt>
+          <dd>
+            {m.encoding.format === "stratum-series"
+              ? <span className="dc-tag dc-reference" title="Data class is set per indicator (see Analysis or Catalogue)">Per indicator</span>
+              : <DataClassTag value={m.data_class} />}
+          </dd>
           {m.description && <dd className="desc">{m.description}</dd>}
           <dt>Source</dt>
           <dd>{m.source_ids.map((id) => sources.find((s) => s.id === id)?.name ?? id).join(", ")}</dd>
@@ -92,6 +98,7 @@ function LayerRow({ m }: { m: LayerManifest }) {
           <dt>Layer ID</dt>
           <dd className="mono">{m.id}</dd>
         </dl>
+        </div>
       )}
     </li>
   );
@@ -110,13 +117,17 @@ export function LayerPanel() {
     groups.set(m.category, [...(groups.get(m.category) ?? []), m]);
   }
   return (
-    <div className="panel-body">
-      {CATEGORY_ORDER.filter((c) => groups.has(c)).map((c) => (
-        <section key={c} className="group">
-          <h3>{CATEGORY_LABEL[c]}</h3>
-          <ul>{groups.get(c)!.map((m) => <LayerRow key={m.id} m={m} />)}</ul>
-        </section>
-      ))}
+    <div className="panel-body layers-panel">
+      {[...LAYER_SECTIONS, { label: "Other", categories: [...groups.keys()].filter((c) => !LAYER_SECTIONS.some((x) => x.categories.includes(c))) }].map((sec) => {
+        const ms = sec.categories.flatMap((c) => groups.get(c) ?? []);
+        if (!ms.length) return null;
+        return (
+          <section key={sec.label} className="group">
+            <h3>{sec.label}</h3>
+            <ul>{ms.map((m) => <LayerRow key={m.id} m={m} />)}</ul>
+          </section>
+        );
+      })}
     </div>
   );
 }

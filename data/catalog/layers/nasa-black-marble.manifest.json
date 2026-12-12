@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "id": "nasa-black-marble",
+  "title": "NASA Black Marble night lights (2016)",
+  "description": "Night lights from the 2016 VIIRS Black Marble composite, streamed from NASA GIBS (Web Mercator, up to zoom 8, ~500 m). A still composite, not live. The Cinematic visual mode shows it on the night side of the globe only; the Night mode shows it everywhere.",
+  "category": "imagery",
+  "data_class": "observed",
+  "representation": {
+    "type": "raster"
+  },
+  "encoding": {
+    "format": "xyz",
+    "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png",
+    "tiling": {
+      "scheme": "webmercator",
+      "min_level": 0,
+      "max_level": 8,
+      "tile_size": 256,
+      "file_extension": "png"
+    }
+  },
+  "access": {
+    "mode": "remote_client",
+    "notes": "Interim: tiles are requested directly by the browser from NASA GIBS. Shown by the Cinematic and Night visual modes. If tiles fail, the layer reports an error and the darkened basemap remains."
+  },
+  "source_ids": [
+    "nasa-gibs-black-marble"
+  ],
+  "license_ids": [
+    "nasa-esdis-open-data"
+  ],
+  "temporal": {
+    "type": "snapshot",
+    "reference_date": "2016-01-01",
+    "notes": "Annual composite for 2016; not updated by STRATUM and not live."
+  },
+  "display": {
+    "default_visible": false,
+    "default_opacity": 1,
+    "z_index": 4
+  },
+  "attribution": "Night lights: NASA GIBS / Black Marble 2016"
+}
