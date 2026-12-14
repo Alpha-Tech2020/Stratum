@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./fixtures";
 
 type Win = { __stratum?: { store: { getState(): Record<string, any> } } };
 const state = (page: Page) => page.evaluate(() => {
@@ -38,7 +38,7 @@ test.describe("STRATUM phase 1", () => {
     await expect.poll(() => layerStatus(page, "nasa-blue-marble"), { timeout: 60_000 }).toMatch(/ready|degraded|error/);
     expect(external.filter((h) => h.includes("cesium.com") || h.includes("virtualearth"))).toEqual([]);
     await page.waitForTimeout(1500);
-    await page.screenshot({ path: "e2e/.results/01-home.png" });
+    await page.screenshot({ path: "test-results/screens/01-home.png" });
   });
 
   test("hover, select, inspect", async ({ page }) => {
@@ -56,7 +56,7 @@ test.describe("STRATUM phase 1", () => {
     await expect(inspector).toContainText(selected);
     await expect(inspector).toContainText("Natural Earth");
     await page.waitForTimeout(800);
-    await page.screenshot({ path: "e2e/.results/02-selected.png" });
+    await page.screenshot({ path: "test-results/screens/02-selected.png" });
     await page.keyboard.press("Escape");
     await expect(inspector).toBeHidden();
   });
@@ -88,7 +88,7 @@ test.describe("STRATUM phase 1", () => {
     await expect(inspector).toContainText("Estimate");
     await expect.poll(async () => (await state(page)).cameraHeight as number, { timeout: 30_000 }).toBeLessThan(before / 3);
     await page.waitForTimeout(3000);
-    await page.screenshot({ path: "e2e/.results/03-japan.png" });
+    await page.screenshot({ path: "test-results/screens/03-japan.png" });
     // search by ISO alpha-2
     await page.keyboard.press("/");
     await page.keyboard.type("BR");
@@ -132,6 +132,6 @@ test.describe("STRATUM phase 1", () => {
     await expect(panel).toContainText("Natural Earth Terms of Use");
     await expect(panel).toContainText("NASA ESDIS Data Use Policy");
     await expect(panel).toContainText("Commercial use");
-    await page.screenshot({ path: "e2e/.results/04-sources.png" });
+    await page.screenshot({ path: "test-results/screens/04-sources.png" });
   });
 });

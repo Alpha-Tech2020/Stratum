@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./fixtures";
 
 /**
  * Phase 2: indicators, temporal cursor, profiles, comparison and seismic events
@@ -71,7 +71,7 @@ test("choropleth: indicator, year and scale share one cursor with the legend", a
   await openCountry(page, "france", "France");
   await expect(page.getByTestId("legend-selected")).toContainText("France");
   await expect(page.getByTestId("legend-selected")).toContainText("US$");
-  await page.screenshot({ path: "e2e/.results/p2-choropleth.png" });
+  await page.screenshot({ path: "test-results/screens/p2-choropleth.png" });
 
   // switching off hides the choropleth and releases its renderer
   await page.getByRole("radio", { name: "None" }).check();
@@ -159,7 +159,7 @@ test("comparison: 2-4 countries, differences, indexed mode and globe highlight",
     return r ? [...(r.compared as Map<string, unknown>).keys()] : null; // renderer internals, read for verification only
   });
   expect(outlined).toEqual(expect.arrayContaining(["adm0:ne:FRA", "adm0:ne:DEU", "adm0:ne:BRA"]));
-  await page.screenshot({ path: "e2e/.results/p2-compare.png" });
+  await page.screenshot({ path: "test-results/screens/p2-compare.png" });
 
   // removing a country keeps the others' colours (colour follows the country)
   const before = await page.evaluate(() => (window as unknown as Win).__stratum!.store.getState().compareSlots);
@@ -180,8 +180,13 @@ test("seismic: cached snapshot loads by decade and an event can be inspected", a
   await page.evaluate(() => (window as unknown as Win).__stratum!.store.getState().setYear(2011));
   await expect.poll(async () => (await store(page)).eventInfo["usgs-earthquakes-m6"]?.partitions ?? []).toContain("2010s");
   expect(dataRequests.filter((p) => p.includes("/usgs-earthquakes-m6/")).length).toBeGreaterThanOrEqual(1);
+  // The flight is framed around the floating UI measured when it starts, and is re-aimed only for
+  // a selection (there is none here): wait until the timeline, which has just appeared, counts.
+  const timeline = (await page.getByTestId("timeline").boundingBox())!;
+  await expect.poll(() => page.evaluate(() => (window as unknown as Win).__stratum!.engine.getInsets().bottom as number)).toBeGreaterThanOrEqual(timeline.height);
   await page.evaluate(() => (window as unknown as Win).__stratum!.engine.flyToLocation(142.373, 38.297));
-  // wait for the flight to end (camera at its 2,500 km target), not a fixed delay
+  // wait for the flight to end (a click during it would stop it short), not a fixed delay
+  await expect.poll(() => page.evaluate(() => (window as unknown as Win).__stratum!.store.getState().cameraFlying as boolean), { timeout: 60_000 }).toBe(false);
   await expect.poll(() => page.evaluate(() => (window as unknown as Win).__stratum!.store.getState().cameraHeight as number), { timeout: 60_000 })
     .toBeLessThan(2_600_000);
   await page.waitForTimeout(500);
@@ -208,7 +213,7 @@ test("seismic: cached snapshot loads by decade and an event can be inspected", a
   // filtering above M9.1 leaves the year empty but never unloads the decade
   await page.locator("#minmag").fill("8.5");
   await expect.poll(async () => (await store(page)).eventInfo["usgs-earthquakes-m6"]?.shown).toBeLessThanOrEqual(2);
-  await page.screenshot({ path: "e2e/.results/p2-seismic.png" });
+  await page.screenshot({ path: "test-results/screens/p2-seismic.png" });
 });
 
 test("live feed: unavailable when USGS cannot be reached", async ({ page }) => {

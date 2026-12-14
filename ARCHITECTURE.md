@@ -181,6 +181,16 @@ locally and in CI (ADR-017), against the e2e build. They do **not** exercise Web
 Safari behaviour is confirmed only on devices. CI runs on pull requests, pushes to `main`
 and manual dispatch.
 
+CI has three kinds of job (ADR-041): `verify` (data, pytest, vitest, production build),
+four `e2e` shards with one worker each, and `ci-ok`, which fails unless all of them
+succeeded, every shard reported, and every skipped test states its reason. There are no
+retries. Every shard uploads `apps/web/test-results/` (`results.json`; on failure also a
+screenshot, trace, browser log and application state, from `e2e/fixtures.ts`).
+
+Software rendering can block the page's main thread for seconds, so a test must not infer
+application behaviour from how soon a poll is answered. Read values that belong together in
+one `page.evaluate`, and record short-lived events inside the page.
+
 ## 8. Phase 2 architecture *(implemented, 2026-12-08)*
 
 Phase 2 (Global Data Intelligence) runs entirely from validated static files (ADR-018).
@@ -363,7 +373,9 @@ is hash-pinned. Validation was made fast enough to check every record on every b
   latest mode, playback; independent of the annual `time.year` cursor.
 - **Store outside React** (`intel/eventStore.ts`): `ensure(manifest, window)` loads the
   partitions that overlap the window, aborts stale ones, retries failed ones and keeps
-  four extra partitions per dataset. React re-renders through `intelVersion`.
+  four extra partitions per dataset. React re-renders through `intelVersion`. Every change
+  in what the store would return is announced at once, partition by partition (ADR-042), so
+  the feed and the globe never show different records.
 - **Renderer** (`globe/layers/IntelEventLayerRenderer.ts`, ADR-032): point and label
   collections, redrawn only when data, window, filter, selection, cluster cell or
   opacity change; `releaseWhenHidden`; abort-aware `attach`; idempotent `destroy`.

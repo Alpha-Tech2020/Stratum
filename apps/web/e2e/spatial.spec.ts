@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./fixtures";
 
 /**
  * Spatial design language (ADR-039) on desktop Chromium (SwiftShader): top-bar
@@ -158,6 +158,8 @@ test("map controls: zoom, compass back to north and planetary view", async ({ pa
   const h1 = (await state(page)).cameraHeight;
   await page.getByTestId("zoom-out").click();
   await expect.poll(async () => (await state(page)).cameraHeight, { timeout: 15_000 }).toBeGreaterThan(h1 * 1.3);
+  // the zoom flight sets the heading on every frame: let it end before twisting the view
+  await expect.poll(async () => (await state(page)).cameraFlying).toBe(false);
 
   // twist the view, then the compass turns it back to north
   await act(page, "const c = e.viewer.camera; c.setView({ destination: c.positionWC.clone(), orientation: { heading: 1.2, pitch: c.pitch, roll: 0 } }); e.viewer.scene.requestRender();");

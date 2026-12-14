@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./fixtures";
 
 /**
  * Phase 3.V on desktop Chromium (SwiftShader): visual modes, graphics quality, motion,
@@ -84,45 +84,83 @@ test("graphics quality changes rendering settings and is only changed by the use
   expect((await st(page)).quality).toBe("performance");
 });
 
-test("camera: any input on the globe interrupts an automated flight", async ({ page }) => {
-  test.setTimeout(150_000);
-  await ready(page);
-  const box = (await page.getByTestId("globe").boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  // a deliberately long flight (60 s), so the software renderer cannot finish it first
-  await page.evaluate(() => (window as unknown as Win).__stratum!.engine.flyToLocation(174.8, -41.3, 1_200_000, 60));
-  await expect.poll(async () => (await st(page)).cameraFlying, { timeout: 5000 }).toBe(true);
-  await page.waitForTimeout(600);
-  // record where and when wheel input lands, and every change of the flight state, so a
-  // failure says whether input reached the globe and what happened to the flight
-  await page.evaluate(() => {
-    const w = window as unknown as { __wheels: string[]; __stratum: { store: { getState(): any; subscribe(f: (s: any, p: any) => void): void } } };
-    const t0 = performance.now();
-    const at = () => Math.round(performance.now() - t0);
-    w.__wheels = [];
-    window.addEventListener("wheel", (e) => w.__wheels.push(`${at()}ms ${(e.target as Element).tagName} flying=${w.__stratum.store.getState().cameraFlying}`), { capture: true, passive: true });
-    w.__stratum.store.subscribe((s, p) => {
-      if (s.cameraFlying !== p.cameraFlying) w.__wheels.push(`${at()}ms cameraFlying=${s.cameraFlying}`);
+/**
+ * Records the camera inside the page: what happened is then known from page timestamps,
+ * however late the answer reaches the test. This matters because a wheel zoom makes Cesium
+ * read the depth buffer back, which blocks the main thread until every queued software
+ * frame is drawn (seconds locally, longer on a slow runner). Polling from outside cannot
+ * run during that time, so a polling timeout says nothing about the flight.
+ */
+type Sample = { t: number; ticks: number; x: number; y: number; z: number; tweens: number; flying: boolean };
+type Probe = { input: { before: Sample; after: Sample } | null; sample(): Sample; wait(ms: number, ticks: number): Promise<Sample> };
+const installProbe = (page: Page, type: "wheel" | "pointerdown") =>
+  page.evaluate((type) => {
+    const w = window as unknown as Win & { __probe: Probe };
+    const { engine, store } = w.__stratum!;
+    const scene = engine.viewer.scene;
+    let ticks = 0;
+    const count = () => { ticks++; requestAnimationFrame(count); };
+    requestAnimationFrame(count);
+    const sample = (): Sample => {
+      const p = scene.camera.positionWC;
+      return { t: performance.now(), ticks, x: p.x, y: p.y, z: p.z, tweens: scene.tweens.length, flying: store.getState().cameraFlying };
+    };
+    const probe: Probe = {
+      input: null,
+      sample,
+      // at least `ms` later AND after `ticks` animation frames, so the camera had every chance to move
+      wait: (ms, n) => new Promise((resolve) => {
+        const from = sample();
+        const check = () => (performance.now() - from.t >= ms && ticks - from.ticks >= n ? resolve(sample()) : setTimeout(check, 50));
+        check();
+      }),
+    };
+    w.__probe = probe;
+    // window capture runs before the globe's own listeners, window bubble after them: the same input event
+    let before: Sample;
+    window.addEventListener(type, () => (before = sample()), { capture: true, passive: true, once: true });
+    window.addEventListener(type, () => (probe.input = { before, after: sample() }), { passive: true, once: true });
+  }, type);
+const probeWait = (page: Page, ms: number, ticks: number) =>
+  page.evaluate(({ ms, ticks }) => (window as unknown as { __probe: Probe }).__probe.wait(ms, ticks), { ms, ticks });
+const metres = (a: Sample, b: Sample) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+
+for (const input of ["wheel", "pointerdown"] as const) {
+  test(`camera: ${input} on the globe interrupts an automated flight and the camera stays put`, async ({ page }) => {
+    test.setTimeout(150_000);
+    await ready(page);
+    const box = (await page.getByTestId("globe").boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await installProbe(page, input);
+    // a deliberately long flight (60 s), so the software renderer cannot finish it first
+    const start = await page.evaluate(() => {
+      const w = window as unknown as Win & { __probe: Probe };
+      w.__stratum!.engine.flyToLocation(174.8, -41.3, 1_200_000, 60);
+      return w.__probe.sample();
     });
+    expect(start).toMatchObject({ flying: true, tweens: 1 });
+    await probeWait(page, 1500, 3);
+
+    if (input === "wheel") await page.mouse.wheel(0, -40); // does not select anything, unlike a click
+    else await page.mouse.down(); // held still: nothing but the flight could move the camera
+    const { before, after } = (await page.waitForFunction(() => (window as unknown as { __probe: Probe }).__probe.input, null, { timeout: 0 }).then((h) => h.jsonValue()))!;
+    // the flight was really under way and moving the camera...
+    expect(before).toMatchObject({ flying: true, tweens: 1 });
+    expect(before.t - start.t).toBeLessThan(60_000);
+    expect(metres(start, before)).toBeGreaterThan(1);
+    // ...and this very event ended it, in Cesium and in the application state
+    expect(after).toMatchObject({ flying: false, tweens: 0 });
+
+    // The outcome: once the wheel's own zoom step is over the camera does not move at all. A
+    // flight still running moves it by metres per frame even in its slow first seconds.
+    const a = await probeWait(page, 2000, 5);
+    const b = await probeWait(page, 2500, 5);
+    expect(metres(a, b)).toBeLessThan(0.01);
+    expect(b).toMatchObject({ flying: false, tweens: 0 });
+    if (input === "pointerdown") expect(metres(before, b)).toBeLessThan(0.01); // stopped where it was
+    await page.mouse.up();
   });
-  // a wheel step (it does not select anything, unlike a click)
-  await page.mouse.wheel(0, -40);
-  // In CI the software renderer can take seconds per frame and page.evaluate calls queue
-  // behind them, so wait inside the page. The flight lasts 60 s and this waits at most 30 s,
-  // so only an interrupted flight passes.
-  try {
-    await page.waitForFunction(() => !(window as unknown as Win).__stratum!.store.getState().cameraFlying, null, { timeout: 30_000, polling: 100 });
-  } catch (e) {
-    const wheels = await page.evaluate(() => (window as unknown as { __wheels: string[] }).__wheels);
-    throw new Error(`flight not interrupted; trace:\n${wheels.join("\n")}\n${String(e)}`);
-  }
-  // the flight stopped where it was and does not resume: the camera stays short of the target
-  const h1 = (await st(page)).cameraHeight;
-  await page.waitForTimeout(2500);
-  const h2 = (await st(page)).cameraHeight;
-  expect(Math.abs(h2 - h1) / h1).toBeLessThan(0.2);
-  expect(h2).toBeGreaterThan(2_000_000);
-});
+}
 
 test("reduced motion: flights are instant and the preference is applied to the document", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });

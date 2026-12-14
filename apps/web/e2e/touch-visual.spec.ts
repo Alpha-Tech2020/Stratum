@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./fixtures";
 
 /**
  * Phase 3.V on emulated iPads (Chromium + touch, not Safari): compact sheets, search
@@ -70,7 +70,7 @@ test("D3: imagery credits never cover the event sheet", async ({ page }, info) =
   await last.scrollIntoViewIfNeeded();
   const lb = (await last.boundingBox())!;
   expect(lb.y + Math.min(lb.height, 20)).toBeLessThanOrEqual(credits.y + 1);
-  await page.screenshot({ path: `e2e/.results/${info.project.name}-event-sheet.png` });
+  await page.screenshot({ path: `test-results/screens/${info.project.name}-event-sheet.png` });
 });
 
 test("compact sheet detents: grabber toggles half and full, search stays clear", async ({ page }, info) => {

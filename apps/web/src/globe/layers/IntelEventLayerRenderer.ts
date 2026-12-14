@@ -93,6 +93,8 @@ export class IntelEventLayerRenderer implements AnalysisRenderer, IntelLayerRend
     if (w) await this.deps.store.ensure(this.manifest, w, signal);
     signal?.throwIfAborted();
     if (this.destroyed) return;
+    // sync() reaches only loaded renderers: filters or the window may have changed meanwhile.
+    this.last = this.deps.state();
     this.marks = viewer.scene.primitives.add(new BillboardCollection({ scene: viewer.scene })) as BillboardCollection;
     this.height = this.deps.cameraHeight();
     this.redraw(true);
