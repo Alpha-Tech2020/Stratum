@@ -139,7 +139,7 @@ water scenes show rectangular seams on shelf seas).
 Stabilisation only: no new datasets, analytics or visual features. Earlier ADRs keep their
 numbers; this programme adds ADR-041 and ADR-042.
 
-### Phase 3.1A: Baseline recovery (PR #5, merged 2026-12-14)
+### Phase 3.1A: Baseline recovery ✅ (PR #5, merged 2026-12-14)
 Started because CI run #33 failed on `main` after PR #4 was merged: two browser tests failed,
 and the failure left no artefacts. Run #32 had passed on an identical tree.
 - [x] Feed and globe read the same records while partitions are still arriving (ADR-042); the intelligence test compares feed, globe and an independent count in one instant
@@ -147,17 +147,18 @@ and the failure left no artefacts. Run #32 had passed on an identical tree.
 - [x] Failed browser tests keep a screenshot, trace, browser log and application state; CI uploads results on every run (ADR-041)
 - [x] Browser suite split over four CI machines, same browser and same tests (ADR-041)
 - [x] CI green twice on the pull request; reviewed and merged by authorisation of the founder, who accepted ADR-041 and ADR-042
-- [ ] Founder acceptance testing
+- [x] Post-merge CI run #36 green on `main`; production serves the same files as a local build of the merge commit
+- [x] Founder acceptance testing on a MacBook: nine manual checks, all passed (reported 2026-12-14). The checks were not listed, and this is not an iPad or Safari result
 - [ ] Branch protection on `main`: configuration approved by the founder, who enables it (steps in DEPLOYMENT.md)
 
 ### Phase 3.1B: Country entities into the shared registry (architecture approved, implementation not started)
 - Proposal and approved decisions: docs/proposals/phase-3.1b-country-registry.md. Records only; no data, visual or analytical change
-- Stage 0 (tests first) is approved in principle and waits for founder acceptance of 3.1A; later stages each need explicit approval
+- Stage 0 (tests first) is approved in principle and waits for the founder's review of the proposal; later stages each need explicit approval
 
 ### Tracks 3.1-W (WebKit compatibility) and 3.1-P (real-device performance)
 - Separate from the entity migration; neither blocks the other. Not started
 
-### Tracked technical debt (from Phase 3.1A, accepted by the founder 2026-12-14)
+### Tracked technical debt (from Phase 3.1A and its post-merge verification; tracking approved by the founder 2026-12-14)
 | ID | Item | Evidence | Closed when |
 |---|---|---|---|
 | TD-1 | Moderate-load failure of the "partitions still arriving" browser test | M1 Pro with 10 load processes: 9 of 10 passed; this test timed out after 105 s without a frame, before its click. Made lighter since, stress run not repeated | the same stress run passes, or the stall is explained |
@@ -165,10 +166,6 @@ and the failure left no artefacts. Run #32 had passed on an identical tree.
 | TD-3 | Shader compilation hitch when event markers first appear | about 0.6 s once on an M1 Pro with Metal; 2 to 3 s in software rendering | track 3.1-P has measured an iPad and a decision is recorded |
 | TD-4 | Unexplained duration of the iPad-landscape indicator, profile and comparison test | 3.6 min once locally against a 4 min limit; 0.7 min in another local run; 1.4 to 2.6 min in CI | the cause is known, or ten CI runs stay under 3 min |
 | TD-5 | `IntelEventStore.ensure` called again for a window that is already loading resolves at once, though its comment says it waits | probe on PR #5 and on the version before it: same behaviour. No visible effect found: the layer keeps reporting "loading" and redraws as records arrive | a repeated call waits for the load in progress, with a test, or the comment states the real behaviour |
-
-Found during post-merge verification, proposed for tracking:
-| ID | Item | Evidence | Closed when |
-|---|---|---|---|
 | TD-6 | Event markers are tinted by the country colour layer when both are shown | same view before and after PR #5 is identical, so it is older. Marker colour carries the category, so the tint weakens it | the founder decides whether markers must draw above the colour layer |
 
 ## Phase 4: Economic Engine

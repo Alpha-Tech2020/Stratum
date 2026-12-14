@@ -1,8 +1,8 @@
 # Proposal: country entities in the shared registry (Phase 3.1B)
 
 Status: **architecture approved by the founder (2026-12-14); implementation not started.**
-Stage 0 waits for founder acceptance testing of Phase 3.1A. Every later stage needs explicit
-approval. It becomes ADR-043 when implemented and resolves the recorded deviation in ADR-025.
+Phase 3.1A is verified and accepted. Stage 0 waits for the founder's review of this proposal,
+and every later stage needs explicit approval. It becomes ADR-043 when implemented and resolves the recorded deviation in ADR-025.
 
 Scope is ownership of records in the browser. No data file, schema, entity ID, dataset, visual
 design or analytical feature changes. WebKit compatibility and real-device performance are
@@ -129,8 +129,8 @@ Stages 1 and 5 also compare the full list of IDs, names and owners before and af
 4. Observations stay separate from entity ownership.
 5. Existing identifiers, crosswalks, provenance, data files and behaviour are preserved.
 6. WebKit compatibility and device performance stay separate tracks.
-7. Stage 0 is approved in principle, to start after post-merge verification and founder
-   acceptance testing. Stages 1 to 5 are not authorised.
+7. Stage 0 is approved in principle, to start only after the founder has reviewed
+   this proposal. Stages 1 to 5 are not authorised.
 
 ## Separate tracks, not part of this migration
 
