@@ -1,7 +1,8 @@
 # Proposal: country entities in the shared registry (Phase 3.1B)
 
-Status: **proposed, not authorised for implementation** (2026-12-14). Approved in principle by
-the founder. If accepted it becomes ADR-043 and resolves the recorded deviation in ADR-025.
+Status: **architecture approved by the founder (2026-12-14); implementation not started.**
+Stage 0 waits for founder acceptance testing of Phase 3.1A. Every later stage needs explicit
+approval. It becomes ADR-043 when implemented and resolves the recorded deviation in ADR-025.
 
 Scope is ownership of records in the browser. No data file, schema, entity ID, dataset, visual
 design or analytical feature changes. WebKit compatibility and real-device performance are
@@ -120,13 +121,16 @@ Stages 1 and 5 also compare the full list of IDs, names and owners before and af
 | An event layer draws before countries arrive and leaves counts unplaced | covered by a stage 0 test. Any defect found is reported before it is fixed |
 | A reader triggers the large download | separate hooks plus the startup test |
 
-## 9. Decisions requested
+## 9. Decisions (founder, 2026-12-14)
 
-1. Keep one canonical country file (recommended), or copy it into the registry layer.
-2. Move ports and chokepoints in the same phase (recommended: they share the map, so leaving
-   them would keep the mirror alive).
-3. Leave observations in the store (recommended).
-4. Authorise stage 0 alone first, or stages 0 to 4 with a checkpoint before stage 5.
+1. One canonical country data file is kept.
+2. The entity registry is the sole owner of entity records in the browser.
+3. Ports and chokepoints are part of the eventual migration.
+4. Observations stay separate from entity ownership.
+5. Existing identifiers, crosswalks, provenance, data files and behaviour are preserved.
+6. WebKit compatibility and device performance stay separate tracks.
+7. Stage 0 is approved in principle, to start after post-merge verification and founder
+   acceptance testing. Stages 1 to 5 are not authorised.
 
 ## Separate tracks, not part of this migration
 

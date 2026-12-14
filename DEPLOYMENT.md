@@ -37,7 +37,7 @@ repositories on free plans, and minutes are counted per job: the
 browser suite alone used 40 to 51 minutes in runs #32 and #33, and is now split over four
 jobs. Check GitHub's current quota, and whether branch protection is still available on the plan, before switching.
 
-### Merging to `main` (recommended policy, not enabled)
+### Merging to `main` (approved policy, to be enabled by the founder)
 `main` deploys to production and has no branch protection or ruleset (checked 2026-12-14).
 Recommended ruleset for `main`, to be enabled only by the founder (Settings → Rules →
 Rulesets):
@@ -50,7 +50,7 @@ Rulesets):
 | Bypass list | empty | the rules apply to the owner and to automation too |
 | Required approvals | 1, **only once pull requests come from a separate identity** | GitHub does not let an author approve their own pull request |
 
-**Enabling it without being locked out.** Do this after PR #5 is merged and CI on `main` is
+**Enabling it without being locked out.** Do this while CI on `main` is
 green. The same rules are in `.github/rulesets/main.json`; nothing reads that file automatically.
 1. Settings → Rules → Rulesets → New ruleset → **Import a ruleset**, and choose that file. Or
    choose *New branch ruleset* and enter the settings below.

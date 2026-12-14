@@ -139,18 +139,20 @@ water scenes show rectangular seams on shelf seas).
 Stabilisation only: no new datasets, analytics or visual features. Earlier ADRs keep their
 numbers; this programme adds ADR-041 and ADR-042.
 
-### Phase 3.1A: Baseline recovery (in review, PR not merged)
+### Phase 3.1A: Baseline recovery (PR #5, merged 2026-12-14)
 Started because CI run #33 failed on `main` after PR #4 was merged: two browser tests failed,
 and the failure left no artefacts. Run #32 had passed on an identical tree.
 - [x] Feed and globe read the same records while partitions are still arriving (ADR-042); the intelligence test compares feed, globe and an independent count in one instant
 - [x] Camera interruption tested by where the camera goes, for wheel and pointer input
 - [x] Failed browser tests keep a screenshot, trace, browser log and application state; CI uploads results on every run (ADR-041)
 - [x] Browser suite split over four CI machines, same browser and same tests (ADR-041)
-- [ ] CI green on the pull request, then founder review
-- [ ] Branch protection on `main`: recommended in DEPLOYMENT.md, not enabled; needs the founder's decision
+- [x] CI green twice on the pull request; reviewed and merged by authorisation of the founder, who accepted ADR-041 and ADR-042
+- [ ] Founder acceptance testing
+- [ ] Branch protection on `main`: configuration approved by the founder, who enables it (steps in DEPLOYMENT.md)
 
-### Phase 3.1B: Country entities into the shared registry (approved in principle, implementation not authorised)
-- Proposal: docs/proposals/phase-3.1b-country-registry.md. Records only; no data, visual or analytical change
+### Phase 3.1B: Country entities into the shared registry (architecture approved, implementation not started)
+- Proposal and approved decisions: docs/proposals/phase-3.1b-country-registry.md. Records only; no data, visual or analytical change
+- Stage 0 (tests first) is approved in principle and waits for founder acceptance of 3.1A; later stages each need explicit approval
 
 ### Tracks 3.1-W (WebKit compatibility) and 3.1-P (real-device performance)
 - Separate from the entity migration; neither blocks the other. Not started
@@ -162,6 +164,12 @@ and the failure left no artefacts. Run #32 had passed on an identical tree.
 | TD-2 | Safari and WebKit compatibility unverified | iPad projects are Chromium with touch emulation | track 3.1-W reports on WebKit and on a device |
 | TD-3 | Shader compilation hitch when event markers first appear | about 0.6 s once on an M1 Pro with Metal; 2 to 3 s in software rendering | track 3.1-P has measured an iPad and a decision is recorded |
 | TD-4 | Unexplained duration of the iPad-landscape indicator, profile and comparison test | 3.6 min once locally against a 4 min limit; 0.7 min in another local run; 1.4 to 2.6 min in CI | the cause is known, or ten CI runs stay under 3 min |
+| TD-5 | `IntelEventStore.ensure` called again for a window that is already loading resolves at once, though its comment says it waits | probe on PR #5 and on the version before it: same behaviour. No visible effect found: the layer keeps reporting "loading" and redraws as records arrive | a repeated call waits for the load in progress, with a test, or the comment states the real behaviour |
+
+Found during post-merge verification, proposed for tracking:
+| ID | Item | Evidence | Closed when |
+|---|---|---|---|
+| TD-6 | Event markers are tinted by the country colour layer when both are shown | same view before and after PR #5 is identical, so it is older. Marker colour carries the category, so the tint weakens it | the founder decides whether markers must draw above the colour layer |
 
 ## Phase 4: Economic Engine
 - Prerequisite: Phase 3.1 complete, including country entities moved from the Zustand store into the entity registry (ADR-025 amendment)
