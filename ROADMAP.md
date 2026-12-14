@@ -149,10 +149,19 @@ and the failure left no artefacts. Run #32 had passed on an identical tree.
 - [ ] CI green on the pull request, then founder review
 - [ ] Branch protection on `main`: recommended in DEPLOYMENT.md, not enabled; needs the founder's decision
 
-### Phase 3.1B: Country entities into the shared registry (recommended, not approved)
-- Country entities move from the Zustand store into `EntityRegistry` (ADR-025 amendment), in steps that each keep the suite green
-- Real WebKit and real-GPU checks, reported separately from CI
-- Scope and order need the founder's approval before work starts
+### Phase 3.1B: Country entities into the shared registry (approved in principle, implementation not authorised)
+- Proposal: docs/proposals/phase-3.1b-country-registry.md. Records only; no data, visual or analytical change
+
+### Tracks 3.1-W (WebKit compatibility) and 3.1-P (real-device performance)
+- Separate from the entity migration; neither blocks the other. Not started
+
+### Tracked technical debt (from Phase 3.1A, accepted by the founder 2026-12-14)
+| ID | Item | Evidence | Closed when |
+|---|---|---|---|
+| TD-1 | Moderate-load failure of the "partitions still arriving" browser test | M1 Pro with 10 load processes: 9 of 10 passed; this test timed out after 105 s without a frame, before its click. Made lighter since, stress run not repeated | the same stress run passes, or the stall is explained |
+| TD-2 | Safari and WebKit compatibility unverified | iPad projects are Chromium with touch emulation | track 3.1-W reports on WebKit and on a device |
+| TD-3 | Shader compilation hitch when event markers first appear | about 0.6 s once on an M1 Pro with Metal; 2 to 3 s in software rendering | track 3.1-P has measured an iPad and a decision is recorded |
+| TD-4 | Unexplained duration of the iPad-landscape indicator, profile and comparison test | 3.6 min once locally against a 4 min limit; 0.7 min in another local run; 1.4 to 2.6 min in CI | the cause is known, or ten CI runs stay under 3 min |
 
 ## Phase 4: Economic Engine
 - Prerequisite: Phase 3.1 complete, including country entities moved from the Zustand store into the entity registry (ADR-025 amendment)
