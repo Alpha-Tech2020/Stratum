@@ -54,7 +54,10 @@ change.
 `pnpm build` · `pnpm test:e2e`
 
 Browser tests must run on Playwright's default headless shell (the CI browser). Don't
-point `PLAYWRIGHT_CHROME_PATH` at a full Chrome to make tests pass.
+point `PLAYWRIGHT_CHROME_PATH` at a full Chrome to make tests pass. Specs import `test` from
+`e2e/fixtures.ts` (failure artefacts). No retries and no longer timeouts to hide a flaky test:
+software rendering blocks the page for seconds, so compare related values in one
+`page.evaluate` and record short-lived events inside the page (ADR-041).
 
 ## Deployment
 - The frontend must stay deployable as static files (DEPLOYMENT.md). Never make the
@@ -77,7 +80,8 @@ point `PLAYWRIGHT_CHROME_PATH` at a full Chrome to make tests pass.
 - Join provider codes only through registry crosswalks; record ambiguous and unmatched
   codes. Overrides need a stated basis (see `FIPS_OVERRIDES`, WDI `XKX`).
 - Event time is the `intelTime` window (ADR-031); do not link it silently to the annual
-  `time.year` cursor. Event data lives in `IntelEventStore`, not in React state.
+  `time.year` cursor. Event data lives in `IntelEventStore`, not in React state; the store
+  announces every change in what it returns at once, so feed and globe agree (ADR-042).
 - Relationship layers must describe their method in `relationship_types`, including what
   not to read into them (e.g. voting similarity is not an alliance).
 

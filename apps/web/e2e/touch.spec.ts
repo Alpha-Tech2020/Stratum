@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./fixtures";
 
 /** Emulated iPad (Chromium + touch). Verifies touch logic and layout, not Safari itself. */
 type Win = { __stratum?: { store: { getState(): Record<string, any> } } };
@@ -53,7 +53,7 @@ test("touch: tap selects a country, no hover state, tapped coordinates shown", a
     expect(mc.y - (sb.y + sb.height)).toBeGreaterThanOrEqual(8);
   }
   await page.waitForTimeout(800);
-  await page.screenshot({ path: `e2e/.results/${info.project.name}-selected.png` });
+  await page.screenshot({ path: `test-results/screens/${info.project.name}-selected.png` });
 });
 
 test("touch: catalogue panel, layer toggle and opacity by tap", async ({ page }, info) => {
@@ -76,7 +76,7 @@ test("touch: catalogue panel, layer toggle and opacity by tap", async ({ page },
   await row.getByRole("button", { name: /details/ }).tap();
   await row.getByRole("slider").fill("40");
   expect((await st(page)).layers["ne-admin0-countries"].opacity).toBeCloseTo(0.4);
-  await page.screenshot({ path: `e2e/.results/${info.project.name}-layers.png` });
+  await page.screenshot({ path: `test-results/screens/${info.project.name}-layers.png` });
 });
 
 test("touch: search with on-screen keyboard flow and fly-to", async ({ page }) => {
@@ -161,7 +161,7 @@ test("touch: indicator, profile tabs, chart readout and comparison by tap", asyn
   const rm = (await cmp.getByRole("button", { name: /Remove Kenya/ }).boundingBox())!;
   expect(rm.width).toBeGreaterThanOrEqual(40);
   await page.waitForTimeout(800);
-  await page.screenshot({ path: `e2e/.results/${info.project.name}-compare.png` });
+  await page.screenshot({ path: `test-results/screens/${info.project.name}-compare.png` });
 });
 
 test("touch: intelligence feed, event inspector and geopolitics tab by tap", async ({ page }, info) => {

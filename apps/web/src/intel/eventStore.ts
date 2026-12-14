@@ -35,8 +35,12 @@ function partInterval(p: Partition): Interval | null {
  * Lazily loads intelligence-event partitions (columnar/1) for a time window and keeps
  * them outside React state. Moving the window aborts loads that are no longer wanted
  * (stale requests) and evicts old partitions beyond a small LRU allowance, so memory
- * follows what is on screen rather than everything ever viewed. Subscribers are told
- * when data arrives or fails (the store bumps `intelVersion`).
+ * follows what is on screen rather than everything ever viewed.
+ *
+ * Whatever `events()` or `status()` would newly return is announced in the same task: when
+ * the window changes and as each partition arrives or fails (the store bumps
+ * `intelVersion`). The feed reads on a notification and the globe also on camera moves and
+ * hover, so an unannounced change would make them show different records.
  */
 export class IntelEventStore {
   private readonly layers = new Map<string, Map<string, Part>>();
@@ -103,19 +107,21 @@ export class IntelEventStore {
             entry.state = "ready";
             entry.events = events;
             entry.controller = undefined;
+            this.emit();
           },
           (e: unknown) => {
             if (controller.signal.aborted || parts.get(p.key) !== entry) return;
             entry.state = "error";
             entry.error = (e as Error).message;
             entry.controller = undefined;
+            this.emit();
           },
         ),
       );
     }
     this.evict(m.id);
-    if (pending.length) this.emit();
-    const all = Promise.all(pending).then(() => this.emit());
+    this.emit();
+    const all = Promise.all(pending).then(() => undefined);
     if (!signal) return all;
     signal.throwIfAborted();
     await Promise.race([

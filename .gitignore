@@ -8,7 +8,7 @@ __pycache__/
 # build / test output
 apps/web/dist/
 apps/web/dist-e2e/
-apps/web/e2e/.results/
+apps/web/test-results/
 *.tsbuildinfo
 
 # raw upstream downloads (reproducible via `pnpm data:build`; provenance recorded in manifests)

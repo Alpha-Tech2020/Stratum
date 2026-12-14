@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./fixtures";
 
 /**
  * Phase 3: event datasets, event window, feed, inspector, globe layer, country
@@ -22,6 +22,42 @@ const S = (page: Page) =>
   });
 const summary = (page: Page, id: string) => page.evaluate((id) => (window as unknown as Win).__stratum!.engine.intelSummary(id), id);
 const held = (page: Page, id: string) => page.evaluate((id) => (window as unknown as Win).__stratum!.intel.held(id), id);
+
+/**
+ * One dataset's records as the feed counts them, as the globe draws them, and as counted here
+ * from the loaded partitions, all read in the same instant. `text` is the text filter in force.
+ */
+const counts = (page: Page, id: string, text = "") =>
+  page.evaluate(({ id, text }) => {
+    const h = (window as unknown as Win).__stratum!;
+    const status = document.querySelector('[data-testid="intel-feed-status"]')!;
+    const n = (s: string | null | undefined) => Number((s ?? "").replace(/,/g, ""));
+    const { from, to } = h.store.getState().intelTime.window;
+    const inWindow = h.intel.events(id).filter((e) => {
+      // UCDP dates are days or day ranges; the window is half-open [from, to)
+      const start = e.occurred.instant ?? e.occurred.start, end = e.occurred.instant ?? e.occurred.end;
+      return start.slice(0, 10) < to && end.slice(0, 10) >= from;
+    });
+    const hay = (e: any) => `${e.title} ${e.summary ?? ""} ${e.location.name ?? ""} ${e.id} ${e.source_classification.label ?? ""}`.toLowerCase();
+    return {
+      loading: h.store.getState().layers[id].status === "loading" || status.textContent!.includes("loading"),
+      feed: n(status.querySelector(".mono")!.textContent),
+      globe: h.engine.intelSummary(id)?.records as number | undefined,
+      expected: inWindow.filter((e) => hay(e).includes(text.toLowerCase())).length,
+    };
+  }, { id, text });
+
+/** Wait until the window has loaded and feed and globe both show exactly the applicable records; returns how many. */
+async function settledCount(page: Page, id: string, text = ""): Promise<number> {
+  let c = await counts(page, id, text);
+  await expect
+    .poll(async () => {
+      c = await counts(page, id, text);
+      return { loading: c.loading, feed: c.feed === c.expected, globe: c.globe === c.expected, detail: c };
+    })
+    .toMatchObject({ loading: false, feed: true, globe: true });
+  return c.expected;
+}
 
 const dataRequests: string[] = [];
 
@@ -56,15 +92,11 @@ test("intelligence: latest window, lazy partitions, feed, filters and inspector"
   await expect(page.getByTestId("intel-window-label")).toHaveText("Oct 2026");
   await expect.poll(async () => (await S(page)).layers["ucdp-candidate-events"].status).toBe("ready");
   expect(dataRequests.filter((p) => p.includes("/ucdp-candidate-events/"))).toEqual([expect.stringContaining("2026-10")]);
-  const status = page.getByTestId("intel-feed-status");
-  await expect(status).toContainText(/[\d,]+ records/);
-  const total = Number((await status.locator(".mono").first().textContent())!.replace(/,/g, ""));
+  // the feed lists and the globe draws (points, rings, cluster members, country-level) the same records
+  const total = await settledCount(page, "ucdp-candidate-events");
   expect(total).toBeGreaterThan(100);
   // feed is virtualised: far fewer rows in the DOM than records
   expect(await page.locator(".feed-row").count()).toBeLessThan(60);
-
-  // the globe draws the same records: points + rings + clustered members + country-level
-  await expect.poll(async () => (await summary(page, "ucdp-candidate-events"))?.records).toBe(total);
 
   // step back one month: the earlier partition loads, latest mode is off
   await page.getByRole("button", { name: "Previous window" }).click();
@@ -74,9 +106,9 @@ test("intelligence: latest window, lazy partitions, feed, filters and inspector"
 
   // text filter narrows the feed and the globe together
   await page.getByRole("searchbox", { name: "Search events" }).fill("Ukraine");
-  await expect.poll(async () => Number((await status.locator(".mono").first().textContent())!.replace(/,/g, ""))).toBeLessThan(total);
-  const filtered = Number((await status.locator(".mono").first().textContent())!.replace(/,/g, ""));
-  await expect.poll(async () => (await summary(page, "ucdp-candidate-events"))?.records).toBe(filtered);
+  const filtered = await settledCount(page, "ucdp-candidate-events", "Ukraine");
+  expect(filtered).toBeGreaterThan(0);
+  expect(filtered).toBeLessThan(await page.evaluate(() => (window as unknown as Win).__stratum!.intel.events("ucdp-candidate-events").length));
 
   // a row opens the inspector with evidence, precision and sources
   await page.locator(".feed-row").first().click();
@@ -94,6 +126,44 @@ test("intelligence: latest window, lazy partitions, feed, filters and inspector"
   await panel.getByRole("button", { name: "Clear all" }).click();
   await page.getByRole("button", { name: "Latest", exact: true }).click(); // the timeline holds the window controls on wide layouts
   await expect(page.getByTestId("intel-window-label")).toHaveText("Oct 2026");
+});
+
+test("intelligence: feed and globe show the same records while partitions are still arriving", async ({ page }) => {
+  // Regression (Phase 3.1A). One partition of the year is held back until the test lets it go,
+  // so the half-loaded state does not depend on the speed of the machine.
+  const id = "ucdp-candidate-events";
+  let release!: () => void;
+  const held = new Promise<void>((r) => (release = r));
+  await page.route(/\/ucdp-candidate-events\/2026-03/, async (r) => {
+    await held;
+    await r.continue();
+  });
+  // This test is about records, not pixels: draw as little as the app allows.
+  await page.addInitScript(() => localStorage.setItem("stratum.display.v1", JSON.stringify({ quality: "performance" })));
+  await ready(page);
+  expect(await page.evaluate(() => (window as unknown as Win).__stratum!.store.getState().quality)).toBe("performance");
+  await page.getByTestId("rail-intel").click();
+  await page.getByTestId("intel-panel").locator(`[data-layer-id="${id}"] input`).check();
+  const latest = await settledCount(page, id);
+  await page.getByRole("button", { name: "Year", exact: true }).click();
+  // nine of the ten partitions have arrived
+  await expect.poll(() => page.evaluate((id) => new Set((window as unknown as Win).__stratum!.intel.events(id).map((e) => e.occurred.instant ?? e.occurred.start).map((d: string) => d.slice(0, 7))).size, id)).toBeGreaterThanOrEqual(9);
+  const agree = async () => {
+    const c = await counts(page, id);
+    return { loading: c.loading, feed: c.feed === c.expected, globe: c.globe === c.expected, detail: c };
+  };
+  await expect.poll(agree).toMatchObject({ loading: true, feed: true, globe: true });
+  const partial = (await counts(page, id)).expected;
+  expect(partial).toBeGreaterThan(latest);
+  // a camera move redraws the globe: it must not show records the feed does not list
+  const height = () => page.evaluate(() => (window as unknown as Win).__stratum!.engine.viewer.camera.positionCartographic.height as number);
+  const before = await height();
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  await expect.poll(height).toBeLessThan(before * 0.9);
+  await expect.poll(async () => (await page.evaluate(() => (window as unknown as Win).__stratum!.store.getState().cameraFlying))).toBe(false);
+  expect(await agree()).toMatchObject({ loading: true, feed: true, globe: true });
+  release();
+  expect(await settledCount(page, id)).toBeGreaterThan(partial);
 });
 
 test("intelligence: country-level reports are counted per country, never drawn as points", async ({ page }) => {

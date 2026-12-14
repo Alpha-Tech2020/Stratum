@@ -30,10 +30,32 @@ STRATUM's current status (personal research and portfolio project). A commercial
 STRATUM would need a paid plan or a different host. The build is plain static files,
 so any static host works.
 
-**Private repository:** the owner intends to make the repository private. The account
-is a personal GitHub account, which Vercel Hobby can deploy from privately. GitHub
-Actions minutes are limited for private repositories on free plans; one CI run currently
-takes roughly 10–15 minutes, so check GitHub's current quota after the switch.
+**Repository visibility:** the repository is public (checked 2026-12-14). The owner has
+said they intend to make it private. The account is a personal GitHub account, which Vercel
+Hobby can deploy from privately. GitHub Actions minutes are limited for private
+repositories on free plans, and minutes are counted per job: the
+browser suite alone used 40 to 51 minutes in runs #32 and #33, and is now split over four
+jobs. Check GitHub's current quota, and whether branch protection is still available on the plan, before switching.
+
+### Merging to `main` (recommended policy, not enabled)
+`main` deploys to production and has no branch protection or ruleset (checked 2026-12-14).
+Recommended ruleset for `main`, to be enabled only by the founder (Settings → Rules →
+Rulesets):
+
+| Rule | Setting | Why |
+|---|---|---|
+| Require a pull request | on | no direct pushes |
+| Required status check | `ci-ok`, branch up to date before merging | one check that covers every job; run #33 failed only after the merge |
+| Block force pushes and deletion | on | history stays intact |
+| Bypass list | empty | the rules apply to the owner and to automation too |
+| Required approvals | 1, **only once pull requests come from a separate identity** | GitHub does not let an author approve their own pull request |
+
+Pull requests are currently opened from the owner's own account, which is also the only
+collaborator. Requiring an approval today would block every merge. Two ways forward:
+1. *Now:* require the pull request and `ci-ok`, with approvals at 0. The founder's approval
+   is then the act of merging, and is a convention rather than something GitHub enforces.
+2. *Enforced:* open automated pull requests from a separate account or GitHub App without
+   merge or administration rights, and require one approval from the founder.
 
 ---
 

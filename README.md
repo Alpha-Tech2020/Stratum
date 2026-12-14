@@ -70,7 +70,9 @@ layout, **not** Safari. They run against a separate e2e build that includes the
 Install the browser once with `pnpm --filter @stratum/web exec playwright install --only-shell chromium`.
 This is Playwright's default headless shell, the same browser CI uses. Avoid pointing
 `PLAYWRIGHT_CHROME_PATH` at a full Chrome: it behaves differently and once hid a bug
-that failed in CI. Set `STRATUM_E2E_URL` to test an already-running server that serves
+that failed in CI. A failed test leaves its screenshot, trace, browser log and application
+state in `apps/web/test-results/failures/` (open a trace with `playwright show-trace`); CI
+uploads the same folder as `e2e-results-<shard>`. Set `STRATUM_E2E_URL` to test an already-running server that serves
 an e2e build. Tests use software WebGL (SwiftShader), so no GPU is needed.
 
 ## Using the app

@@ -14,6 +14,15 @@ import { defineConfig } from "@playwright/test";
  * post-tap boundary events that once broke CI while local runs passed). Prefer leaving
  * PLAYWRIGHT_CHROME_PATH unset; if you must set it, point it at a chrome-headless-shell.
  *
+ * Failures keep a screenshot, a trace (open with `playwright show-trace`), the browser log
+ * and the application state (e2e/fixtures.ts) in test-results/. The folder must not be
+ * hidden: actions/upload-artifact skips dot-folders. results.json lists every test with
+ * its duration and is written on every run. There are no retries: a flaky test must fail.
+ *
+ * CI splits the suite across machines with --shard. `fullyParallel` lets a shard start in
+ * the middle of a file; tests still run one at a time (one worker), since software rendering
+ * uses every core.
+ *
  * All projects use software WebGL (SwiftShader). Tests run against the e2e build
  * (`pnpm build:e2e` -> dist-e2e/, which includes the window.__stratum test hook). Set
  * STRATUM_E2E_URL to test an already-running server instead; it must serve an e2e build.
@@ -38,11 +47,16 @@ export default defineConfig({
   testDir: "e2e",
   timeout: 120_000,
   expect: { timeout: 60_000 },
-  fullyParallel: false,
+  fullyParallel: true,
   workers: 1,
-  reporter: [["list"]],
-  outputDir: "e2e/.results",
+  forbidOnly: !!process.env.CI,
+  retries: 0,
+  reporter: [["list"], ["json", { outputFile: "test-results/results.json" }], ...(process.env.CI ? [["github"] as ["github"]] : [])],
+  outputDir: "test-results/failures",
   use: {
+    screenshot: "only-on-failure",
+    // DOM snapshots and sources, without the continuous screencast (it competes with software rendering)
+    trace: { mode: "retain-on-failure", screenshots: false, snapshots: true, sources: true },
     baseURL: external ?? "http://127.0.0.1:4173",
     launchOptions: {
       executablePath: chromePath,

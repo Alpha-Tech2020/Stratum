@@ -635,3 +635,47 @@ uniformly navy and the Night rim grey.
   mid sequential steps come within ΔE 4–6 of the grey. For those readers the distinction
   rests on translucency (the imagery shows through no-data countries), which the test
   enforces as no-data alpha ≤ half the data opacity.
+
+## ADR-041 CI evidence: sharded browser tests, results on every run, one required check (2026-12-14)
+**Context.** Run #33 failed on `main` with the same tree that had passed as run #32. The two
+failed tests left nothing to examine: no trace or screenshot was configured, and the upload
+step looked for `e2e/.results`, a hidden folder that `actions/upload-artifact` skips. The
+browser suite took 40 to 51 minutes in one job.
+**Decision.**
+- *Artefacts.* Output goes to `apps/web/test-results/` (not hidden). On failure: screenshot,
+  trace, browser log and application state. `results.json` is written always and uploaded
+  always, with `if-no-files-found: error`, so a green run also proves that the upload works.
+  Traces leave out the screencast, which competes with software rendering.
+- *Sharding.* Four machines, each with one worker, using Playwright's `--shard`. Same headless
+  shell, same flags, same tests. More workers on one machine would not help, since
+  SwiftShader already uses every core. Shards do not cancel each other.
+- *No retries.* A flaky test fails.
+- *`ci-ok`* needs every job and is the one name to require in branch protection. It also fails
+  if a shard's report is missing or a skipped test gives no reason.
+- *Actions* are pinned to commits and moved to releases that run on Node 24.
+- *Test rule.* Software rendering can block the page: a wheel zoom reads the depth buffer back,
+  and the first event markers wait for a shader to compile (2 to 3 s on an M1 Pro, 10 to 18 s
+  with its cores busy). How soon a poll is answered therefore says nothing about the
+  application. Values that belong together are read in one evaluation, short-lived events are
+  recorded in the page, and a test waits for the state it depends on (a flight has ended, a
+  panel has been measured), not for a value passed on the way there.
+**Consequences.** Faster feedback for slightly more machine time, since setup repeats per shard.
+In run #34 the shards' tests took 12 to 19 minutes and the whole run 20, against 51 minutes of
+browser tests in run #33. The extra machine time matters if the repository becomes private (DEPLOYMENT.md). Extends ADR-017; its browser
+choice is unchanged.
+
+## ADR-042 The event store announces every change at once (2026-12-14)
+**Context.** In a window of several partitions each one became readable on arrival, but
+`IntelEventStore` told subscribers only after the slowest. The feed reads on a notification;
+the globe also redraws on camera moves and hover. A camera move during loading therefore drew
+records the feed did not list. With one partition of the 2026 year window held back, the feed
+showed 2,389 records and the globe 16,972.
+**Decision.** Whatever `events()` or `status()` would newly return is announced in the same
+task: when the window changes, and as each partition arrives or fails. A renderer re-reads
+filters and window after its own asynchronous load, because `sync()` reaches loaded renderers only.
+**Alternatives.** Hiding partial data until all partitions arrive would also keep the two
+in step, but it delays the first records and lets one failed partition hide the others.
+**Consequences.** Both views fill in together, with "loading" shown until the window is
+complete. More redraws: for the UCDP GED 2025 year window (M1 Pro, software rendering) the
+first records appear after about 0.1 s instead of 0.4 s, and the complete set after about
+0.9 s instead of 0.4 s. The longest main-thread task fell from 135 ms to 98 ms.

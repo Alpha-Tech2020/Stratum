@@ -69,7 +69,7 @@ Static-first (ADR-018); design in ARCHITECTURE.md §8, ADR-019 to ADR-024.
 - Tile proxy and cache for remote imagery
 - Would need a hosting decision (and approval if paid) before any work
 
-## Phase 3: Geopolitical Intelligence ✅ (2026-12-09, PR pending review)
+## Phase 3: Geopolitical Intelligence ✅ (2026-12-09, PR #3)
 Design in ARCHITECTURE.md §9, ADR-025 to ADR-033.
 - [x] Entity registry with crosswalks (FIPS 10-4, Gleditsch–Ward, CAMEO, Correlates of War); ambiguous and unmatched codes recorded, never guessed
 - [x] Intelligence event schema (`intel-event/1.0`) with evidence and revision status, explicit time and location precision; columnar partitions
@@ -88,7 +88,7 @@ Design in ARCHITECTURE.md §9, ADR-025 to ADR-033.
 - GDELT is a snapshot; a scheduled refresh needs the owner's approval.
 - Not started: disputed-boundary variants, regional aggregation.
 
-## Phase 3.V: Visual identity, graphics and experience ✅ (2026-12-10, PR pending review)
+## Phase 3.V: Visual identity, graphics and experience ✅ (2026-12-10, PR #4, merged 2026-12-12)
 Design in DESIGN.md and ARCHITECTURE.md §10, ADR-034 to ADR-038.
 - [x] Design tokens (colour, type, spacing, radii, elevation, motion, layers); Lucide icons; reduced-motion support
 - [x] Visual modes (Cinematic, Analytical, Night) and graphics quality (Performance, Balanced, High), user-chosen and stored locally
@@ -103,9 +103,9 @@ Design in DESIGN.md and ARCHITECTURE.md §10, ADR-034 to ADR-038.
 **Open items:**
 - Owner's device check of the Phase 3.V items in DEPLOYMENT.md (iPad sheets, orientation change, standalone mode, Safari backdrop blur).
 - NASA GIBS (Blue Marble and Black Marble) unreachable from the build environment; night lights unverified in a browser.
-- Countries still live in the Zustand store (ADR-025 amendment); moving them into the registry is a Phase 4 prerequisite.
+- Countries still live in the Zustand store (ADR-025 amendment); moving them into the registry is a Phase 4 prerequisite, recommended for Phase 3.1B.
 
-## Spatial design transformation ✅ (2026-12-10, part of the Phase 3.V PR, pending review)
+## Spatial design transformation ✅ (2026-12-10, part of PR #4)
 Design in DESIGN.md, ARCHITECTURE.md §11 and ADR-039.
 - [x] Glass material, champagne accent and type scale as tokens, with opaque fallbacks
 - [x] Top bar with workspace switcher; contextual tool rail; floating panels aligned to one top line
@@ -119,7 +119,7 @@ Design in DESIGN.md, ARCHITECTURE.md §11 and ADR-039.
 - Owner's device check of DEPLOYMENT.md items 30–35 (glass cost and look in Safari, sheets, map controls).
 - WebKit was not available in the build environment; no Safari behaviour is claimed.
 
-## Phase 3.V.2: Planetary rendering and visual craftsmanship ✅ (2026-12-10, part of the Phase 3.V PR, pending review)
+## Phase 3.V.2: Planetary rendering and visual craftsmanship ✅ (2026-12-10, part of PR #4)
 Design in ADR-040, ARCHITECTURE.md §12, DESIGN.md and DATA_SOURCES.md.
 - [x] Rendering audit (imagery, lighting, sky, atmosphere, quality); GIBS block traced to the build environment's network policy
 - [x] Progressive imagery: bundled Natural Earth II → Blue Marble NG → Landsat WELD 2000 at regional zoom
@@ -135,8 +135,27 @@ water scenes show rectangular seams on shelf seas).
 
 **Open items:** owner's device check of DEPLOYMENT.md items 36–45.
 
+## Phase 3.1: Engineering baseline (before any Phase 4 work)
+Stabilisation only: no new datasets, analytics or visual features. Earlier ADRs keep their
+numbers; this programme adds ADR-041 and ADR-042.
+
+### Phase 3.1A: Baseline recovery (in review, PR not merged)
+Started because CI run #33 failed on `main` after PR #4 was merged: two browser tests failed,
+and the failure left no artefacts. Run #32 had passed on an identical tree.
+- [x] Feed and globe read the same records while partitions are still arriving (ADR-042); the intelligence test compares feed, globe and an independent count in one instant
+- [x] Camera interruption tested by where the camera goes, for wheel and pointer input
+- [x] Failed browser tests keep a screenshot, trace, browser log and application state; CI uploads results on every run (ADR-041)
+- [x] Browser suite split over four CI machines, same browser and same tests (ADR-041)
+- [ ] CI green on the pull request, then founder review
+- [ ] Branch protection on `main`: recommended in DEPLOYMENT.md, not enabled; needs the founder's decision
+
+### Phase 3.1B: Country entities into the shared registry (recommended, not approved)
+- Country entities move from the Zustand store into `EntityRegistry` (ADR-025 amendment), in steps that each keep the suite green
+- Real WebKit and real-GPU checks, reported separately from CI
+- Scope and order need the founder's approval before work starts
+
 ## Phase 4: Economic Engine
-- Prerequisite: country entities move from the Zustand store into the entity registry (ADR-025 amendment)
+- Prerequisite: Phase 3.1 complete, including country entities moved from the Zustand store into the entity registry (ADR-025 amendment)
 - Bilateral trade flows (relationships, time-bounded), network renderer (arcs), concentration metrics
 - Supply-chain graph prototypes (NetworkX), with documented methodology
 

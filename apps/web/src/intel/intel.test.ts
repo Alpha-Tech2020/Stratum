@@ -144,3 +144,44 @@ describe("IntelEventStore.release", () => {
     expect(fn).not.toHaveBeenCalled();
   });
 });
+
+describe("IntelEventStore notifications (feed and globe read the same records)", () => {
+  it("never exposes records or failures that subscribers have not been told about", async () => {
+    // Regression (Phase 3.1A): in a window of several partitions, each one became readable
+    // as it arrived but subscribers were told only after the slowest. A camera move then
+    // redrew the globe with records the feed did not list.
+    const settle: Record<string, { ok(): void; fail(): void }> = {};
+    const store = new IntelEventStore({
+      loadIntelEvents: (_m, p) =>
+        new Promise((resolve, reject) => {
+          settle[p.key] = {
+            ok: () => resolve([ev(p.key, { instant: `${p.key}-10`, precision: "day" })]),
+            fail: () => reject(new Error("HTTP 500")),
+          };
+        }),
+    });
+    const read = () => ({ events: store.events("test-events").map((e) => e.provider_event_id), status: store.status(manifest) });
+    let told = read(); // what a subscriber that reads on every notification (the feed) shows
+    store.subscribe(() => (told = read()));
+    const flush = () => new Promise((r) => setTimeout(r, 0));
+
+    const all = store.ensure(manifest, { from: "2024-01-01", to: "2024-04-01" });
+    expect(told).toEqual(read());
+    settle["2024-02"]!.ok();
+    await flush();
+    expect(read().events).toEqual(["2024-02"]);
+    expect(told).toEqual(read());
+    settle["2024-03"]!.fail();
+    await flush();
+    expect(read().status).toMatchObject({ loading: 1, ready: 1, failed: [{ key: "2024-03" }] });
+    expect(told).toEqual(read());
+    settle["2024-01"]!.ok();
+    await all;
+    expect(told.events).toEqual(["2024-01", "2024-02"]);
+
+    // A window whose partitions are already held changes what is readable without any load.
+    void store.ensure(manifest, { from: "2024-01-01", to: "2024-02-01" });
+    expect(read().events).toEqual(["2024-01"]);
+    expect(told).toEqual(read());
+  });
+});
