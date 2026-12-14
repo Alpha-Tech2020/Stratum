@@ -92,8 +92,8 @@ test("graphics quality changes rendering settings and is only changed by the use
  * run during that time, so a polling timeout says nothing about the flight.
  */
 type Sample = { t: number; ticks: number; x: number; y: number; z: number; tweens: number; flying: boolean };
-type Probe = { input: { before: Sample; after: Sample } | null; sample(): Sample; wait(ms: number, ticks: number): Promise<Sample> };
-const installProbe = (page: Page, type: "wheel" | "pointerdown") =>
+type Probe = { input: { before: Sample; after: Sample } | null; sample(): Sample; wait(ms: number, ticks: number): Promise<Sample>; travelled(from: Sample, metres: number): Promise<void> };
+const installProbe = (page: Page, type: "wheel" | "pointerdown" | "click") =>
   page.evaluate((type) => {
     const w = window as unknown as Win & { __probe: Probe };
     const { engine, store } = w.__stratum!;
@@ -112,6 +112,10 @@ const installProbe = (page: Page, type: "wheel" | "pointerdown") =>
       wait: (ms, n) => new Promise((resolve) => {
         const from = sample();
         const check = () => (performance.now() - from.t >= ms && ticks - from.ticks >= n ? resolve(sample()) : setTimeout(check, 50));
+        check();
+      }),
+      travelled: (from, metres) => new Promise((resolve) => {
+        const check = () => { const s = sample(); if (Math.hypot(s.x - from.x, s.y - from.y, s.z - from.z) >= metres) resolve(); else setTimeout(check, 50); };
         check();
       }),
     };
@@ -139,7 +143,8 @@ for (const input of ["wheel", "pointerdown"] as const) {
       return w.__probe.sample();
     });
     expect(start).toMatchObject({ flying: true, tweens: 1 });
-    await probeWait(page, 1500, 3);
+    // The flight starts very gently: interrupt it once it is measurably moving, not after a fixed time.
+    await page.evaluate((from) => (window as unknown as { __probe: Probe }).__probe.travelled(from, 100), start);
 
     if (input === "wheel") await page.mouse.wheel(0, -40); // does not select anything, unlike a click
     else await page.mouse.down(); // held still: nothing but the flight could move the camera
@@ -147,7 +152,7 @@ for (const input of ["wheel", "pointerdown"] as const) {
     // the flight was really under way and moving the camera...
     expect(before).toMatchObject({ flying: true, tweens: 1 });
     expect(before.t - start.t).toBeLessThan(60_000);
-    expect(metres(start, before)).toBeGreaterThan(1);
+    expect(metres(start, before)).toBeGreaterThanOrEqual(100);
     // ...and this very event ended it, in Cesium and in the application state
     expect(after).toMatchObject({ flying: false, tweens: 0 });
 
@@ -167,9 +172,15 @@ test("reduced motion: flights are instant and the preference is applied to the d
   await ready(page);
   const input = page.getByRole("textbox", { name: "Search places" });
   await input.fill("japan");
+  await installProbe(page, "click");
   await page.getByRole("option").filter({ hasText: "Japan" }).first().click();
-  await expect.poll(async () => (await st(page)).cameraHeight, { timeout: 3000 }).toBeLessThan(5_000_000);
-  expect((await st(page)).cameraFlying).toBe(false);
+  // Instant means within the click itself: the camera is already there and no flight is running.
+  // (The store's cameraHeight follows on the next drawn frame, which can take seconds in software.)
+  const { before, after } = (await page.waitForFunction(() => (window as unknown as { __probe: Probe }).__probe.input, null, { timeout: 0 }).then((h) => h.jsonValue()))!;
+  const height = (s: Sample) => Math.hypot(s.x, s.y, s.z) - 6_371_000;
+  expect(height(before)).toBeGreaterThan(10_000_000);
+  expect(height(after)).toBeLessThan(5_000_000);
+  expect(after).toMatchObject({ flying: false, tweens: 0 });
   const ms = (v: string) => (v.endsWith("ms") ? parseFloat(v) : parseFloat(v) * 1000);
   const dur = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--dur-3").trim());
   expect(ms(await dur())).toBe(0);

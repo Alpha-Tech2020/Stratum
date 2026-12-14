@@ -659,8 +659,9 @@ browser suite took 40 to 51 minutes in one job.
   application. Values that belong together are read in one evaluation, short-lived events are
   recorded in the page, and a test waits for the state it depends on (a flight has ended, a
   panel has been measured), not for a value passed on the way there.
-**Consequences.** Faster feedback for slightly more machine time, since setup repeats per shard;
-this matters if the repository becomes private (DEPLOYMENT.md). Extends ADR-017; its browser
+**Consequences.** Faster feedback for slightly more machine time, since setup repeats per shard.
+In run #34 the shards' tests took 12 to 19 minutes and the whole run 20, against 51 minutes of
+browser tests in run #33. The extra machine time matters if the repository becomes private (DEPLOYMENT.md). Extends ADR-017; its browser
 choice is unchanged.
 
 ## ADR-042 The event store announces every change at once (2026-12-14)
