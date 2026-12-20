@@ -44,6 +44,8 @@ export interface ThematicFill {
   noData: string;
   noDataAlpha: number;
   opacity: number;
+  /** Study area: countries outside it keep their ordinary style (neither a value nor "no data"). */
+  only?: ReadonlySet<string>;
 }
 
 const FILL_BASE = 0.05;
@@ -316,7 +318,7 @@ export class EntityPolygonLayerRenderer implements EntityLayerRenderer {
   private colorsFor(eid: string): { fill: Color; stroke: Color } {
     const o = this.opacity;
     const cmp = this.compared.get(eid);
-    if (this.thematic) {
+    if (this.thematic && (this.thematic.fill.only?.has(eid) ?? true)) {
       // Thematic mode: the fill carries data, so highlight moves to the border and the
       // selected country keeps its data colour.
       const t = this.thematic;

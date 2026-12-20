@@ -7,7 +7,7 @@ import {
   LibraryBig, ListFilter, LoaderCircle, Moon, Pause, Play, Radar, ScanSearch, Search, Settings2, SkipBack, SkipForward, Sun,
   Telescope, Waypoints, X, Settings, Plus, Minus, LocateFixed, Navigation2, Maximize2, Minimize2, Database, Mountain,
   ImageIcon, Map as MapIcon, Swords, ShieldCheck, Newspaper, Network, Landmark, ChevronLeft, RotateCcw, Ellipsis, RefreshCw,
-  Orbit, type LucideProps,
+  Orbit, NotebookPen, type LucideProps,
 } from "lucide-react";
 
 const STROKE = 1.6;
@@ -20,6 +20,7 @@ export const IconLayers = mk(Layers);
 export const IconChart = mk(ChartLine);
 export const IconIntel = mk(Radar);
 export const IconInvestigate = mk(ScanSearch);
+export const IconResearch = mk(NotebookPen);
 export const IconCatalogue = mk(LibraryBig);
 export const IconSources = mk(BookOpen);
 export const IconSearch = mk(Search);

@@ -195,3 +195,23 @@ test("touch: intelligence feed, event inspector and geopolitics tab by tap", asy
   await sheet.getByRole("tab", { name: "Geopolitics" }).tap();
   await expect(sheet.getByTestId("geo-counts")).toContainText(/UCDP GED/);
 });
+
+test("touch: a research scatter plot selects a country by tap, and nothing overflows the screen", async ({ page }, info) => {
+  await ready(page);
+  await page.getByTestId("rail-research").tap();
+  const panel = page.getByTestId("research-panel");
+  await panel.locator('[data-template="development-emissions"]').getByRole("button", { name: "Start" }).tap();
+  await panel.getByRole("button", { name: "Analysis", exact: true }).tap();
+  const dot = panel.locator(".scatter circle.dot").first();
+  await dot.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `test-results/screens/${info.project.name}-research.png` });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  for (const b of await page.locator(".ws-seg").all()) {
+    const r = (await b.boundingBox())!;
+    expect(r.x).toBeGreaterThanOrEqual(0);
+    expect(r.x + r.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  }
+  const at = (await dot.boundingBox())!;
+  await page.touchscreen.tap(at.x + at.width / 2, at.y + at.height / 2);
+  await expect.poll(async () => (await st(page)).selectedId).toMatch(/^adm0:ne:/);
+});

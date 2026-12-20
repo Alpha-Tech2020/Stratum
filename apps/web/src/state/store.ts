@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { CONTINUOUS, type Classification } from "../analysis/classify";
 import type { Catalog } from "../data/client";
 import type { GeoEntity, IntelEvent, LayerManifest, Observation, ScaleKind, StratumEvent } from "../data/types";
 import type { EntityRegistry } from "../intel/registry";
@@ -18,7 +19,7 @@ export interface LayerState {
   message?: string;
 }
 
-export type LeftPanel = "layers" | "analysis" | "intel" | "investigate" | "catalogue" | "sources" | "display" | null;
+export type LeftPanel = "layers" | "analysis" | "intel" | "investigate" | "research" | "catalogue" | "sources" | "display" | null;
 /** Compact layout: height of the bottom sheet (compact peek, medium, expanded). */
 export type SheetDetent = "peek" | "half" | "full";
 /**
@@ -26,8 +27,8 @@ export type SheetDetent = "peek" | "half" | "full";
  * open their own panel. The tool rail opens tools (layers, catalogue, sources) within any
  * workspace, so the two never offer the same destination.
  */
-export type Workspace = "explore" | "intel" | "analysis" | "investigate";
-export const WORKSPACE_PANELS = ["intel", "analysis", "investigate"] as const;
+export type Workspace = "explore" | "intel" | "analysis" | "investigate" | "research";
+export const WORKSPACE_PANELS = ["intel", "analysis", "investigate", "research"] as const;
 export type RightPanel = "inspector" | "compare";
 
 /** The layer that renders WDI indicators as a choropleth. */
@@ -112,6 +113,10 @@ interface StratumState {
   /** Selected indicator (variable id) shown by the choropleth, and its scale. */
   indicator: string | null;
   scale: ScaleKind | null;
+  /** How the choropleth cuts values into classes. */
+  classification: Classification;
+  /** Countries the choropleth colours; null = every country. */
+  studyArea: string[] | null;
   time: TimeState;
   /** Bumped when a lazily loaded series arrives (the data itself lives in SeriesStore). */
   seriesVersion: number;
@@ -177,6 +182,8 @@ interface StratumState {
   setRightPanel(p: RightPanel): void;
   setIndicator(id: string | null): void;
   setScale(s: ScaleKind | null): void;
+  setClassification(c: Classification): void;
+  setStudyArea(ids: string[] | null): void;
   setYear(y: number | null): void;
   setPlaying(p: boolean): void;
   setSpeed(i: number): void;
@@ -233,6 +240,8 @@ export const useStratum = create<StratumState>((set, get) => ({
   searchFocusNonce: 0,
   indicator: null,
   scale: null,
+  classification: CONTINUOUS,
+  studyArea: null,
   time: { year: null, playing: false, speed: 1 },
   seriesVersion: 0,
   compare: [],
@@ -333,10 +342,13 @@ export const useStratum = create<StratumState>((set, get) => ({
     const layer = get().layers[INDICATOR_LAYER];
     // Choosing an indicator shows the choropleth; choosing none hides it. The scale resets
     // to the new indicator's default.
-    set({ indicator, scale: null });
+    const custom = get().classification.method === "custom"; // typed limits belong to one indicator
+    set({ indicator, scale: null, ...(custom && indicator !== get().indicator ? { classification: CONTINUOUS } : {}) });
     if (layer && layer.visible !== (indicator !== null)) get().setLayer(INDICATOR_LAYER, { visible: indicator !== null });
   },
   setScale: (scale) => set({ scale }),
+  setClassification: (classification) => set({ classification }),
+  setStudyArea: (studyArea) => set({ studyArea }),
   setYear: (year) => get().time.year !== year && set({ time: { ...get().time, year } }),
   setPlaying: (playing) => set({ time: { ...get().time, playing } }),
   setSpeed: (speed) => set({ time: { ...get().time, speed } }),

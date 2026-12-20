@@ -1,4 +1,6 @@
 import type { ScaleKind, Variable } from "../data/types";
+import { classBreaks, classOf, CONTINUOUS, type Classification } from "./classify";
+import { quantileSorted } from "./statistics";
 
 /**
  * Colour scales for choropleths and legends.
@@ -21,6 +23,8 @@ export interface ColorScale {
   clampedHigh: boolean;
   /** Log scales: observed values ≤ 0 (cannot be placed on a log axis; drawn with the low end colour). */
   nonPositive: number;
+  /** Classed map: interior limits (ascending) and one colour per class. */
+  classes?: { breaks: number[]; colors: string[] };
 }
 
 /**
@@ -47,11 +51,7 @@ export const NO_DATA = "#939495";
 export const NO_DATA_ALPHA = 0.42;
 
 export function quantile(sorted: number[], q: number): number {
-  if (!sorted.length) return Number.NaN;
-  const pos = (sorted.length - 1) * q;
-  const lo = Math.floor(pos);
-  const hi = Math.ceil(pos);
-  return sorted[lo]! + (sorted[hi]! - sorted[lo]!) * (pos - lo);
+  return sorted.length ? quantileSorted(sorted, q) : Number.NaN;
 }
 
 export function computeScale(values: number[], variable: Variable, kind: ScaleKind): ColorScale {
@@ -128,7 +128,26 @@ export function rampFor(s: ColorScale): string[] {
   return s.palette === "diverging" ? DIVERGING : SEQUENTIAL;
 }
 
+/**
+ * Cut a scale into classes. Sequential classes take evenly spaced ramp steps; diverging
+ * classes are coloured by where their middle lies, so the neutral colour stays at the centre.
+ */
+export function classify(s: ColorScale, values: readonly number[], c: Classification): ColorScale {
+  const breaks = classBreaks(c, values, s);
+  if (!breaks.length) return s;
+  const k = breaks.length + 1;
+  const ramp = rampFor(s);
+  const colors = Array.from({ length: k }, (_, i) => {
+    if (s.palette !== "diverging") return rampColor(ramp, i / (k - 1));
+    const lo = i === 0 ? Math.min(s.min, breaks[0]!) : breaks[i - 1]!;
+    const hi = i === k - 1 ? Math.max(s.max, breaks.at(-1)!) : breaks[i]!;
+    return rampColor(ramp, scalePosition((lo + hi) / 2, s));
+  });
+  return { ...s, classes: { breaks, colors } };
+}
+
 export function colorFor(value: number, s: ColorScale): string {
+  if (s.classes) return s.classes.colors[classOf(value, s.classes.breaks)]!;
   return rampColor(rampFor(s), scalePosition(value, s));
 }
 
@@ -140,18 +159,19 @@ export function legendTicks(s: ColorScale, count = 5): { t: number; value: numbe
   });
 }
 
-const scaleCache = new WeakMap<object, Map<ScaleKind, ColorScale>>();
+const scaleCache = new WeakMap<object, Map<string, ColorScale>>();
 
 /**
- * The colour scale for a loaded series, memoised per series and scale kind. The globe
- * and the legend both call this, so they always agree.
+ * The colour scale for a loaded series, memoised per series, scale kind and classification.
+ * The globe, the legend and map export all call this, so they always agree.
  */
-export function scaleForSeries(series: { allValues(): number[]; variable: Variable }, kind: ScaleKind | null): ColorScale {
+export function scaleForSeries(series: { allValues(): number[]; variable: Variable }, kind: ScaleKind | null, classification: Classification = CONTINUOUS): ColorScale {
   const k = kind && series.variable.display.scales.includes(kind) ? kind : series.variable.display.default_scale;
-  let byKind = scaleCache.get(series);
-  if (!byKind) scaleCache.set(series, (byKind = new Map()));
-  let s = byKind.get(k);
-  if (!s) byKind.set(k, (s = computeScale(series.allValues(), series.variable, k)));
+  let cached = scaleCache.get(series);
+  if (!cached) scaleCache.set(series, (cached = new Map()));
+  const key = `${k}|${JSON.stringify(classification)}`;
+  let s = cached.get(key);
+  if (!s) cached.set(key, (s = classify(computeScale(series.allValues(), series.variable, k), series.allValues(), classification)));
   return s;
 }
 

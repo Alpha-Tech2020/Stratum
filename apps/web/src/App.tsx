@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { API_BASE } from "./config";
 import { COMPACT_QUERY } from "./design/tokens";
 import { getEngine } from "./globe/GlobeEngine";
@@ -71,13 +71,17 @@ function useCompactLayout() {
   }, [setCompact]);
 }
 
+/** Loaded when first opened: most visits never need it. */
+const LazyResearch = lazy(() => import("./ui/research/ResearchPanel"));
+const ResearchPanel = () => <Suspense fallback={<div className="panel-empty">Loading workspace…</div>}><LazyResearch /></Suspense>;
+
 type Panel = Exclude<LeftPanel, null>;
 const PANEL_TITLE: Record<Panel, string> = {
-  layers: "Layers", analysis: "Analysis", intel: "Intelligence", investigate: "Investigate",
+  layers: "Layers", analysis: "Analysis", intel: "Intelligence", investigate: "Investigate", research: "Research",
   catalogue: "Catalogue", sources: "Sources and licences", display: "Display",
 };
 const PANEL: Record<Panel, () => React.ReactElement> = {
-  layers: LayerPanel, analysis: AnalysisPanel, intel: IntelPanel, investigate: InvestigatePanel,
+  layers: LayerPanel, analysis: AnalysisPanel, intel: IntelPanel, investigate: InvestigatePanel, research: ResearchPanel,
   catalogue: CataloguePanel, sources: SourcesPanel, display: DisplayPanel,
 };
 
@@ -105,7 +109,7 @@ function useKeyboard() {
 }
 
 /** Workspaces with working state (feed scroll, filters, chart choices) worth keeping. */
-const KEEP_MOUNTED = new Set<Panel>(["analysis", "intel", "investigate"]);
+const KEEP_MOUNTED = new Set<Panel>(["analysis", "intel", "investigate", "research"]);
 
 /**
  * These workspaces stay mounted once opened (hidden when another is shown), so switching
@@ -178,7 +182,7 @@ export function App() {
 
   // The globe fills the viewport; every other surface floats above it (ADR-039).
   return (
-    <div className={`app ${leftPanel ? "with-left" : ""} ${rightOpen ? "with-right" : ""} ${compact ? "compact" : ""} ${immersive ? "immersive" : ""}`}>
+    <div className={`app ${leftPanel ? "with-left" : ""} ${leftPanel === "research" ? "wide-left" : ""} ${rightOpen ? "with-right" : ""} ${compact ? "compact" : ""} ${immersive ? "immersive" : ""}`}>
       <main className="stage">
         <GlobeView creditRef={creditRef} />
         <Tooltip />

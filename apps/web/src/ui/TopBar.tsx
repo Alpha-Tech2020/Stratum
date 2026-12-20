@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { useStratum, type Workspace } from "../state/store";
-import { IconChart, IconGlobe, IconIntel, IconInvestigate, IconSettings } from "./icons";
+import { IconChart, IconGlobe, IconIntel, IconInvestigate, IconResearch, IconSettings } from "./icons";
 import { SearchBox } from "./SearchBox";
 
 interface Seg {
@@ -17,6 +17,7 @@ const WORKSPACES: Seg[] = [
   { id: "intel", label: "Intelligence", hint: "Event feed, window and filters", Icon: IconIntel, testId: "rail-intel" },
   { id: "analysis", label: "Analysis", hint: "Indicators, time and events", Icon: IconChart, testId: "rail-analysis" },
   { id: "investigate", label: "Investigate", hint: "Counts over time, comparison, coverage", Icon: IconInvestigate, testId: "rail-investigate" },
+  { id: "research", label: "Research", hint: "Investigations: question, statistics, maps and write-up", Icon: IconResearch, testId: "rail-research" },
 ];
 
 /** STRATUM mark: a globe with three strata (original drawing; no third-party branding). */

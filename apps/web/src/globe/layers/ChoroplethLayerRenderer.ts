@@ -80,7 +80,7 @@ export class ChoroplethLayerRenderer implements AnalysisRenderer {
       }
       return;
     }
-    const scale = scaleForSeries(series, s.scale);
+    const scale = scaleForSeries(series, s.scale, s.classification);
     const colors = new Map<string, string>();
     if (s.year !== null) {
       for (const eid of series.entityIds) {
@@ -88,7 +88,7 @@ export class ChoroplethLayerRenderer implements AnalysisRenderer {
         if (v !== null) colors.set(eid, colorFor(v, scale));
       }
     }
-    p.setThematic({ colors, noData: NO_DATA, noDataAlpha: NO_DATA_ALPHA, opacity: Math.max(0.15, this.opacity) });
+    p.setThematic({ colors, noData: NO_DATA, noDataAlpha: NO_DATA_ALPHA, opacity: Math.max(0.15, this.opacity), only: s.studyArea ? new Set(s.studyArea) : undefined });
     this.onStatus?.("ready");
   }
 

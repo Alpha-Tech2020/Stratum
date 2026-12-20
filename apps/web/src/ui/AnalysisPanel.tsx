@@ -1,8 +1,11 @@
+import { useState } from "react";
+import { useSeries } from "../data/runtime";
 import type { Variable } from "../data/types";
 import { formatDateTime } from "../format";
 import { getEngine } from "../globe/GlobeEngine";
 import { INDICATOR_LAYER, useStratum } from "../state/store";
 import { DataClassTag } from "./DataClassTag";
+import { Rankings, Regions } from "./EconomyTables";
 
 const TOPICS: [Variable["topic"], string][] = [["economy", "Economy"], ["demographics", "Demographics"], ["environment", "Environment"]];
 
@@ -139,13 +142,40 @@ function SeismicControls() {
   );
 }
 
+type View = "indicators" | "rankings" | "regions";
+
+/** Rankings and regions follow the indicator on the globe and the shared time cursor. */
+function IndicatorTables({ view }: { view: "rankings" | "regions" }) {
+  const visible = useStratum((s) => s.layers[INDICATOR_LAYER]?.visible ?? false);
+  const indicator = useStratum((s) => s.indicator);
+  const year = useStratum((s) => s.time.year);
+  const { series, state } = useSeries(visible ? indicator : null);
+  if (!visible || !indicator) return <p className="panel-empty">Choose an indicator first: {view} use the indicator on the globe and the timeline year.</p>;
+  if (state?.status === "error") return <p className="panel-empty err">Indicator data failed to load: {state.message}</p>;
+  if (!series || year === null) return <p className="panel-empty">Loading…</p>;
+  if (!series.coverage(year)) return <p className="panel-empty">No country has an observation for {year}.</p>;
+  return view === "rankings" ? <Rankings s={series} year={year} /> : <Regions s={series} year={year} />;
+}
+
 export function AnalysisPanel() {
   const status = useStratum((s) => s.catalogStatus);
+  const [view, setView] = useState<View>("indicators");
   if (status !== "ready") return <div className="panel-empty">Loading catalogue…</div>;
   return (
     <div className="panel-body">
-      <IndicatorList />
-      <SeismicControls />
+      <div className="pad">
+        <div className="seg" role="group" aria-label="Analysis view">
+          {([["indicators", "Indicators"], ["rankings", "Rankings"], ["regions", "Regions"]] as [View, string][]).map(([id, label]) => (
+            <button key={id} className={view === id ? "on" : ""} aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>
+          ))}
+        </div>
+      </div>
+      {view === "indicators" ? (
+        <>
+          <IndicatorList />
+          <SeismicControls />
+        </>
+      ) : <IndicatorTables view={view} />}
     </div>
   );
 }

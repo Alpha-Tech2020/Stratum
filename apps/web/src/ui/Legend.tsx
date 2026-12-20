@@ -1,8 +1,11 @@
 import { legendTicks, NO_DATA, NO_DATA_ALPHA, rampFor, scaleForSeries } from "../analysis/scale";
+import { classOf } from "../analysis/classify";
 import { stepYear } from "../analysis/time";
 import { useEntity, useSeries } from "../data/runtime";
 import { formatValue } from "../format";
 import { INDICATOR_LAYER, useStratum } from "../state/store";
+import { ClassControls } from "./ClassControls";
+import { classLabels } from "./classLabels";
 import { DataClassTag } from "./DataClassTag";
 import { useTemporalSources } from "./temporal";
 
@@ -18,6 +21,8 @@ export function Legend() {
   const scaleKind = useStratum((s) => s.scale);
   const setScale = useStratum((s) => s.setScale);
   const year = useStratum((s) => s.time.year);
+  const classification = useStratum((s) => s.classification);
+  const studyArea = useStratum((s) => s.studyArea);
   const setYear = useStratum((s) => s.setYear);
   const catalog = useStratum((s) => s.catalog);
   const selectedId = useStratum((s) => s.selectedId);
@@ -35,14 +40,28 @@ export function Legend() {
       ? <div className="lg-err" role="alert">Indicator data failed to load: {state.message}</div>
       : <div className="lg-muted">Loading {variable.short_label}…</div>;
   } else {
-    const scale = scaleForSeries(series, scaleKind);
+    const scale = scaleForSeries(series, scaleKind, classification);
     const ramp = rampFor(scale);
     const ticks = legendTicks(scale, 3);
-    const covered = year !== null ? series.coverage(year) : 0;
+    const ids = studyArea ?? series.entityIds;
+    const values = year !== null ? ids.map((id) => series.value(id, year)).filter((v): v is number => v !== null) : [];
+    const covered = values.length;
+    const cls = scale.classes;
     const sel = selectedId && year !== null ? series.value(selectedId, year) : null;
     const latest = selectedId && year !== null && sel === null ? series.latestAtOrBefore(selectedId, year) : null;
     body = (
       <>
+        {cls ? (
+          <ul className="lg-classes" data-testid="legend-classes">
+            {classLabels(cls.breaks, variable).map((l, i) => (
+              <li key={l}>
+                <i style={{ background: cls.colors[i] }} aria-hidden />
+                <span className="mono">{l}</span>
+                <span className="mono lg-cov" title={`Countries in this class in ${year}`}>{values.filter((v) => classOf(v, cls.breaks) === i).length}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (<>
         <div className="lg-ramp" style={{ background: `linear-gradient(to right, ${ramp.join(", ")})` }} aria-hidden />
         <div className="lg-ticks mono">
           {ticks.map((t, i) => (
@@ -52,14 +71,16 @@ export function Legend() {
             </span>
           ))}
         </div>
+        </>)}
         <div className="lg-row">
           <span className="lg-nodata" style={{ borderColor: NO_DATA, background: hexAlpha(NO_DATA, NO_DATA_ALPHA) }} aria-hidden /> No observation for {year ?? "—"}
-          <span className="lg-cov mono" data-testid="legend-coverage">{covered}/{series.entityIds.length} countries</span>
+          <span className="lg-cov mono" data-testid="legend-coverage">{covered}/{ids.length} countries</span>
         </div>
         <div className="lg-row lg-muted">
-          {scale.kind === "log" ? "Logarithmic" : "Linear"} scale fixed across {series.years[0]}–{series.years.at(-1)}
-          {scale.clampedLow || scale.clampedHigh ? "; ends include values beyond the range" : ""}
+          {scale.kind === "log" ? "Logarithmic" : "Linear"} scale{cls ? " and class limits" : ""} fixed across {series.years[0]}–{series.years.at(-1)}
+          {!cls && (scale.clampedLow || scale.clampedHigh) ? "; ends include values beyond the range" : ""}
           {scale.nonPositive ? `; ${scale.nonPositive} values ≤ 0 shown at the low end` : ""}
+          . Present-day boundaries are used for every year.
         </div>
         {selected && year !== null && (
           <div className="lg-sel" data-testid="legend-selected">
@@ -101,6 +122,7 @@ export function Legend() {
           ))}
         </div>
       )}
+      <ClassControls title={variable.short_label} ready={!!series && year !== null} />
     </section>
   );
 }

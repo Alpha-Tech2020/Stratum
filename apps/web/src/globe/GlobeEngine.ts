@@ -241,7 +241,7 @@ export class GlobeEngine {
           for (const [, r] of this.layers.loaded()) if (r instanceof EntityPolygonLayerRenderer) r.setCompared(colors);
         }
         if (
-          s.indicator !== prev.indicator || s.scale !== prev.scale || s.time.year !== prev.time.year ||
+          s.indicator !== prev.indicator || s.scale !== prev.scale || s.classification !== prev.classification || s.studyArea !== prev.studyArea || s.time.year !== prev.time.year ||
           s.seriesVersion !== prev.seriesVersion || s.seismic !== prev.seismic || s.compare !== prev.compare ||
           s.selectedEvent !== prev.selectedEvent || s.hoveredEvent !== prev.hoveredEvent ||
           s.intelTime.window !== prev.intelTime.window || s.intelFilter !== prev.intelFilter || s.intelVersion !== prev.intelVersion ||
@@ -557,6 +557,33 @@ export class GlobeEngine {
     return undefined;
   }
 
+  /** No imagery tile is waiting to load for the current view. */
+  imagerySettled(): boolean {
+    return this.viewer.scene.globe.tilesLoaded;
+  }
+
+  /** The current view, so a saved map can return to it. */
+  viewpoint(): { lon: number; lat: number; height: number } {
+    const c = this.viewer.camera.positionCartographic;
+    return { lon: CMath.toDegrees(c.longitude), lat: CMath.toDegrees(c.latitude), height: c.height };
+  }
+
+  /**
+   * Render one frame and copy it. The copy happens in the same task as the render, because the
+   * WebGL drawing buffer is cleared afterwards. Throws if a remote image tainted the canvas.
+   */
+  capture(): HTMLCanvasElement {
+    const { scene } = this.viewer;
+    scene.render();
+    const out = document.createElement("canvas");
+    out.width = scene.canvas.width;
+    out.height = scene.canvas.height;
+    const ctx = out.getContext("2d");
+    if (!ctx) throw new Error("2D canvas is unavailable");
+    ctx.drawImage(scene.canvas, 0, 0);
+    return out;
+  }
+
   private rotateRaf = 0;
   /**
    * Slow planetary rotation (immersive mode only): about one turn in four minutes around
@@ -611,7 +638,7 @@ function toHovered(layerId: string, h: IntelPick): import("../state/store").Hove
 function analysisState(): AnalysisSync {
   const s = useStratum.getState();
   return {
-    indicator: s.indicator, scale: s.scale, year: s.time.year, seriesVersion: s.seriesVersion, seismic: s.seismic,
+    indicator: s.indicator, scale: s.scale, classification: s.classification, studyArea: s.studyArea, year: s.time.year, seriesVersion: s.seriesVersion, seismic: s.seismic,
     compare: s.compare, selectedEventId: s.selectedEvent?.event.id ?? null, hoveredEventId: s.hoveredEvent?.event.id ?? null,
     intelWindow: s.intelTime.window, intelFilter: s.intelFilter, intelVersion: s.intelVersion,
     selectedIntelId: s.selectedIntel?.event.id ?? null,

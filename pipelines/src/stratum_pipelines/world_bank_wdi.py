@@ -160,7 +160,9 @@ INDICATORS: tuple[Indicator, ...] = (
               "EDGAR emission inventory (modelled from activity data and emission factors) divided by population.",
               {"kind": "number", "decimals": 2}, SEQ_LOG, LEVEL,
               ["Excludes land use, land-use change and forestry (LULUCF).",
-               "Territorial emissions: goods consumed elsewhere count where they are produced."]),
+               "Territorial emissions: goods consumed elsewhere count where they are produced.",
+               "Some very small territories have implausible values in the source (in 2024: Palau 82.8, Faroe Islands "
+               "0.04, Marshall Islands 0.003). They are shown as published; check them before drawing conclusions."]),
 )
 
 
