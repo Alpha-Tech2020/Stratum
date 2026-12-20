@@ -729,3 +729,23 @@ persist, with no server, account or database (ADR-018).
 - *Spatial statistics* exist as type contracts only (`research/methods.ts`) and are not shown.
 **Consequences.** Clearing browser data deletes projects that were not exported. No
 collaboration. Adding a method means adding a function, its reference values and its cautions.
+
+## ADR-046 Selecting a country frames it; deselecting returns to the planetary view (2026-12-20)
+**Context.** Founder acceptance feedback on PR #7. Only some ways of selecting moved the camera
+(search, rankings, the scatter plot, comparison links), each with its own call; a click on the
+globe or a profile link did not, and closing a selection left the camera where it was.
+**Decision.** One rule, in `selectionIntent` (`globe/camera.ts`), applied by `GlobeEngine` when
+`selectedId` changes, whatever caused the change:
+- A country selected: frame its `focus_bbox` (overseas territories left out), or `bbox`.
+- Another country selected: fly straight there. Each flight cancels the previous one.
+- A country cleared, with no event selected instead: fly to the start-up view, centred in the
+  visible area. Layers, indicator, year, panels and projects are untouched.
+- Ports, chokepoints, events and hover: no change from before.
+Framing keeps the country inside the area not covered by panels, and follows that area as
+panels open and close, until the user moves the camera. Extents are at least 3° across, so a
+city-state keeps its surroundings. Extents over 60° (Russia, Canada, Antarctica) are framed
+by centre and height, capped at the planetary view, because the degree-space adjustment for
+panels does not hold at that size. Reduced motion makes every flight immediate.
+**Consequences.** Components set the selection and never move the camera for a country
+themselves. Fixes a defect older than this change: "Frame" on Russia, with panels open, aimed
+the camera at the Arctic.

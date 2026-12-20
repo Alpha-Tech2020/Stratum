@@ -19,7 +19,7 @@ import type { DataClient } from "../data/client";
 import { entityRegistry, intelStore, seriesStore } from "../data/runtime";
 import type { BBox, LayerManifest } from "../data/types";
 import { useStratum, type SelectedEvent } from "../state/store";
-import { flyHome, flyToBBox, HOME, flyToPoint, NO_INSETS, type FlightOptions, type Insets } from "./camera";
+import { flyHome, flyToBBox, HOME, flyToPoint, NO_INSETS, selectionIntent, type FlightOptions, type Insets } from "./camera";
 import { LIGHTING_FADE_IN, LIGHTING_FADE_OUT, MODES, NIGHT_LIGHTS_GRADE, presentationLightDirection, QUALITY, resolutionScale } from "./presentation";
 import { RasterLayerRenderer } from "./layers/RasterLayerRenderer";
 import { GLOBE_COLORS, prefersReducedMotion } from "../design/tokens";
@@ -39,7 +39,7 @@ export const NIGHT_LAYER = "nasa-black-marble";
 export const OCEAN_LAYER = "nasa-blue-marble-bathymetry";
 
 /** The last automated framing, so it can be repeated when panels change the visible area. */
-type Framing = { kind: "entity"; id: string; mode: "focus" | "extent" } | { kind: "point"; lon: number; lat: number; height: number };
+type Framing = { kind: "entity"; id: string; mode: "focus" | "extent" } | { kind: "point"; lon: number; lat: number; height: number } | { kind: "home" };
 
 /**
  * Owns the Cesium Viewer and all layer renderers. React components talk to it via the
@@ -225,6 +225,10 @@ export class GlobeEngine {
             if (p.opacity !== ls.opacity) this.layers.setOpacity(id, ls.opacity);
           }
         }
+        // The one place where selection moves the camera (hover never does).
+        const intent = selectionIntent(prev, s, (id) => (entityRegistry.get(id)?.kind ?? id.split(":")[0]) === "adm0");
+        if (intent?.kind === "frame") this.flyToEntity(intent.id, "focus");
+        else if (intent?.kind === "home") this.home();
         if (s.hoveredId !== prev.hoveredId || s.selectedId !== prev.selectedId) {
           for (const [, r] of this.layers.loaded()) if (isEntityRenderer(r)) r.setHighlight(s.hoveredId, s.selectedId);
         }
@@ -328,7 +332,7 @@ export class GlobeEngine {
     const f = this.framing;
     const st = useStratum.getState();
     if (!f || this.userMoved) return;
-    const stillSelected = f.kind === "entity" ? st.selectedId === f.id : !!st.selectedIntel || !!st.selectedEvent || !!st.selectedId;
+    const stillSelected = f.kind === "home" || (f.kind === "entity" ? st.selectedId === f.id : !!st.selectedIntel || !!st.selectedEvent || !!st.selectedId);
     if (!stillSelected) return;
     // A flight under way is retargeted (it continues from where the camera is now).
     this.reframe(f, st.cameraFlying ? undefined : 0.5);
@@ -351,6 +355,7 @@ export class GlobeEngine {
 
   private reframe(f: Framing, duration?: number) {
     if (f.kind === "entity") this.flyToEntity(f.id, f.mode, duration);
+    else if (f.kind === "home") this.home(duration);
     else this.flyToLocation(f.lon, f.lat, f.height, duration);
   }
 
@@ -503,9 +508,10 @@ export class GlobeEngine {
     this.framing = { kind: "point", lon, lat, height };
   }
 
-  home() {
-    this.framing = null;
-    flyHome(this.viewer, this.flight());
+  /** The planetary view (start-up position, north up, looking down), centred in the visible area. */
+  home(duration?: number) {
+    flyHome(this.viewer, this.flight({ duration }));
+    this.framing = { kind: "home" };
   }
 
   /**

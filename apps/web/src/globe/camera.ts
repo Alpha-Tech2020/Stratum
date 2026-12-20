@@ -26,6 +26,39 @@ export interface FlightOptions {
 const wrapLon = (x: number) => ((((x + 180) % 360) + 360) % 360) - 180;
 const clampLat = (y: number) => Math.max(-89.5, Math.min(89.5, y));
 
+/** Smallest extent framed, in degrees: a city-state or atoll is shown with its surroundings. */
+export const MIN_SPAN_DEG = 3;
+
+/** Grow a bbox about its centre until it spans at least `min` degrees each way (antimeridian-safe). */
+export function ensureSpan([w, s, e, n]: BBox, min = MIN_SPAN_DEG): BBox {
+  const width = e >= w ? e - w : e + 360 - w;
+  const dx = Math.max(0, (min - width) / 2);
+  const dy = Math.max(0, (min - (n - s)) / 2);
+  if (!dx && !dy) return [w, s, e, n];
+  return [wrapLon(w - dx), clampLat(s - dy), wrapLon(e + dx), clampLat(n + dy)];
+}
+
+export type CameraIntent = { kind: "frame"; id: string } | { kind: "home" } | null;
+
+interface SelectionState {
+  selectedId: string | null;
+  selectedEvent: unknown;
+  selectedIntel: unknown;
+}
+
+/**
+ * What a change of selection asks of the camera. One rule for every way of selecting
+ * (globe, search, tables, charts, links): a country is framed; clearing a country with
+ * nothing else selected returns to the planetary view. Ports, chokepoints and events keep
+ * their own behaviour, and selecting another country goes there directly.
+ */
+export function selectionIntent(prev: SelectionState, next: SelectionState, isCountry: (id: string) => boolean): CameraIntent {
+  if (next.selectedId === prev.selectedId) return null;
+  if (next.selectedId) return isCountry(next.selectedId) ? { kind: "frame", id: next.selectedId } : null;
+  if (prev.selectedId && isCountry(prev.selectedId) && !next.selectedEvent && !next.selectedIntel) return { kind: "home" };
+  return null;
+}
+
 /** Expand a bbox by a fraction of its size, handling antimeridian-crossing boxes (west > east). */
 export function padBBox([w, s, e, n]: BBox, frac = 0.15): BBox {
   const width = e >= w ? e - w : e + 360 - w;
@@ -104,9 +137,33 @@ function easing(duration: number) {
   return duration <= 1.2 ? EasingFunction.CUBIC_IN_OUT : EasingFunction.QUARTIC_IN_OUT;
 }
 
+/** Beyond this extent (degrees) the degree-space inset approximation breaks down. */
+export const WIDE_DEG = 60;
+
+/** Centre of a bbox, antimeridian-safe. */
+export function bboxCentre([w, s, e, n]: BBox) {
+  const width = e >= w ? e - w : e + 360 - w;
+  return { lon: wrapLon(w + width / 2), lat: (s + n) / 2, width, height: n - s };
+}
+
+/** How much higher the camera must be so that what fills the canvas fits the visible area. */
+export function insetScale(insets: Insets, size: { width: number; height: number }) {
+  const fx = (size.width - insets.left - insets.right) / size.width;
+  const fy = (size.height - insets.top - insets.bottom) / size.height;
+  return 1 / Math.max(0.2, Math.min(fx, fy));
+}
+
 /** Fly to a bbox, framed in the visible part of the canvas. North up, looking down. */
 export function flyToBBox(viewer: Viewer, bbox: BBox, opts: FlightOptions = {}) {
-  const [w, s, e, n] = insetBBox(padBBox(bbox), opts.insets ?? NO_INSETS, size(viewer));
+  const padded = padBBox(ensureSpan(bbox));
+  const c = bboxCentre(padded);
+  if (c.width > WIDE_DEG || c.height > WIDE_DEG) {
+    // Russia, Canada, Antarctica: centre on the extent and rise until it fits the visible
+    // area, never beyond the planetary view (which already shows a whole hemisphere).
+    const fit = Cartographic.fromCartesian(viewer.camera.getRectangleCameraCoordinates(Rectangle.fromDegrees(...padded))).height;
+    return flyToPoint(viewer, c.lon, c.lat, Math.min(HOME.height, fit * insetScale(opts.insets ?? NO_INSETS, size(viewer))), opts);
+  }
+  const [w, s, e, n] = insetBBox(padded, opts.insets ?? NO_INSETS, size(viewer));
   const rect = Rectangle.fromDegrees(w, s, e, n);
   const dest = Cartographic.fromCartesian(viewer.camera.getRectangleCameraCoordinates(rect));
   const to = { lon: CMath.toDegrees(dest.longitude), lat: CMath.toDegrees(dest.latitude), height: dest.height };

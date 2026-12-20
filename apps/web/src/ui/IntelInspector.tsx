@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { intelStore, useRegistry } from "../data/runtime";
 import { formatDateTime } from "../format";
-import { getEngine } from "../globe/GlobeEngine";
 import { categoryColor, compareNewestFirst, EVIDENCE_LABEL, EVIDENCE_NOTE, PRECISION_LABEL } from "../intel/filter";
 import { formatOccurred } from "../intel/time";
 import { useStratum, type SelectedIntel } from "../state/store";
@@ -84,7 +83,7 @@ export function IntelInspector({ selected }: { selected: SelectedIntel }) {
       </header>
       <div className="insp-actions">
         <button onClick={() => openIntel({ layerId, event: e })}>Frame</button>
-        {country && <button onClick={() => { setSelected(country); getEngine()?.flyToEntity(country); }}>Country profile</button>}
+        {country && <button onClick={() => setSelected(country)}>Country profile</button>}
         {country && <button onClick={() => { setFilter({ countries: [country] }); setLeftPanel("intel"); }}>Feed for {registry.name(country)}</button>}
       </div>
       <div className="insp-body">

@@ -100,8 +100,8 @@ export function SearchBox() {
   const choose = (r: Row) => {
     const e = r.hit.entity;
     if (r.group === "place") {
-      setSelected(e.id);
-      getEngine()?.flyToEntity(e.id);
+      setSelected(e.id); // a country is framed by the engine on selection
+      if (e.kind !== "adm0") getEngine()?.flyToEntity(e.id);
     } else {
       // Loaded or not, the asset's layer is shown and the asset selected once its record is in.
       const layerId = r.layerId ?? entityRegistry.ownerOf(e.id);

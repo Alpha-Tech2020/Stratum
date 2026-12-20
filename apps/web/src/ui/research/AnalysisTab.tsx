@@ -5,7 +5,6 @@ import { histogram, summarise } from "../../analysis/statistics";
 import { useCountries, useEntityName, useSeriesList, useSeries } from "../../data/runtime";
 import { download, fileSlug, toCsv } from "../../files";
 import { formatDifference, formatPercentChange, formatValue } from "../../format";
-import { getEngine } from "../../globe/GlobeEngine";
 import { allowsLog, associate, associationRows, changeOverTime, readingNotes } from "../../research/analysis";
 import { newId } from "../../research/project";
 import { INDICATOR_LAYER, useStratum } from "../../state/store";
@@ -93,7 +92,7 @@ function AssociationStudy({ p, set }: TabProps) {
           x={{ label: x.variable.short_label, log: a.log.x, format: (v) => formatValue(v, x.variable.format, { compact: true }) }}
           y={{ label: y.variable.short_label, log: a.log.y, format: (v) => formatValue(v, y.variable.format, { compact: true }) }}
           line={a.fit.ok ? a.fit.value : undefined}
-          onSelect={(id) => { setSelected(id); getEngine()?.flyToEntity(id); }}
+          onSelect={setSelected}
         />
         <div className="rs-actions">
           <button className="chip" onClick={() => onGlobe(x)}>Map x</button>

@@ -4,7 +4,6 @@ import type { Series } from "../analysis/series";
 import { useCountries, useEntityName } from "../data/runtime";
 import { download, fileSlug, toCsv } from "../files";
 import { formatDifference, formatPercentChange, formatValue } from "../format";
-import { getEngine } from "../globe/GlobeEngine";
 import { useStratum } from "../state/store";
 import { DataClassTag } from "./DataClassTag";
 
@@ -52,7 +51,7 @@ export function Rankings({ s, year }: { s: Series; year: number }) {
           {rows.map((r) => (
             <tr key={r.id} className={r.id === selectedId ? "on" : ""}>
               <td className="mono muted">{r.rank}</td>
-              <th><button className="link-btn" onClick={() => { setSelected(r.id); getEngine()?.flyToEntity(r.id); }}>{name(r.id)}</button></th>
+              <th><button className="link-btn" onClick={() => setSelected(r.id)}>{name(r.id)}</button></th>
               <td className="mono">{formatValue(r.value, v.format, { compact: true })}</td>
               <td className="mono" title={r.cagr !== null ? `${formatPercentChange(r.cagr)} a year, compounded` : undefined}>
                 {r.change === null ? <span className="muted">no {base}</span> : level && r.percent !== null ? formatPercentChange(r.percent) : formatDifference(r.change, v.format, v.comparison.difference)}

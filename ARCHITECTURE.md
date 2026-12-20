@@ -515,7 +515,11 @@ Analysis, Maps and Write-up.
 source block around it on a canvas. A saved map is restored first; the export waits for its
 data, its layer and the camera, and up to about 10 s for imagery.
 
-### 13.5 Not done (deliberately)
+### 13.5 Camera follows the selection (ADR-046)
+`selectionIntent` in `globe/camera.ts` decides; `GlobeEngine` applies it from its store
+subscription, framing with the insets measured by `ui/useGlobeInsets.ts`.
+
+### 13.6 Not done (deliberately)
 - No user dataset import: imported data would need its own provenance and licence path.
 - No proportional symbols, spatial statistics, UK regional data or HDI.
 - No new infrastructure or energy layers; ports and chokepoints (section 9) are unchanged.

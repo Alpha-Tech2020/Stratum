@@ -5,7 +5,6 @@ import type { Series } from "../analysis/series";
 import { entityRegistry, useEntityName, useSeriesList } from "../data/runtime";
 import type { Variable } from "../data/types";
 import { formatDifference, formatPercentChange, formatValue } from "../format";
-import { getEngine } from "../globe/GlobeEngine";
 import { MAX_COMPARE, useStratum } from "../state/store";
 import { LineChart } from "./charts/LineChart";
 import { DataClassTag } from "./DataClassTag";
@@ -62,7 +61,7 @@ export function CompareWorkspace() {
         {compare.map((id) => (
           <li key={id} data-entity={id}>
             <i className="swatch" style={{ background: color(id) }} />
-            <button className="link" onClick={() => { setSelected(id); getEngine()?.flyToEntity(id); }}>{name(id)}</button>
+            <button className="link" onClick={() => setSelected(id)}>{name(id)}</button>
             <button className="icon-btn sm" onClick={() => removeCompare(id)} aria-label={`Remove ${name(id)} from comparison`}><IconClose /></button>
           </li>
         ))}
