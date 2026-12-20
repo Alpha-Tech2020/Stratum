@@ -16,10 +16,10 @@ import {
 import "cesium/Build/Cesium/Widgets/widgets.css";
 import { COMPARE_COLORS } from "../analysis/scale";
 import type { DataClient } from "../data/client";
-import { intelStore, seriesStore } from "../data/runtime";
+import { entityRegistry, intelStore, seriesStore } from "../data/runtime";
 import type { BBox, LayerManifest } from "../data/types";
 import { useStratum, type SelectedEvent } from "../state/store";
-import { flyHome, flyToBBox, HOME, flyToPoint, NO_INSETS, type FlightOptions, type Insets } from "./camera";
+import { flyHome, flyToBBox, HOME, flyToPoint, NO_INSETS, selectionIntent, type FlightOptions, type Insets } from "./camera";
 import { LIGHTING_FADE_IN, LIGHTING_FADE_OUT, MODES, NIGHT_LIGHTS_GRADE, presentationLightDirection, QUALITY, resolutionScale } from "./presentation";
 import { RasterLayerRenderer } from "./layers/RasterLayerRenderer";
 import { GLOBE_COLORS, prefersReducedMotion } from "../design/tokens";
@@ -39,7 +39,7 @@ export const NIGHT_LAYER = "nasa-black-marble";
 export const OCEAN_LAYER = "nasa-blue-marble-bathymetry";
 
 /** The last automated framing, so it can be repeated when panels change the visible area. */
-type Framing = { kind: "entity"; id: string; mode: "focus" | "extent" } | { kind: "point"; lon: number; lat: number; height: number };
+type Framing = { kind: "entity"; id: string; mode: "focus" | "extent" } | { kind: "point"; lon: number; lat: number; height: number } | { kind: "home" };
 
 /**
  * Owns the Cesium Viewer and all layer renderers. React components talk to it via the
@@ -180,13 +180,16 @@ export class GlobeEngine {
           m,
           {
             client: this.client,
-            onEntities: (layerId, data) => store().addEntities(layerId, data.entities, data.observations),
+            onEntities: (layerId, data) => {
+              store().addObservations(data.observations);
+              entityRegistry.contribute(layerId, data.entities);
+            },
             series: seriesStore,
             polygons: (layerId, signal) => this.polygonRenderer(layerId, signal),
             state: () => analysisState(),
             onEventInfo: (layerId, info) => store().setEventInfo(layerId, info),
             intel: intelStore,
-            entityPoint: (id) => store().entities.get(id)?.label_point,
+            entityPoint: (id) => entityRegistry.get(id)?.label_point,
             cameraHeight: () => camera.positionCartographic.height,
           },
           signal,
@@ -202,7 +205,7 @@ export class GlobeEngine {
       report: (id, status, message) => store().setLayer(id, { status, message }),
       current: (id) => store().layers[id],
       onRelease: (id) => {
-        store().removeEntities(id);
+        store().forgetEntities(entityRegistry.withdraw(id));
         if (!this.viewer.isDestroyed()) scene.requestRender();
       },
     });
@@ -222,6 +225,10 @@ export class GlobeEngine {
             if (p.opacity !== ls.opacity) this.layers.setOpacity(id, ls.opacity);
           }
         }
+        // The one place where selection moves the camera (hover never does).
+        const intent = selectionIntent(prev, s, (id) => (entityRegistry.get(id)?.kind ?? id.split(":")[0]) === "adm0");
+        if (intent?.kind === "frame") this.flyToEntity(intent.id, "focus");
+        else if (intent?.kind === "home") this.home();
         if (s.hoveredId !== prev.hoveredId || s.selectedId !== prev.selectedId) {
           for (const [, r] of this.layers.loaded()) if (isEntityRenderer(r)) r.setHighlight(s.hoveredId, s.selectedId);
         }
@@ -238,7 +245,7 @@ export class GlobeEngine {
           for (const [, r] of this.layers.loaded()) if (r instanceof EntityPolygonLayerRenderer) r.setCompared(colors);
         }
         if (
-          s.indicator !== prev.indicator || s.scale !== prev.scale || s.time.year !== prev.time.year ||
+          s.indicator !== prev.indicator || s.scale !== prev.scale || s.classification !== prev.classification || s.studyArea !== prev.studyArea || s.time.year !== prev.time.year ||
           s.seriesVersion !== prev.seriesVersion || s.seismic !== prev.seismic || s.compare !== prev.compare ||
           s.selectedEvent !== prev.selectedEvent || s.hoveredEvent !== prev.hoveredEvent ||
           s.intelTime.window !== prev.intelTime.window || s.intelFilter !== prev.intelFilter || s.intelVersion !== prev.intelVersion ||
@@ -325,7 +332,7 @@ export class GlobeEngine {
     const f = this.framing;
     const st = useStratum.getState();
     if (!f || this.userMoved) return;
-    const stillSelected = f.kind === "entity" ? st.selectedId === f.id : !!st.selectedIntel || !!st.selectedEvent || !!st.selectedId;
+    const stillSelected = f.kind === "home" || (f.kind === "entity" ? st.selectedId === f.id : !!st.selectedIntel || !!st.selectedEvent || !!st.selectedId);
     if (!stillSelected) return;
     // A flight under way is retargeted (it continues from where the camera is now).
     this.reframe(f, st.cameraFlying ? undefined : 0.5);
@@ -348,6 +355,7 @@ export class GlobeEngine {
 
   private reframe(f: Framing, duration?: number) {
     if (f.kind === "entity") this.flyToEntity(f.id, f.mode, duration);
+    else if (f.kind === "home") this.home(duration);
     else this.flyToLocation(f.lon, f.lat, f.height, duration);
   }
 
@@ -483,7 +491,7 @@ export class GlobeEngine {
   }
 
   flyToEntity(id: string, mode: "focus" | "extent" = "focus", duration?: number) {
-    const e = useStratum.getState().entities.get(id);
+    const e = entityRegistry.get(id);
     const box = (mode === "focus" ? e?.focus_bbox ?? e?.bbox : e?.bbox) as BBox | undefined;
     if (box) {
       flyToBBox(this.viewer, box, this.flight({ duration }));
@@ -500,9 +508,10 @@ export class GlobeEngine {
     this.framing = { kind: "point", lon, lat, height };
   }
 
-  home() {
-    this.framing = null;
-    flyHome(this.viewer, this.flight());
+  /** The planetary view (start-up position, north up, looking down), centred in the visible area. */
+  home(duration?: number) {
+    flyHome(this.viewer, this.flight({ duration }));
+    this.framing = { kind: "home" };
   }
 
   /**
@@ -552,6 +561,33 @@ export class GlobeEngine {
       }
     }
     return undefined;
+  }
+
+  /** No imagery tile is waiting to load for the current view. */
+  imagerySettled(): boolean {
+    return this.viewer.scene.globe.tilesLoaded;
+  }
+
+  /** The current view, so a saved map can return to it. */
+  viewpoint(): { lon: number; lat: number; height: number } {
+    const c = this.viewer.camera.positionCartographic;
+    return { lon: CMath.toDegrees(c.longitude), lat: CMath.toDegrees(c.latitude), height: c.height };
+  }
+
+  /**
+   * Render one frame and copy it. The copy happens in the same task as the render, because the
+   * WebGL drawing buffer is cleared afterwards. Throws if a remote image tainted the canvas.
+   */
+  capture(): HTMLCanvasElement {
+    const { scene } = this.viewer;
+    scene.render();
+    const out = document.createElement("canvas");
+    out.width = scene.canvas.width;
+    out.height = scene.canvas.height;
+    const ctx = out.getContext("2d");
+    if (!ctx) throw new Error("2D canvas is unavailable");
+    ctx.drawImage(scene.canvas, 0, 0);
+    return out;
   }
 
   private rotateRaf = 0;
@@ -608,7 +644,7 @@ function toHovered(layerId: string, h: IntelPick): import("../state/store").Hove
 function analysisState(): AnalysisSync {
   const s = useStratum.getState();
   return {
-    indicator: s.indicator, scale: s.scale, year: s.time.year, seriesVersion: s.seriesVersion, seismic: s.seismic,
+    indicator: s.indicator, scale: s.scale, classification: s.classification, studyArea: s.studyArea, year: s.time.year, seriesVersion: s.seriesVersion, seismic: s.seismic,
     compare: s.compare, selectedEventId: s.selectedEvent?.event.id ?? null, hoveredEventId: s.hoveredEvent?.event.id ?? null,
     intelWindow: s.intelTime.window, intelFilter: s.intelFilter, intelVersion: s.intelVersion,
     selectedIntelId: s.selectedIntel?.event.id ?? null,

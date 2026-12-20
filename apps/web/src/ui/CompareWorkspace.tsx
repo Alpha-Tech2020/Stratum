@@ -2,10 +2,9 @@ import { useMemo, useState } from "react";
 import { COMPARE_COLORS } from "../analysis/scale";
 import { commonYears, difference, indexRow } from "../analysis/compare";
 import type { Series } from "../analysis/series";
-import { useSeriesList } from "../data/runtime";
+import { entityRegistry, useEntityName, useSeriesList } from "../data/runtime";
 import type { Variable } from "../data/types";
 import { formatDifference, formatPercentChange, formatValue } from "../format";
-import { getEngine } from "../globe/GlobeEngine";
 import { MAX_COMPARE, useStratum } from "../state/store";
 import { LineChart } from "./charts/LineChart";
 import { DataClassTag } from "./DataClassTag";
@@ -23,7 +22,7 @@ type Mode = "values" | "indexed";
 export function CompareWorkspace() {
   const compare = useStratum((s) => s.compare);
   const slots = useStratum((s) => s.compareSlots);
-  const entities = useStratum((s) => s.entities);
+  const name = useEntityName();
   const year = useStratum((s) => s.time.year);
   const setYear = useStratum((s) => s.setYear);
   const indicator = useStratum((s) => s.indicator);
@@ -38,7 +37,6 @@ export function CompareWorkspace() {
   const v = variables.find((x) => x.id === varId) ?? variables[0];
   const s = v ? series.get(v.id) : undefined;
   const color = (id: string) => COMPARE_COLORS[slots[id] ?? 0]!;
-  const name = (id: string) => entities.get(id)?.name ?? id;
   const enough = compare.length >= 2;
 
   const common = s ? commonYears(s, compare) : [];
@@ -63,7 +61,7 @@ export function CompareWorkspace() {
         {compare.map((id) => (
           <li key={id} data-entity={id}>
             <i className="swatch" style={{ background: color(id) }} />
-            <button className="link" onClick={() => { setSelected(id); getEngine()?.flyToEntity(id); }}>{name(id)}</button>
+            <button className="link" onClick={() => setSelected(id)}>{name(id)}</button>
             <button className="icon-btn sm" onClick={() => removeCompare(id)} aria-label={`Remove ${name(id)} from comparison`}><IconClose /></button>
           </li>
         ))}
@@ -222,8 +220,7 @@ function ValueTable({ s, v, ids, color, name, year, cursorSet }: {
 function Matrix({ variables, series, ids, color, name, year }: {
   variables: Variable[]; series: Map<string, Series>; ids: string[]; color(id: string): string; name(id: string): string; year: number | null;
 }) {
-  const entities = useStratum((st) => st.entities);
-  const code = (id: string) => entities.get(id)?.identifiers.iso3166_1_alpha3 ?? name(id).slice(0, 3).toUpperCase();
+  const code = (id: string) => entityRegistry.get(id)?.identifiers.iso3166_1_alpha3 ?? name(id).slice(0, 3).toUpperCase();
   if (year === null) return null;
   return (
     <section>

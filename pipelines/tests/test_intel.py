@@ -226,3 +226,28 @@ def test_fips_crosswalk_overrides_only_blank_codes():
     assert [u["code"] for u in cw["unmatched"]] == ["SOL"]
     assert [a["code"] for a in cw["ambiguous"]] == ["NT"]
     assert "reviewed" in cw["method"]
+
+
+def test_committed_entity_ids_have_one_owner_and_links_resolve():
+    """The browser registry keeps the first record of an id (ADR-043), so no id may have two."""
+    from stratum_core.paths import data_dir
+
+    root = data_dir()
+    owner: dict[str, str] = {}
+    crosswalks, parents = [], []
+    for path in sorted((root / "catalog/layers").glob("*.manifest.json")):
+        enc = json.loads(path.read_text())["encoding"]
+        docs = [enc["entities_path"]] if enc.get("entities_path") else []
+        docs += [p["path"] for p in enc.get("partitions", []) if p["role"] in {"entities", "crosswalks"}]
+        for rel in docs:
+            doc = json.loads((root / rel).read_text())
+            crosswalks += doc.get("crosswalks", [])
+            for e in doc.get("entities", []):
+                assert e["id"] not in owner, f"{e['id']} in {rel} and {owner[e['id']]}"
+                owner[e["id"]] = rel
+                parents += e.get("parent_ids", [])
+    assert len(owner) > 4000 and crosswalks
+    assert not [p for p in parents if p not in owner]
+    for cw in crosswalks:
+        targets = [*cw["mappings"].values(), *(c for a in cw["ambiguous"] for c in a["candidates"])]
+        assert not [t for t in targets if t not in owner], cw["scheme"]

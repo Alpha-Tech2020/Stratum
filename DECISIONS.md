@@ -299,6 +299,7 @@ registry touches selection, the choropleth, comparison and every inspector, so P
 nothing new may put entity records in React state, and search reads ports and
 chokepoints from compact per-layer search indexes (ADR-037) instead of loading their
 layers into the store.
+**Resolved (2026-12-20):** by ADR-043, except for the read-only mirror described there.
 
 ## ADR-026 Intelligence events: one versioned schema, columnar partitions (2026-12-09)
 **Decision.** `schema/intel-event.schema.json` (`intel-event/1.0`) is the single record
@@ -679,3 +680,72 @@ in step, but it delays the first records and lets one failed partition hide the 
 complete. More redraws: for the UCDP GED 2025 year window (M1 Pro, software rendering) the
 first records appear after about 0.1 s instead of 0.4 s, and the complete set after about
 0.9 s instead of 0.4 s. The longest main-thread task fell from 135 ms to 98 ms.
+
+## ADR-043 The entity registry owns every entity record in the browser (2026-12-20)
+**Context.** The deviation recorded in ADR-025: countries, ports and chokepoints lived in
+the Zustand store and everything else in `EntityRegistry`, so names were read from two places.
+**Decision.** Stages 0 to 4 of docs/proposals/phase-3.1b-country-registry.md. Layers
+`contribute` and `withdraw` records; nothing else writes. A second layer claiming an ID is
+refused and reported, not merged. Components read through `useEntity`, `useEntityName` and
+`useCountries`. Contributed records need no registry download, so start-up loads none.
+**Not done.** Stage 5. The store still holds `entities` and `searchIndex` as a mirror that
+only `syncRegistry` writes. The approved proposal keeps it until stage 4 has run in
+production and the founder has checked it, so that any stage can be reverted.
+**Consequences.** One owner and one way to name a country. Nothing new may read the mirror.
+
+## ADR-044 Rankings, regional sums and classed maps (2026-12-20)
+**Context.** Phase 4 needs rankings, aggregation and cartographic control without figures
+that look official but are not.
+**Decision.**
+- *Sums* only for variables whose register `aggregation_method` is a sum. Rates and ratios
+  get no regional figure, because an unweighted mean of rates is not a regional rate.
+- *Shares* divide by the sum over countries observed in that year; the count is shown.
+- *Regions* use the country layer's own attributes (World Bank region, UN region, subregion).
+- *Classes* (quantile, equal interval, custom limits; 3 to 7) are computed over all years,
+  like the continuous scale (ADR-022), so a colour keeps its meaning when the year changes.
+  Quantile classes therefore do not hold equal counts in any single year.
+- *Study area* limits which countries are coloured. It never changes the scale.
+- *Map export* is a PNG drawn in the browser with title, legend, unit, year, source, release,
+  licence, data class, coverage and the present-day-boundaries statement. These cannot be
+  switched off.
+**Consequences.** Some expected tables are absent, for example regional GDP per capita.
+
+## ADR-045 Statistics and research projects run and stay in the browser (2026-12-20)
+**Context.** The research workspace needs statistics that can be trusted and projects that
+persist, with no server, account or database (ADR-018).
+**Decision.**
+- *Statistics* are pure functions in `analysis/statistics.ts`, tested against SciPy reference
+  values. Each returns a value or the reason there is none (fewer than 5 pairs, no variance).
+  Pairs come from one year; missing values are left out and counted by cause. No dependency added.
+- *Wording* is fixed: correlation is not causation, countries are not independent, and
+  small-sample and low-coverage warnings. Outliers are listed, never removed. No text is generated.
+- *Projects* live in `localStorage` (`stratum.research.v1`), validated on read. Unreadable
+  entries are set aside, not deleted. Export and import as JSON; the report is Markdown with
+  data citations built from the registers.
+- *Recorded results* store their numbers and the data release, so a data update does not
+  rewrite a finding. Saved maps store settings and are redrawn from current data.
+- *Templates* supply a question and a method, never a finding. One that lacks verified data
+  is listed as unavailable, with the reason, and cannot be started.
+- *Spatial statistics* exist as type contracts only (`research/methods.ts`) and are not shown.
+**Consequences.** Clearing browser data deletes projects that were not exported. No
+collaboration. Adding a method means adding a function, its reference values and its cautions.
+
+## ADR-046 Selecting a country frames it; deselecting returns to the planetary view (2026-12-20)
+**Context.** Founder acceptance feedback on PR #7. Only some ways of selecting moved the camera
+(search, rankings, the scatter plot, comparison links), each with its own call; a click on the
+globe or a profile link did not, and closing a selection left the camera where it was.
+**Decision.** One rule, in `selectionIntent` (`globe/camera.ts`), applied by `GlobeEngine` when
+`selectedId` changes, whatever caused the change:
+- A country selected: frame its `focus_bbox` (overseas territories left out), or `bbox`.
+- Another country selected: fly straight there. Each flight cancels the previous one.
+- A country cleared, with no event selected instead: fly to the start-up view, centred in the
+  visible area. Layers, indicator, year, panels and projects are untouched.
+- Ports, chokepoints, events and hover: no change from before.
+Framing keeps the country inside the area not covered by panels, and follows that area as
+panels open and close, until the user moves the camera. Extents are at least 3° across, so a
+city-state keeps its surroundings. Extents over 60° (Russia, Canada, Antarctica) are framed
+by centre and height, capped at the planetary view, because the degree-space adjustment for
+panels does not hold at that size. Reduced motion makes every flight immediate.
+**Consequences.** Components set the selection and never move the camera for a country
+themselves. Fixes a defect older than this change: "Frame" on Russia, with panels open, aimed
+the camera at the Arctic.

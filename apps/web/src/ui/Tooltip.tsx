@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { useSeries } from "../data/runtime";
+import { useEntity, useSeries } from "../data/runtime";
 import { eventTime } from "../events/usgsFeed";
 import { formatValue } from "../format";
 import { INDICATOR_LAYER, useStratum } from "../state/store";
@@ -13,10 +13,10 @@ import { formatOccurred } from "../intel/time";
  */
 export function Tooltip() {
   const pointer = useStratum((s) => s.pointer);
-  const hovered = useStratum((s) => (s.hoveredId ? s.entities.get(s.hoveredId) : undefined));
+  const hovered = useEntity(useStratum((s) => s.hoveredId));
   const hoveredEvent = useStratum((s) => s.hoveredEvent);
   const hoveredIntel = useStratum((s) => s.hoveredIntel);
-  const intelCountryName = useStratum((s) => (s.hoveredIntel?.kind === "country" ? s.entities.get(s.hoveredIntel.countryId)?.name : undefined));
+  const intelCountryName = useEntity(hoveredIntel?.kind === "country" ? hoveredIntel.countryId : null)?.name;
   const indicator = useStratum((s) => (s.layers[INDICATOR_LAYER]?.visible ? s.indicator : null));
   const year = useStratum((s) => s.time.year);
   const variable = useStratum((s) => s.catalog?.variables.find((v) => v.id === indicator));

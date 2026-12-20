@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, type Page, test } from "./fixtures";
 
 /** Emulated iPad (Chromium + touch). Verifies touch logic and layout, not Safari itself. */
@@ -194,4 +196,46 @@ test("touch: intelligence feed, event inspector and geopolitics tab by tap", asy
   const sheet = page.getByRole("complementary", { name: "Inspector" });
   await sheet.getByRole("tab", { name: "Geopolitics" }).tap();
   await expect(sheet.getByTestId("geo-counts")).toContainText(/UCDP GED/);
+});
+
+test("touch: a research scatter plot selects a country by tap, and nothing overflows the screen", async ({ page }, info) => {
+  await ready(page);
+  await page.getByTestId("rail-research").tap();
+  const panel = page.getByTestId("research-panel");
+  await panel.locator('[data-template="development-emissions"]').getByRole("button", { name: "Start" }).tap();
+  await panel.getByRole("button", { name: "Analysis", exact: true }).tap();
+  const dot = panel.locator(".scatter circle.dot").first();
+  await dot.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `test-results/screens/${info.project.name}-research.png` });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  for (const b of await page.locator(".ws-seg").all()) {
+    const r = (await b.boundingBox())!;
+    expect(r.x).toBeGreaterThanOrEqual(0);
+    expect(r.x + r.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  }
+  const at = (await dot.boundingBox())!;
+  await page.touchscreen.tap(at.x + at.width / 2, at.y + at.height / 2);
+  await expect.poll(async () => (await st(page)).selectedId).toMatch(/^adm0:ne:/);
+});
+
+test("touch: a tapped country is framed above the bottom sheet or beside the inspector", async ({ page }) => {
+  await ready(page);
+  const box = (await page.getByTestId("globe").boundingBox())!;
+  await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  await expect.poll(async () => (await st(page)).selectedId).toMatch(/^adm0:ne:/);
+  let last = "";
+  const read = () => page.evaluate(() => {
+    const { engine, store } = (window as unknown as Win & { __stratum: { engine: any } }).__stratum!;
+    const v = engine.viewer, ell = v.scene.globe.ellipsoid, c = v.scene.canvas as HTMLCanvasElement, ins = engine.getInsets();
+    const p = v.camera.pickEllipsoid({ x: (ins.left + c.clientWidth - ins.right) / 2, y: (ins.top + c.clientHeight - ins.bottom) / 2 }, ell);
+    const g = p && ell.cartesianToCartographic(p);
+    const s = store.getState();
+    return { flying: s.cameraFlying, id: s.selectedId as string, ins, lon: g && (g.longitude * 180) / Math.PI, lat: g && (g.latitude * 180) / Math.PI, key: String(Math.round(v.camera.position.x)) + Math.round(v.camera.position.z) };
+  });
+  await expect.poll(async () => { const r = await read(); const same = !r.flying && r.key === last; last = r.key; return same; }, { timeout: 60_000, intervals: [300] }).toBe(true);
+  const r = await read();
+  const e = JSON.parse(readFileSync(join(import.meta.dirname, "../../../data/processed/ne-admin0-countries/entities.json"), "utf8")).entities.find((x: { id: string }) => x.id === r.id);
+  const [w, s, ea, n] = e.focus_bbox ?? e.bbox;
+  expect(r.lon! >= w && r.lon! <= ea && r.lat! >= s && r.lat! <= n).toBe(true);
+  expect((await st(page)).compact ? r.ins.bottom : r.ins.right).toBeGreaterThan(150);
 });

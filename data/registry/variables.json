@@ -1,6 +1,44 @@
 {
   "variables": [
     {
+      "id": "wdi.bx.klt.dinv.wd.gd.zs",
+      "label": "Foreign direct investment, net inflows (% of GDP)",
+      "short_label": "FDI net inflows",
+      "unit": "% of GDP",
+      "topic": "economy",
+      "source_id": "world-bank-wdi",
+      "source_code": "BX.KLT.DINV.WD.GD.ZS",
+      "source_url": "https://data.worldbank.org/indicator/BX.KLT.DINV.WD.GD.ZS",
+      "license_id": "world-bank-cc-by-4-0",
+      "data_class": "observed",
+      "data_class_rationale": "Official statistics compiled from national and international sources, as published.",
+      "periodicity": "annual",
+      "definition": "Foreign direct investment is the net inflows of investment to acquire a lasting management interest (10 percent or more of voting stock) in an enterprise operating in an economy other than that of the investor. It is the sum of equity capital, reinvestment of earnings, other long-term capital, and short-term capital as shown in the balance of payments. This series shows net inflows (new investment inflows less disinvestment) in the reporting economy from foreign investors, and is divided by GDP.",
+      "methodology": "Methodology: Data on equity flows are based on balance of payments data reported by the International Monetary Fund (IMF). Foreign direct investment (FDI) data are supplemented by the World Bank staff estimates using data from the United Nations Conference on Trade and Development (UNCTAD) and official national sources.\n\nThe internationally accepted definition of FDI (from the sixth edition of the IMF's Balance of Payments Manual [2009]), includes the following components: equity investment, including investment associated with equity that gives rise to control or influence; investment in indirectly influenced or controlled enterprises; investment in fellow enterprises; debt (except selected debt); and reverse investment. The Framework for Direct Investment Relationships provides criteria for determining whether cross-border ownership results in a direct investment relationship, based on control and influence. Distinguished from other kinds of international investment, FDI is made to establish a lasting interest in or effective management control over an enterprise in another country. A lasting interest in an investment enterprise typically involves establishing warehouses, manufacturing facilities, and other permanent or long-term organizations abroad. Direct investments may take the form of greenfield investment, where the investor starts a new venture in a foreign country by constructing new operational facilities; joint venture, where the investor enters into a partnership agreement with a company abroad to establish a new enterprise; or merger and acquisition, where the investor acquires an existing enterprise abroad. The IMF suggests that investments should account for at least 10 percent of voting stock to be counted as FDI. In practice many countries set a higher threshold. Many countries fail to report reinvested earnings, and the definition of long-term loans differs among countries. BoP refers to Balance of Payments.",
+      "limitations": "FDI data do not give a complete picture of international investment in an economy. Balance of payments data on FDI do not include capital raised locally, an important source of investment financing in some developing countries. In addition, FDI data omit nonequity cross-border transactions such as intra-unit flows of goods and services.\n\nThe volume of global private financial flows reported by the World Bank generally differs from that reported by other sources because of differences in sources, classification of economies, and method used to adjust and disaggregate reported information. In addition, particularly for debt financing, differences may also reflect how some installments of the transactions and certain offshore issuances are treated.\n\nData on equity flows are shown for all countries for which data are available.",
+      "source_organization": "International Financial Statistics and Balance of Payments databases, International Monetary Fund (IMF);\nInternational Debt Statistics, World Bank (WB);\nWorld Bank GDP estimates, World Bank (WB);\nOECD GDP estimates, Organisation for Economic Co-operation and Development (OECD)",
+      "aggregation_method": "Weighted average",
+      "notes": [
+        "Net inflows can be negative (disinvestment) and are extreme in financial centres, where they largely pass through."
+      ],
+      "format": {
+        "kind": "percent",
+        "decimals": 1
+      },
+      "display": {
+        "palette": "diverging",
+        "scales": [
+          "linear"
+        ],
+        "default_scale": "linear",
+        "center": 0
+      },
+      "comparison": {
+        "difference": "percentage_points",
+        "indexable": false
+      }
+    },
+    {
       "id": "wdi.eg.fec.rnew.zs",
       "label": "Renewable energy consumption (% of total final energy consumption)",
       "short_label": "Renewable energy",
@@ -42,6 +80,45 @@
       }
     },
     {
+      "id": "wdi.eg.use.pcap.kg.oe",
+      "label": "Energy use (kg of oil equivalent per capita)",
+      "short_label": "Energy use per capita",
+      "unit": "kg of oil equivalent per person",
+      "source_unit": "kg of oil equivalent per capita",
+      "topic": "environment",
+      "source_id": "world-bank-wdi",
+      "source_code": "EG.USE.PCAP.KG.OE",
+      "source_url": "https://data.worldbank.org/indicator/EG.USE.PCAP.KG.OE",
+      "license_id": "world-bank-cc-by-4-0",
+      "data_class": "observed",
+      "data_class_rationale": "Computed from IEA and UN energy balances (compiled energy statistics) and mid-year population.",
+      "periodicity": "annual",
+      "definition": "Energy use refers to use of primary energy before transformation to other end-use fuels, which is equal to indigenous production plus imports and stock changes, minus exports and fuels supplied to ships and aircraft engaged in international transport.",
+      "methodology": "Methodology: Total energy use refers to the use of primary energy before transformation to other end-use fuels (such as electricity and refined petroleum products). It includes energy from combustible renewables and waste - solid biomass and animal products, gas and liquid from biomass, and industrial and municipal waste. Biomass is any plant matter used directly as fuel or converted into fuel, heat, or electricity. World Bank population estimates are used to calculate per capita data.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nEnergy data are compiled by the International Energy Agency (IEA). IEA data for economies that are not members of the Organisation for Economic Co-operation and Development (OECD) are based on national energy data adjusted to conform to annual questionnaires completed by OECD member governments.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nData for combustible renewables and waste are often based on small surveys or other incomplete information and thus give only a broad impression of developments and are not strictly comparable across countries. The IEA reports include country notes that explain some of these differences. All forms of energy - primary energy and primary electricity - are converted into oil equivalents. A notional thermal efficiency of 33 percent is assumed for converting nuclear electricity into oil equivalents and 100 percent efficiency for converting hydroelectric power.",
+      "limitations": "The IEA makes these estimates in consultation with national statistical offices, oil companies, electric utilities, and national energy experts. The IEA occasionally revises its time series to reflect political changes, and energy statistics undergo continual changes in coverage or methodology as more detailed energy accounts become available. Breaks in series are therefore unavoidable.",
+      "source_organization": "IEA Energy Statistics Data Browser, International Energy Agency (IEA), uri: https://www.iea.org/data-and-statistics/data-tools/energy-statistics-data-browser, publisher: International Energy Agency (IEA), date accessed: 2025-03-25",
+      "aggregation_method": "Weighted average",
+      "notes": [
+        "Primary energy before transformation to other end-use fuels."
+      ],
+      "format": {
+        "kind": "number",
+        "decimals": 0
+      },
+      "display": {
+        "palette": "sequential",
+        "scales": [
+          "log",
+          "linear"
+        ],
+        "default_scale": "log"
+      },
+      "comparison": {
+        "difference": "absolute_and_percent",
+        "indexable": true
+      }
+    },
+    {
       "id": "wdi.en.ghg.co2.mt.ce.ar5",
       "label": "Carbon dioxide (CO2) emissions (total) excluding LULUCF (Mt CO2e)",
       "short_label": "CO2 emissions",
@@ -66,6 +143,47 @@
       ],
       "format": {
         "kind": "mass_mt",
+        "decimals": 2
+      },
+      "display": {
+        "palette": "sequential",
+        "scales": [
+          "log",
+          "linear"
+        ],
+        "default_scale": "log"
+      },
+      "comparison": {
+        "difference": "absolute_and_percent",
+        "indexable": true
+      }
+    },
+    {
+      "id": "wdi.en.ghg.co2.pc.ce.ar5",
+      "label": "Carbon dioxide (CO2) emissions excluding LULUCF per capita (t CO2e/capita)",
+      "short_label": "CO2 emissions per capita",
+      "unit": "t CO2e per person",
+      "source_unit": "t CO2e/capita",
+      "topic": "environment",
+      "source_id": "world-bank-wdi",
+      "source_code": "EN.GHG.CO2.PC.CE.AR5",
+      "source_url": "https://data.worldbank.org/indicator/EN.GHG.CO2.PC.CE.AR5",
+      "license_id": "world-bank-cc-by-4-0",
+      "data_class": "estimated",
+      "data_class_rationale": "EDGAR emission inventory (modelled from activity data and emission factors) divided by population.",
+      "periodicity": "annual",
+      "definition": "Total annual emissions of carbon dioxide (CO2), one of the six Kyoto greenhouse gases (GHG), from the agriculture, energy, waste, and industrial sectors, excluding LULUCF, standardized to carbon dioxide equivalent values divided by the economy's population. This measure excludes GHG fluxes caused by Land Use, Land-Use Change and Forestry (LULUCF), as these fluxes have larger uncertainties.",
+      "methodology": "Methodology: EDGAR compiles data from multiple authoritative sources, including: International Energy Agency (IEA) – Energy consumption data, United Nations Framework Convention on Climate Change (UNFCCC) – National GHG inventories, Food and Agriculture Organization (FAO) – Agricultural emissions, World Bank & National Statistics Offices – Socioeconomic and industrial data, Scientific Literature & IPCC Guidelines – Emission factors and methodologies. \n\n\n\n\n\nEDGAR follows the IPCC (Intergovernmental Panel on Climate Change) Guidelines for National Greenhouse Gas Inventories to estimate emissions. The core equation is:\n\n\n\n\n\n?? =??×????\n\n\n\n\n\nWhere:\n\n\n\n\n\nE = Total emissions (kg, tons, or CO2-equivalent)\n\n\n\n\n\nA = Activity data (e.g., fuel consumption, production levels)\n\n\n\n\n\nEF = Emission factor (kg of pollutant per unit of activity)\n\n\n\n\n\n\n\n\n\n\n\nDepending on the pollutant, different tiers of complexity are used:\n\n\n\n\n\nTier 1 – Default IPCC emission factors (simple estimation)\n\n\n\n\n\nTier 2 – Country/region-specific emission factors\n\n\n\n\n\nTier 3 – Detailed process-based models (highest accuracy)",
+      "limitations": "Global GHG emissions are currently not directly measurable, but approaches for their estimation exist, and numerous sources exist to supply data for this indicator. Reputable scientific organizations produce these data for use for research, policy analysis, climate negotiations, and broader public communications. The estimated accuracy from fossil fuel combustion and industrial processes are quite high, as quantities of fossil fuels and other emissive materials (such as cement and steel) produced are well known. For these sectors, emissions estimates are roughly accurate to within 10% when aggregated to the global level and between 4% and 35% at the country level (Crippa et al., 2023). For non- combustion and non- industrial process emissions, the accuracy is lower. Agricultural emissions, for example, depend upon many factors including the type of crops grown and livestock raised, specific agricultural practices, and other climate and non-climate factors. For these emissions, the accuracy is lower—around 30% for CH4 and fluorinated gases (HFCs, PFCs, and SF6).",
+      "source_organization": "EDGAR (Emissions Database for Global Atmospheric Research) Community GHG Database, Joint Research Centre (JRC) - European Commission, uri: https://edgar.jrc.ec.europa.eu/dataset_ghg2024, publisher: JRC European Commission, date published: 2024;\nInternational Energy Agency (IEA), uri: https://edgar.jrc.ec.europa.eu/dataset_ghg2024, publisher: JRC European Commission, date published: 2024",
+      "aggregation_method": "Weighted average using population as weights",
+      "notes": [
+        "Excludes land use, land-use change and forestry (LULUCF).",
+        "Territorial emissions: goods consumed elsewhere count where they are produced.",
+        "Some very small territories have implausible values in the source (in 2024: Palau 82.8, Faroe Islands 0.04, Marshall Islands 0.003). They are shown as published; check them before drawing conclusions."
+      ],
+      "format": {
+        "kind": "number",
         "decimals": 2
       },
       "display": {
@@ -156,6 +274,84 @@
       }
     },
     {
+      "id": "wdi.ne.exp.gnfs.zs",
+      "label": "Exports of goods and services (% of GDP)",
+      "short_label": "Exports (% of GDP)",
+      "unit": "% of GDP",
+      "source_unit": "%",
+      "topic": "economy",
+      "source_id": "world-bank-wdi",
+      "source_code": "NE.EXP.GNFS.ZS",
+      "source_url": "https://data.worldbank.org/indicator/NE.EXP.GNFS.ZS",
+      "license_id": "world-bank-cc-by-4-0",
+      "data_class": "observed",
+      "data_class_rationale": "Official statistics compiled from national and international sources, as published.",
+      "periodicity": "annual",
+      "definition": "Exports of goods includes changes in the economic ownership of goods from residents of the compiling economy to non-residents, irrespective of physical movement of goods across national borders. Exports of services includes services provided by residents to non-residents. This indicator is expressed as a percentage of Gross Domestic Product (GDP) which is the total income earned through the production of goods and services in an economic territory during an accounting period.",
+      "methodology": "Methodology: National accounts are compiled in accordance with international standards: System of National Accounts, 2008 or 1993 versions. Specific information on how countries compile their national accounts can be found on the IMF website: https://dsbb.imf.org/\nStatistical concept(s): The conceptual elements of the SNA (System of National Accounts) measure what takes place in the economy, between which agents, and for what purpose. At the heart of the SNA is the production of goods and services. These may be used for consumption in the period to which the accounts relate or may be accumulated for use in a later period. In simple terms, the amount of value added generated by production represents GDP. The income corresponding to GDP is distributed to the various agents or groups of agents as income and it is the process of distributing and redistributing income that allows one agent to consume the goods and services produced by another agent or to acquire goods and services for later consumption. The way in which the SNA captures this pattern of economic flows is to identify the activities concerned by recognizing the institutional units in the economy and by specifying the structure of accounts capturing the transactions relevant to one stage or another of the process by which goods and services are produced and ultimately consumed.",
+      "limitations": "Because policymakers have tended to focus on fostering the growth of output, and because data on production are easier to collect than data on spending, many countries generate their primary estimate of GDP using the production approach. Moreover, many countries do not estimate all the components of national expenditures but instead derive some of the main aggregates indirectly using GDP (based on the production approach) as the control total.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nData on exports and imports are compiled from customs reports and balance of payments data. Although the data from the payments side provide reasonably reliable records of cross-border transactions, they may not adhere strictly to the appropriate definitions of valuation and timing used in the balance of payments or correspond to the change-of ownership criterion. This issue has assumed greater significance with the increasing globalization of international business. Neither customs nor balance of payments data usually capture the illegal transactions that occur in many countries. Goods carried by travelers across borders in legal but unreported shuttle trade may further distort trade statistics.",
+      "source_organization": "Country official statistics, National Statistical Offices (NSOs);\nNational Accounts data files, Central Banks;\nStaff estimates, World Bank (WB)",
+      "aggregation_method": "Weighted average",
+      "notes": [
+        "Gross value of goods and services; can exceed 100% for re-export hubs."
+      ],
+      "format": {
+        "kind": "percent",
+        "decimals": 1
+      },
+      "display": {
+        "palette": "sequential",
+        "scales": [
+          "linear",
+          "log"
+        ],
+        "default_scale": "linear"
+      },
+      "comparison": {
+        "difference": "percentage_points",
+        "indexable": false
+      }
+    },
+    {
+      "id": "wdi.ne.imp.gnfs.zs",
+      "label": "Imports of goods and services (% of GDP)",
+      "short_label": "Imports (% of GDP)",
+      "unit": "% of GDP",
+      "source_unit": "%",
+      "topic": "economy",
+      "source_id": "world-bank-wdi",
+      "source_code": "NE.IMP.GNFS.ZS",
+      "source_url": "https://data.worldbank.org/indicator/NE.IMP.GNFS.ZS",
+      "license_id": "world-bank-cc-by-4-0",
+      "data_class": "observed",
+      "data_class_rationale": "Official statistics compiled from national and international sources, as published.",
+      "periodicity": "annual",
+      "definition": "Imports of goods includes change in the economic ownership of goods from non-residents to\n\n\n\n\nresidents of the compiling economy, irrespective of physical movement of goods across national borders. Imports of services includes services provided by non-residents to residents. This indicator is expressed as a percentage of Gross Domestic Product (GDP) which is the total income earned through the production of goods and services in an economic territory during an accounting period.",
+      "methodology": "Methodology: National accounts are compiled in accordance with international standards: System of National Accounts, 2008 or 1993 versions. Specific information on how countries compile their national accounts can be found on the IMF website: https://dsbb.imf.org/\nStatistical concept(s): The conceptual elements of the SNA (System of National Accounts) measure what takes place in the economy, between which agents, and for what purpose. At the heart of the SNA is the production of goods and services. These may be used for consumption in the period to which the accounts relate or may be accumulated for use in a later period. In simple terms, the amount of value added generated by production represents GDP. The income corresponding to GDP is distributed to the various agents or groups of agents as income and it is the process of distributing and redistributing income that allows one agent to consume the goods and services produced by another agent or to acquire goods and services for later consumption. The way in which the SNA captures this pattern of economic flows is to identify the activities concerned by recognizing the institutional units in the economy and by specifying the structure of accounts capturing the transactions relevant to one stage or another of the process by which goods and services are produced and ultimately consumed.",
+      "limitations": "Because policymakers have tended to focus on fostering the growth of output, and because data on production are easier to collect than data on spending, many countries generate their primary estimate of GDP using the production approach. Moreover, many countries do not estimate all the components of national expenditures but instead derive some of the main aggregates indirectly using GDP (based on the production approach) as the control total.\n\n\n\n\n\n\n\n\n\nData on exports and imports are compiled from customs reports and balance of payments data. Although the data from the payments side provide reasonably reliable records of cross-border transactions, they may not adhere strictly to the appropriate definitions of valuation and timing used in the balance of payments or corresponds to the change-of ownership criterion. This issue has assumed greater significance with the increasing globalization of international business. Neither customs nor balance of payments data usually capture the illegal transactions that occur in many countries. Goods carried by travelers across borders in legal but unreported shuttle trade may further distort trade statistics.",
+      "source_organization": "Country official statistics, National Statistical Offices (NSOs);\nNational Accounts data files, Central Banks;\nStaff estimates, World Bank (WB)",
+      "aggregation_method": "Weighted average",
+      "notes": [
+        "Gross value of goods and services; can exceed 100% for re-export hubs."
+      ],
+      "format": {
+        "kind": "percent",
+        "decimals": 1
+      },
+      "display": {
+        "palette": "sequential",
+        "scales": [
+          "linear",
+          "log"
+        ],
+        "default_scale": "linear"
+      },
+      "comparison": {
+        "difference": "percentage_points",
+        "indexable": false
+      }
+    },
+    {
       "id": "wdi.ne.trd.gnfs.zs",
       "label": "Trade (% of GDP)",
       "short_label": "Trade (% of GDP)",
@@ -194,6 +390,133 @@
       }
     },
     {
+      "id": "wdi.nv.agr.totl.zs",
+      "label": "Agriculture, forestry, and fishing, value added (% of GDP)",
+      "short_label": "Agriculture (% of GDP)",
+      "unit": "% of GDP",
+      "source_unit": "%",
+      "topic": "economy",
+      "source_id": "world-bank-wdi",
+      "source_code": "NV.AGR.TOTL.ZS",
+      "source_url": "https://data.worldbank.org/indicator/NV.AGR.TOTL.ZS",
+      "license_id": "world-bank-cc-by-4-0",
+      "data_class": "observed",
+      "data_class_rationale": "Official statistics compiled from national and international sources, as published.",
+      "periodicity": "annual",
+      "definition": "Agriculture, forestry, and fishing corresponds to ISIC (Rev. 4) divisions 01-03 and includes the exploitation of vegetal and animal natural resources, comprising the activities of growing of crops, raising and breeding of animals, harvesting of timber and other plants, animals or animal products from a farm or their natural habitats.Value added is the contribution to the economy by a producer or an industry or an institutional sector, which is estimated by the total value of output produced and deducting the total value of intermediate consumption of goods and services used to produce that output. This indicator is expressed as a percentage of Gross Domestic Product (GDP) which is the total income earned through the production of goods and services in an economic territory during an accounting period. Note: For VAB countries, gross value added at factor cost is used as the denominator.",
+      "methodology": "Methodology: National accounts are compiled in accordance with international standards: System of National Accounts, 2008 or 1993 versions. Specific information on how countries compile their national accounts can be found on the IMF website: https://dsbb.imf.org/\nStatistical concept(s): The conceptual elements of the SNA (System of National Accounts) measure what takes place in the economy, between which agents, and for what purpose. At the heart of the SNA is the production of goods and services. These may be used for consumption in the period to which the accounts relate or may be accumulated for use in a later period. In simple terms, the amount of value added generated by production represents GDP. The income corresponding to GDP is distributed to the various agents or groups of agents as income and it is the process of distributing and redistributing income that allows one agent to consume the goods and services produced by another agent or to acquire goods and services for later consumption. The way in which the SNA captures this pattern of economic flows is to identify the activities concerned by recognizing the institutional units in the economy and by specifying the structure of accounts capturing the transactions relevant to one stage or another of the process by which goods and services are produced and ultimately consumed.",
+      "limitations": "Among the difficulties faced by compilers of national accounts is the extent of unreported economic activity in the informal or secondary economy. In developing countries a large share of agricultural output is either not exchanged (because it is consumed within the household) or not exchanged for money. Agricultural production often must be estimated indirectly, using a combination of methods involving estimates of inputs, yields, and area under cultivation. This approach sometimes leads to crude approximations that can differ from the true values over time and across crops for reasons other than climate conditions or farming techniques. Similarly, agricultural inputs that cannot easily be allocated to specific outputs are frequently \"netted out\" using equally crude and ad hoc approximations.",
+      "source_organization": "Country official statistics, National Statistical Organizations and/or Central Banks;\nNational Accounts data files, Organisation for Economic Co-operation and Development (OECD);\nStaff estimates, World Bank (WB)",
+      "aggregation_method": "Weighted average",
+      "notes": [
+        "Sector shares of value added need not sum to 100% of GDP: taxes, subsidies and statistical discrepancies lie outside the three sectors."
+      ],
+      "format": {
+        "kind": "percent",
+        "decimals": 1
+      },
+      "display": {
+        "palette": "sequential",
+        "scales": [
+          "linear"
+        ],
+        "default_scale": "linear",
+        "domain": [
+          0,
+          100
+        ]
+      },
+      "comparison": {
+        "difference": "percentage_points",
+        "indexable": false
+      }
+    },
+    {
+      "id": "wdi.nv.ind.totl.zs",
+      "label": "Industry, including construction, value added (% of GDP)",
+      "short_label": "Industry (% of GDP)",
+      "unit": "% of GDP",
+      "source_unit": "%",
+      "topic": "economy",
+      "source_id": "world-bank-wdi",
+      "source_code": "NV.IND.TOTL.ZS",
+      "source_url": "https://data.worldbank.org/indicator/NV.IND.TOTL.ZS",
+      "license_id": "world-bank-cc-by-4-0",
+      "data_class": "observed",
+      "data_class_rationale": "Official statistics compiled from national and international sources, as published.",
+      "periodicity": "annual",
+      "definition": "Industry (including construction) corresponds to ISIC (Rev.4) divisions 05-43. It is comprised of mining, manufacturing, construction, electricity, water, and gas industries. Value added is the contribution to the economy by a producer or an industry or an institutional sector, which is estimated by the total value of output produced and deducting the total value of intermediate consumption of goods and services used to produce that output. This indicator is expressed as a percentage of Gross Domestic Product (GDP) which is the total income earned through the production of goods and services in an economic territory during an accounting period.",
+      "methodology": "Methodology: National accounts are compiled in accordance with international standards: System of National Accounts, 2008 or 1993 versions. Specific information on how countries compile their national accounts can be found on the IMF website: https://dsbb.imf.org/\nStatistical concept(s): The conceptual elements of the SNA (System of National Accounts) measure what takes place in the economy, between which agents, and for what purpose. At the heart of the SNA is the production of goods and services. These may be used for consumption in the period to which the accounts relate or may be accumulated for use in a later period. In simple terms, the amount of value added generated by production represents GDP. The income corresponding to GDP is distributed to the various agents or groups of agents as income and it is the process of distributing and redistributing income that allows one agent to consume the goods and services produced by another agent or to acquire goods and services for later consumption. The way in which the SNA captures this pattern of economic flows is to identify the activities concerned by recognizing the institutional units in the economy and by specifying the structure of accounts capturing the transactions relevant to one stage or another of the process by which goods and services are produced and ultimately consumed.",
+      "limitations": "Ideally, industrial output should be measured through regular censuses and surveys of firms. But in most developing countries such surveys are infrequent, so earlier survey results must be extrapolated using an appropriate indicator. The choice of sampling unit, which may be the enterprise (where responses may be based on financial records) or the establishment (where production units may be recorded separately), also affects the quality of the data. Moreover, much industrial production is organized in unincorporated or owner-operated ventures that are not captured by surveys aimed at the formal sector. Even in large industries, where regular surveys are more likely, evasion of excise and other taxes and nondisclosure of income lower the estimates of value added. Such problems become more acute as countries move from state control of industry to private enterprise, because new firms and growing numbers of established firms fail to report. In accordance with the System of National Accounts, output should include all such unreported activity as well as the value of illegal activities and other unrecorded, informal, or small-scale operations. Data on these activities need to be collected using techniques other than conventional surveys of firms.",
+      "source_organization": "Country official statistics, National Statistical Offices (NSOs);\nNational Accounts data files, Central Banks;\nStaff estimates, World Bank (WB)",
+      "aggregation_method": "Weighted average",
+      "notes": [
+        "Sector shares of value added need not sum to 100% of GDP: taxes, subsidies and statistical discrepancies lie outside the three sectors.",
+        "Includes construction, mining and utilities as well as manufacturing."
+      ],
+      "format": {
+        "kind": "percent",
+        "decimals": 1
+      },
+      "display": {
+        "palette": "sequential",
+        "scales": [
+          "linear"
+        ],
+        "default_scale": "linear",
+        "domain": [
+          0,
+          100
+        ]
+      },
+      "comparison": {
+        "difference": "percentage_points",
+        "indexable": false
+      }
+    },
+    {
+      "id": "wdi.nv.srv.totl.zs",
+      "label": "Services, value added (% of GDP)",
+      "short_label": "Services (% of GDP)",
+      "unit": "% of GDP",
+      "source_unit": "%",
+      "topic": "economy",
+      "source_id": "world-bank-wdi",
+      "source_code": "NV.SRV.TOTL.ZS",
+      "source_url": "https://data.worldbank.org/indicator/NV.SRV.TOTL.ZS",
+      "license_id": "world-bank-cc-by-4-0",
+      "data_class": "observed",
+      "data_class_rationale": "Official statistics compiled from national and international sources, as published.",
+      "periodicity": "annual",
+      "definition": "Services industries correspond to ISIC (Rev. 4) divisions 45-99 and includes wholesale and retail trade, repair of motor vehicles, hotels and restaurants, transport, storage and communication, financial intermediation, real estate, renting and business activities, public administration and defence, compulsory social security, education, health and social work, other community, social and personal service activities, private households with employed persons, and extra-territorial organizations and bodies. Value added is the contribution to the economy by a producer or an industry or an institutional sector, which is estimated by the total value of output produced and deducting the total value of intermediate consumption of goods and services used to produce that output. This indicator is expressed as a percentage of Gross Domestic Product (GDP) which is the total income earned through the production of goods and services in an economic territory during an accounting period.",
+      "methodology": "Methodology: National accounts are compiled in accordance with international standards: System of National Accounts, 2008 or 1993 versions. Specific information on how countries compile their national accounts can be found on the IMF website: https://dsbb.imf.org/\nStatistical concept(s): The conceptual elements of the SNA (System of National Accounts) measure what takes place in the economy, between which agents, and for what purpose. At the heart of the SNA is the production of goods and services. These may be used for consumption in the period to which the accounts relate or may be accumulated for use in a later period. In simple terms, the amount of value added generated by production represents GDP. The income corresponding to GDP is distributed to the various agents or groups of agents as income and it is the process of distributing and redistributing income that allows one agent to consume the goods and services produced by another agent or to acquire goods and services for later consumption. The way in which the SNA captures this pattern of economic flows is to identify the activities concerned by recognizing the institutional units in the economy and by specifying the structure of accounts capturing the transactions relevant to one stage or another of the process by which goods and services are produced and ultimately consumed.",
+      "limitations": "In the services industry the many self-employed workers and one-person businesses are sometimes difficult to locate, and they have little incentive to respond to surveys, let alone to report their full earnings. Compounding these problems are the many forms of economic activity that go unrecorded, including the work that women and children do for little or no pay.",
+      "source_organization": "Country official statistics, National Statistical Offices (NSOs);\nNational Accounts data files, Central Banks;\nStaff estimates, World Bank (WB)",
+      "aggregation_method": "Weighted average",
+      "notes": [
+        "Sector shares of value added need not sum to 100% of GDP: taxes, subsidies and statistical discrepancies lie outside the three sectors."
+      ],
+      "format": {
+        "kind": "percent",
+        "decimals": 1
+      },
+      "display": {
+        "palette": "sequential",
+        "scales": [
+          "linear"
+        ],
+        "default_scale": "linear",
+        "domain": [
+          0,
+          100
+        ]
+      },
+      "comparison": {
+        "difference": "percentage_points",
+        "indexable": false
+      }
+    },
+    {
       "id": "wdi.ny.gdp.mktp.cd",
       "label": "GDP (current US$)",
       "short_label": "GDP",
@@ -214,6 +537,44 @@
       "aggregation_method": "Gap-filled total",
       "notes": [
         "Current US dollars: converted with official annual exchange rates (alternative factors for some economies), so changes mix real growth, inflation and exchange-rate movements."
+      ],
+      "format": {
+        "kind": "currency_usd"
+      },
+      "display": {
+        "palette": "sequential",
+        "scales": [
+          "log",
+          "linear"
+        ],
+        "default_scale": "log"
+      },
+      "comparison": {
+        "difference": "absolute_and_percent",
+        "indexable": true
+      }
+    },
+    {
+      "id": "wdi.ny.gdp.mktp.kd",
+      "label": "GDP (constant 2015 US$)",
+      "short_label": "Real GDP",
+      "unit": "constant 2015 US$",
+      "source_unit": "constant 2015 US$",
+      "topic": "economy",
+      "source_id": "world-bank-wdi",
+      "source_code": "NY.GDP.MKTP.KD",
+      "source_url": "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD",
+      "license_id": "world-bank-cc-by-4-0",
+      "data_class": "observed",
+      "data_class_rationale": "Official statistics compiled from national and international sources, as published.",
+      "periodicity": "annual",
+      "definition": "Gross domestic product is the total income earned through the production of goods and services in an economic territory during an accounting period. It can be measured in three different ways: using either the expenditure approach, the income approach, or the production approach. This indicator is expressed in constant prices, meaning the series has been adjusted to account for price changes over time. The reference year for this adjustment is 2015. This indicator is expressed in United States dollars.",
+      "methodology": "Methodology: National accounts are compiled in accordance with international standards: System of National Accounts, 2008 or 1993 versions. Specific information on how countries compile their national accounts can be found on the IMF website: https://dsbb.imf.org/\nStatistical concept(s): The conceptual elements of the SNA (System of National Accounts) measure what takes place in the economy, between which agents, and for what purpose. At the heart of the SNA is the production of goods and services. These may be used for consumption in the period to which the accounts relate or may be accumulated for use in a later period. In simple terms, the amount of value added generated by production represents GDP. The income corresponding to GDP is distributed to the various agents or groups of agents as income and it is the process of distributing and redistributing income that allows one agent to consume the goods and services produced by another agent or to acquire goods and services for later consumption. The way in which the SNA captures this pattern of economic flows is to identify the activities concerned by recognizing the institutional units in the economy and by specifying the structure of accounts capturing the transactions relevant to one stage or another of the process by which goods and services are produced and ultimately consumed.",
+      "limitations": "Each industry's contribution to growth in the economy's output is measured by growth in the industry's value added. In principle, value added in constant prices can be estimated by measuring the quantity of goods and services produced in a period, valuing them at an agreed set of base year prices, and subtracting the cost of intermediate inputs, also in constant prices. This double-deflation method requires detailed information on the structure of prices of inputs and outputs.\n\n\n\n\n\n\n\n\n\nIn many industries, however, value added is extrapolated from the base year using single volume indexes of outputs or, less commonly, inputs. Particularly in the services industries, including most of government, value added in constant prices is often imputed from labor inputs, such as real wages or number of employees. In the absence of well defined measures of output, measuring the growth of services remains difficult.\n\n\n\n\n\n\n\n\n\nMoreover, technical progress can lead to improvements in production processes and in the quality of goods and services that, if not properly accounted for, can distort measures of value added and thus of growth. When inputs are used to estimate output, as for nonmarket services, unmeasured technical progress leads to underestimates of the volume of output. Similarly, unmeasured improvements in quality lead to underestimates of the value of output and value added. The result can be underestimates of growth and productivity improvement and overestimates of inflation.\n\n\n\n\n\n\n\n\n\nInformal economic activities pose a particular measurement problem, especially in developing countries, where much economic activity is unrecorded. A complete picture of the economy requires estimating household outputs produced for home use, sales in informal markets, barter exchanges, and illicit or deliberately unreported activities. The consistency and completeness of such estimates depend on the skill and methods of the compiling statisticians.\n\n\n\n\n\n\n\n\n\nRebasing of national accounts can alter the measured growth rate of an economy and lead to breaks in series that affect the consistency of data over time. When countries rebase their national accounts, they update the weights assigned to various components to better reflect current patterns of production or uses of output. The new base year should represent normal operation of the economy - it should be a year without major shocks or distortions. Some developing countries have not rebased their national accounts for many years. Using an old base year can be misleading because implicit price and volume weights become progressively less relevant and useful.\n\n\n\n\n\n\n\n\n\nTo obtain comparable series of constant price data for computing aggregates, the World Bank rescales GDP and value added by industrial origin to a common reference year. Because rescaling changes the implicit weights used in forming regional and income group aggregates, aggregate growth rates are not comparable with those from earlier editions with different base years. Rescaling may result in a discrepancy between the rescaled GDP and the sum of the rescaled components. To avoid distortions in the growth rates, the discrepancy is left unallocated. As a result, the weighted average of the growth rates of the components generally does not equal the GDP growth rate.",
+      "source_organization": "Country official statistics, National Statistical Organizations and/or Central Banks;\nNational Accounts data files, Organisation for Economic Co-operation and Development (OECD);\nStaff estimates, World Bank (WB)",
+      "aggregation_method": "Gap-filled total",
+      "notes": [
+        "Constant 2015 prices and exchange rates: suited to change over time, not to comparing living costs."
       ],
       "format": {
         "kind": "currency_usd"
@@ -305,6 +666,120 @@
       "comparison": {
         "difference": "absolute_and_percent",
         "indexable": true
+      }
+    },
+    {
+      "id": "wdi.ny.gdp.pcap.kd",
+      "label": "GDP per capita (constant 2015 US$)",
+      "short_label": "Real GDP per capita",
+      "unit": "constant 2015 US$ per person",
+      "source_unit": "constant 2015 US$",
+      "topic": "economy",
+      "source_id": "world-bank-wdi",
+      "source_code": "NY.GDP.PCAP.KD",
+      "source_url": "https://data.worldbank.org/indicator/NY.GDP.PCAP.KD",
+      "license_id": "world-bank-cc-by-4-0",
+      "data_class": "observed",
+      "data_class_rationale": "Official statistics compiled from national and international sources, as published. The denominator is mid-year population (UN World Population Prospects estimates).",
+      "periodicity": "annual",
+      "definition": "Gross domestic product is the total income earned through the production of goods and services in an economic territory during an accounting period. It can be measured in three different ways: using either the expenditure approach, the income approach, or the production approach. The core indicator has been divided by the general population to achieve a per capita estimate.This indicator is expressed in constant prices, meaning the series has been adjusted to account for price changes over time. The reference year for this adjustment is 2015. This indicator is expressed in United States dollars.",
+      "methodology": "Methodology: National accounts are compiled in accordance with international standards: System of National Accounts, 2008 or 1993 versions. Specific information on how countries compile their national accounts can be found on the IMF website: https://dsbb.imf.org/ Per capita estimates are divided by the total population.\nStatistical concept(s): The conceptual elements of the SNA (System of National Accounts) measure what takes place in the economy, between which agents, and for what purpose. At the heart of the SNA is the production of goods and services. These may be used for consumption in the period to which the accounts relate or may be accumulated for use in a later period. In simple terms, the amount of value added generated by production represents GDP. The income corresponding to GDP is distributed to the various agents or groups of agents as income and it is the process of distributing and redistributing income that allows one agent to consume the goods and services produced by another agent or to acquire goods and services for later consumption. The way in which the SNA captures this pattern of economic flows is to identify the activities concerned by recognizing the institutional units in the economy and by specifying the structure of accounts capturing the transactions relevant to one stage or another of the process by which goods and services are produced and ultimately consumed.",
+      "source_organization": "Country official statistics, National Statistical Organizations and/or Central Banks;\nNational Accounts data files, Organisation for Economic Co-operation and Development (OECD);\nStaff estimates, World Bank (WB)",
+      "aggregation_method": "Weighted average",
+      "notes": [
+        "Constant 2015 prices and exchange rates; not adjusted for price-level differences (not PPP)."
+      ],
+      "format": {
+        "kind": "currency_usd"
+      },
+      "display": {
+        "palette": "sequential",
+        "scales": [
+          "log",
+          "linear"
+        ],
+        "default_scale": "log"
+      },
+      "comparison": {
+        "difference": "absolute_and_percent",
+        "indexable": true
+      }
+    },
+    {
+      "id": "wdi.ny.gdp.pcap.pp.kd",
+      "label": "GDP per capita, PPP (constant 2021 international $)",
+      "short_label": "GDP per capita (PPP)",
+      "unit": "constant 2021 international $ per person",
+      "source_unit": "Constant 2021 international $",
+      "topic": "economy",
+      "source_id": "world-bank-wdi",
+      "source_code": "NY.GDP.PCAP.PP.KD",
+      "source_url": "https://data.worldbank.org/indicator/NY.GDP.PCAP.PP.KD",
+      "license_id": "world-bank-cc-by-4-0",
+      "data_class": "estimated",
+      "data_class_rationale": "Converted with purchasing power parities, which the International Comparison Program estimates from benchmark price surveys and the World Bank extrapolates to other years.",
+      "periodicity": "annual",
+      "definition": "This indicator provides values for gross domestic product (GDP) per person expressed in constant international dollars, converted by purchasing power parities (PPPs). PPPs account for the different price levels across countries and thus PPP-based comparisons of economic output are more appropriate for comparing the output of economies and the average material well-being of their inhabitants than exchange-rate based comparisons. \n\nGross domestic product is the total income earned through the production of goods and services in an economic territory during an accounting period. It can be measured in three different ways: using either the expenditure approach, the income approach, or the production approach. The core indicator has been divided by the general population to achieve a per capita estimate. This indicator is expressed in constant prices, meaning the series has been adjusted to account for price changes over time. The reference year for this adjustment is 2021. The PPP conversion factor is a currency conversion factor and a spatial price deflator. PPPs convert different currencies to a common currency and, in the process of conversion, equalize their purchasing power by eliminating the differences in price levels between countries, thereby allowing volume or output comparisons of GDP and its expenditure components.",
+      "methodology": "Methodology: The International Comparison Program (ICP) estimates PPPs for the world’s countries. The ICP is conducted as a global partnership of countries, multilateral agencies, and academia. The recent 2021 ICP comparison covered 176 countries, including 49 Eurostat-OECD countries. For countries that have not participated in ICP comparisons, the PPP are imputed based on a regression model. ICP estimated PPPs cover years from 2011 to 2021. WDI extrapolates 2011 PPPs for years earlier years, and 2021 PPPs for later years. For the member countries of Eurostat-OECD PPP Programme, PPP conversion factors are periodically updated based on the organizations’ databases. \n\nNational accounts are compiled in accordance with international standards: System of National Accounts, 2008 or 1993 versions. Specific information on how countries compile their national accounts can be found on the IMF website: https://dsbb.imf.org/  Linked series have been smoothed to remove breaks resulting from changes in base years, data sources or compilation methods. The linking is performed using historical nominal growth rates from archived WDI databases.\n\nStatistical concept(s): PPPs are primarily used to convert the national accounts data of economies, such as GDP and its expenditure components, into a common currency.  In the process of conversion, they control for differences in the price levels of economies, and thus equalize purchasing power. PPP-based comparisons of economic output differ from market exchange rate-based comparisons as the latter do not distinguish between the relative price levels of different items in economies. Overall price levels are normally higher in higher-income economies than they are in lower-income economies (Balassa-Samuelson effect), mostly because of the large differences in price levels for non-traded products. If no account is taken of the larger price level differences for non-traded products when converting GDP to a common currency, the size of higher-income economies with high price levels will be overstated and the size of lower-income economies with low price levels will be understated. No distinction is made between traded products and non-traded products when market exchange rates are used to convert GDP to a common currency: the rate is the same for all products. PPP-converted GDP does not have this bias because PPPs account for the different price levels of traded products and non-traded products. Thus, PPPs are more appropriate for comparing the output of economies and the average material well-being of their inhabitants and are also less impacted by the potential volatility of market exchange rates. PPPs are calculated by the International Comparison Program (ICP) based on the prices of goods and services within an economy and national accounts expenditures. \n\nThe  conceptual elements of the SNA (System of National Accounts) measure what takes place in the economy, between which agents, and for what purpose. At the heart of the SNA is the production of goods and services. These may be used for consumption in the period to which the accounts relate or may be accumulated for use in a later period. In simple terms, the amount of value added generated by production represents GDP. The income corresponding to GDP is distributed to the various agents or groups of agents as income and it is the process of distributing and redistributing income that allows one agent to consume the goods and services produced by another agent or to acquire goods and services for later consumption. The way in which the SNA captures this pattern of economic flows is to identify the activities concerned by recognizing the institutional units in the economy and by specifying the structure of accounts capturing the transactions relevant to one stage or another of the process by which goods and services are produced and ultimately consumed.",
+      "source_organization": "International Comparison Program (ICP), World Bank (WB), uri: https://www.worldbank.org/en/programs/icp/data, note: This information is for ICP’s PPPs utilized in WDI, publisher: International Comparison Program (ICP), date accessed: May 30, 2024, date published: May 30, 2024;\nThe Eurostat PPP Programme, Eurostat (ESTAT), uri: https://ec.europa.eu/eurostat/databrowser/explore/all/all_themes, publisher: Eurostat;\nThe OECD PPP Programme, Organisation for Economic Co-operation and Development (OECD), uri: https://data-explorer.oecd.org/, publisher: OECD;\nStaff estimates, World Bank (WB);\nNational Accounts data files, Organisation for Economic Co-operation and Development (OECD);\nWorld Economic Outlook database, International Monetary Fund (IMF)",
+      "aggregation_method": "Weighted average",
+      "notes": [
+        "International dollars are a purchasing-power unit, not market US dollars."
+      ],
+      "format": {
+        "kind": "number",
+        "decimals": 0
+      },
+      "display": {
+        "palette": "sequential",
+        "scales": [
+          "log",
+          "linear"
+        ],
+        "default_scale": "log"
+      },
+      "comparison": {
+        "difference": "absolute_and_percent",
+        "indexable": true
+      }
+    },
+    {
+      "id": "wdi.si.pov.gini",
+      "label": "Gini index",
+      "short_label": "Gini index",
+      "unit": "index, 0 to 100",
+      "source_unit": "%",
+      "topic": "economy",
+      "source_id": "world-bank-wdi",
+      "source_code": "SI.POV.GINI",
+      "source_url": "https://data.worldbank.org/indicator/SI.POV.GINI",
+      "license_id": "world-bank-cc-by-4-0",
+      "data_class": "estimated",
+      "data_class_rationale": "Estimated by the World Bank from household surveys (Poverty and Inequality Platform).",
+      "periodicity": "annual",
+      "definition": "Gini index measures the extent to which the distribution of income (or, in some cases, consumption expenditure) among individuals or households within an economy deviates from a perfectly equal distribution. A Lorenz curve plots the cumulative percentages of total income received against the cumulative number of recipients, starting with the poorest individual or household. The Gini index measures the area between the Lorenz curve and a hypothetical line of absolute equality, expressed as a percentage of the maximum area under the line. Thus a Gini index of 0 represents perfect equality, while an index of 100 implies perfect inequality.",
+      "methodology": "Methodology: The Gini index measures the area between the Lorenz curve and a hypothetical line of absolute equality, expressed as a percentage of the maximum area under the line. A Lorenz curve plots the cumulative percentages of total income received against the cumulative number of recipients, starting with the poorest individual. Thus a Gini index of 0 represents perfect equality, while an index of 100 implies perfect inequality.\n\n\n\n\n\n\n\nThe Gini index provides a convenient summary measure of the degree of inequality. Data on the distribution of income or consumption come from nationally representative household surveys. Where the original data from the household survey were available, they have been used to calculate the income or consumption shares by quintile. Otherwise, shares have been estimated from the best available grouped data.\n\n\n\n\n\n\n\nThe distribution data have been adjusted for household size, providing a more consistent measure of per capita income or consumption. \n\n\n\n\n\n\n\nThe year reflects the year in which the underlying household survey data were collected or, when the data collection period bridged two calendar years, the year data collection started.\nStatistical concept(s): The Gini index is the average of all pairwise absolute differences between individual consumption or income, normalized by twice the mean. More intuitively, the Gini index is the average share of mean consumption or income that needs to be transferred between two randomly selected individuals to achieve equality. A Gini index of 1 represents perfect inequality, in which total consumption or income goes to one individual. A Gini index of 0 indicates represents perfect equality, in which all individuals have the same level of consumption or income.",
+      "limitations": "Gini coefficients are not unique. It is possible for two different Lorenz curves to give rise to the same Gini coefficient. Furthermore it is possible for the Gini coefficient of a developing country to rise (due to increasing inequality of income) while the number of people in absolute poverty decreases. This is because the Gini coefficient measures relative, not absolute, wealth.\n\n\n\n\n\n\n\nAnother limitation of the Gini coefficient is that it is not additive across groups, i.e. the total Gini of a society is not equal to the sum of the Gini's for its sub-groups. Thus, country-level Gini coefficients cannot be aggregated into regional or global Gini's, although a Gini coefficient can be computed for the aggregate.\n\n\n\n\n\n\n\nBecause the underlying household surveys differ in methods and types of welfare measures collected, data are not strictly comparable across countries or even across years within a country. Two sources of non-comparability should be noted for distributions of income in particular. First, the surveys can differ in many respects, including whether they use income or consumption expenditure as the living standard indicator. The distribution of income is typically more unequal than the distribution of consumption. In addition, the definitions of income used differ more often among surveys. Consumption is usually a much better welfare indicator, particularly in developing countries. Second, households differ in size (number of members) and in the extent of income sharing among members. And individuals differ in age and consumption needs. Differences among countries in these respects may bias comparisons of distribution. \n\n\n\n\n\n\n\nWorld Bank staff have made an effort to ensure that the data are as comparable as possible. Wherever possible, consumption has been used rather than income. Income distribution and Gini indexes for high-income economies are calculated directly from the Luxembourg Income Study database, using an estimation method consistent with that applied for developing countries.",
+      "source_organization": "World Bank, Poverty and Inequality Platform. Data are based on primary household survey data obtained from government statistical agencies and World Bank country departments. Data for high-income economies are mostly from the Luxembourg Income Study database. For more information and methodology, please see http://pip.worldbank.org., World Bank (WB), uri: http://pip.worldbank.org, note: Data are based on primary household survey data obtained from government statistical agencies and World Bank country departments. Data for high-income economies are mostly from the Luxembourg Income Study database.",
+      "aggregation_method": "NA",
+      "notes": [
+        "Survey years differ between countries, so any single year covers only a minority of them.",
+        "Some surveys measure income and others consumption; the two are not directly comparable."
+      ],
+      "format": {
+        "kind": "number",
+        "decimals": 1
+      },
+      "display": {
+        "palette": "sequential",
+        "scales": [
+          "linear"
+        ],
+        "default_scale": "linear"
+      },
+      "comparison": {
+        "difference": "percentage_points",
+        "indexable": false
       }
     },
     {

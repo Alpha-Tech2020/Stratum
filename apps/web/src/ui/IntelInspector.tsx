@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { intelStore, useRegistry } from "../data/runtime";
 import { formatDateTime } from "../format";
-import { getEngine } from "../globe/GlobeEngine";
 import { categoryColor, compareNewestFirst, EVIDENCE_LABEL, EVIDENCE_NOTE, PRECISION_LABEL } from "../intel/filter";
 import { formatOccurred } from "../intel/time";
 import { useStratum, type SelectedIntel } from "../state/store";
@@ -47,7 +46,6 @@ export function IntelInspector({ selected }: { selected: SelectedIntel }) {
   const setLeftPanel = useStratum((s) => s.setLeftPanel);
   const setSelected = useStratum((s) => s.setSelected);
   const catalog = useStratum((s) => s.catalog);
-  const entities = useStratum((s) => s.entities);
   const version = useStratum((s) => s.intelVersion);
   const registry = useRegistry();
   const manifest = catalog?.manifests.find((m) => m.id === layerId);
@@ -85,7 +83,7 @@ export function IntelInspector({ selected }: { selected: SelectedIntel }) {
       </header>
       <div className="insp-actions">
         <button onClick={() => openIntel({ layerId, event: e })}>Frame</button>
-        {country && <button onClick={() => { setSelected(country); getEngine()?.flyToEntity(country); }}>Country profile</button>}
+        {country && <button onClick={() => setSelected(country)}>Country profile</button>}
         {country && <button onClick={() => { setFilter({ countries: [country] }); setLeftPanel("intel"); }}>Feed for {registry.name(country)}</button>}
       </div>
       <div className="insp-body">
@@ -124,7 +122,7 @@ export function IntelInspector({ selected }: { selected: SelectedIntel }) {
               )}
               <tr>
                 <th>Country</th>
-                <td>{country ? <button className="link-btn" onClick={() => setSelected(country)}>{entities.get(country)?.name ?? registry.name(country)}</button> : "Not attributed"}</td>
+                <td>{country ? <button className="link-btn" onClick={() => setSelected(country)}>{registry.name(country)}</button> : "Not attributed"}</td>
               </tr>
             </tbody>
           </table>
@@ -138,7 +136,7 @@ export function IntelInspector({ selected }: { selected: SelectedIntel }) {
                 <li key={`${x.role}/${x.id}`}>
                   <span className="muted">{ROLE_LABEL[x.role] ?? humanKey(x.role)}</span>{" "}
                   <button className="link-btn" title="Show events involving this entity" onClick={() => { setFilter({ entity: x.id }); setLeftPanel("intel"); }}>
-                    {entities.get(x.id)?.name ?? registry.name(x.id)}
+                    {registry.name(x.id)}
                   </button>{" "}
                   <span className="mono dim">{x.id}</span>
                 </li>

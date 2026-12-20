@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { getEngine } from "../globe/GlobeEngine";
 import { formatDateTime, formatNumber, formatTimeRef, formatValue } from "../format";
 import { MAX_COMPARE, useStratum } from "../state/store";
-import { useSeriesList } from "../data/runtime";
+import { entityRegistry, useSeriesList } from "../data/runtime";
 import type { GeoEntity, Observation, Variable } from "../data/types";
 import type { Series } from "../analysis/series";
 import { SERIES_LINE } from "../analysis/scale";
@@ -378,7 +378,7 @@ function Trends({ entity, variables, series, variableId, onVariable }: {
 
 function Sources({ entity, variables }: { entity: GeoEntity; variables: Variable[] }) {
   const catalog = useStratum((s) => s.catalog);
-  const layerId = useStratum((s) => s.entityLayer.get(entity.id));
+  const layerId = entityRegistry.ownerOf(entity.id);
   const manifest = catalog?.manifests.find((m) => m.id === layerId);
   const source = catalog?.sources.find((s) => s.id === entity.source_id);
   const license = catalog?.licenses.find((l) => l.id === source?.license_id);

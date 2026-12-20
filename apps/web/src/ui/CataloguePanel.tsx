@@ -42,6 +42,13 @@ function temporalText(m: LayerManifest): string {
   return `${t.start} – ${t.end ?? "present"}${t.resolution === "P1Y" ? ", annual" : ""}`;
 }
 
+/** Share of country-years with an observation, between the first and last observed year. */
+function completeness(p?: Partition): string {
+  if (!p?.records || !p.entities || !p.first_observation || !p.last_observation) return "";
+  const years = Number(p.last_observation) - Number(p.first_observation) + 1;
+  return `, ${Math.round((p.records / (p.entities * years)) * 100)}% complete`;
+}
+
 function LicenceLine({ lic }: { lic?: License }) {
   if (!lic) return <>—</>;
   return (
@@ -68,7 +75,7 @@ function VariableEntry({ v, part, lic, sourceName }: { v: Variable; part?: Parti
       </button>
       <div className="cat-sub mono">{v.source_code} · {v.unit}</div>
       <div className="cat-sub">
-        Coverage: {part?.first_observation}–{part?.last_observation}, {part?.entities} countries, {part?.records?.toLocaleString("en-GB")} observations
+        Coverage: {part?.first_observation}–{part?.last_observation}, {part?.entities} countries, {part?.records?.toLocaleString("en-GB")} observations{completeness(part)}
       </div>
       {open && (
         <dl className="cat-meta">

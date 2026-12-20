@@ -1,6 +1,8 @@
 import { create } from "zustand";
+import { CONTINUOUS, type Classification } from "../analysis/classify";
 import type { Catalog } from "../data/client";
 import type { GeoEntity, IntelEvent, LayerManifest, Observation, ScaleKind, StratumEvent } from "../data/types";
+import type { EntityRegistry } from "../intel/registry";
 import { EMPTY_FILTER, type IntelFilter } from "../intel/filter";
 import type { Resolution, TimeWindow } from "../intel/time";
 import { EntitySearchIndex } from "../search/searchIndex";
@@ -17,7 +19,7 @@ export interface LayerState {
   message?: string;
 }
 
-export type LeftPanel = "layers" | "analysis" | "intel" | "investigate" | "catalogue" | "sources" | "display" | null;
+export type LeftPanel = "layers" | "analysis" | "intel" | "investigate" | "research" | "catalogue" | "sources" | "display" | null;
 /** Compact layout: height of the bottom sheet (compact peek, medium, expanded). */
 export type SheetDetent = "peek" | "half" | "full";
 /**
@@ -25,8 +27,8 @@ export type SheetDetent = "peek" | "half" | "full";
  * open their own panel. The tool rail opens tools (layers, catalogue, sources) within any
  * workspace, so the two never offer the same destination.
  */
-export type Workspace = "explore" | "intel" | "analysis" | "investigate";
-export const WORKSPACE_PANELS = ["intel", "analysis", "investigate"] as const;
+export type Workspace = "explore" | "intel" | "analysis" | "investigate" | "research";
+export const WORKSPACE_PANELS = ["intel", "analysis", "investigate", "research"] as const;
 export type RightPanel = "inspector" | "compare";
 
 /** The layer that renders WDI indicators as a choropleth. */
@@ -85,10 +87,16 @@ interface StratumState {
   catalog?: Catalog;
   layers: Record<string, LayerState>;
 
-  entities: Map<string, GeoEntity>;
-  entityLayer: Map<string, string>; // entity id -> layer id
-  observations: Map<string, Observation[]>;
+  /**
+   * Read-only mirror of the records layers contributed to EntityRegistry, fed only by
+   * `syncRegistry`. Nothing in the app reads it (use the registry hooks); it exists so the
+   * migration can be rolled back, and goes in stage 5 (ADR-043).
+   */
+  entities: ReadonlyMap<string, GeoEntity>;
+  /** Mirror, as above. */
   searchIndex: EntitySearchIndex;
+  /** Observations bundled with entity layers, by entity id (never part of the entity record). */
+  observations: Map<string, Observation[]>;
 
   hoveredId: string | null;
   selectedId: string | null;
@@ -105,6 +113,10 @@ interface StratumState {
   /** Selected indicator (variable id) shown by the choropleth, and its scale. */
   indicator: string | null;
   scale: ScaleKind | null;
+  /** How the choropleth cuts values into classes. */
+  classification: Classification;
+  /** Countries the choropleth colours; null = every country. */
+  studyArea: string[] | null;
   time: TimeState;
   /** Bumped when a lazily loaded series arrives (the data itself lives in SeriesStore). */
   seriesVersion: number;
@@ -126,7 +138,7 @@ interface StratumState {
   hoveredIntel: HoveredIntel | null;
   /** Bumped when intelligence partitions arrive or fail (data lives in IntelEventStore). */
   intelVersion: number;
-  /** Bumped when the entity registry finishes loading (data lives in EntityRegistry). */
+  /** Bumped when the entity registry changes (records live in EntityRegistry). */
   registryVersion: number;
   /** Presentation only (ADR-035): never changes data, layers, selection or time. */
   visualMode: VisualMode;
@@ -149,9 +161,11 @@ interface StratumState {
   setCatalog(c: Catalog): void;
   setCatalogError(msg: string): void;
   setLayer(id: string, patch: Partial<LayerState>): void;
-  addEntities(layerId: string, entities: GeoEntity[], observations: Observation[]): void;
-  /** Drop the entities (and their observations) a layer contributed, e.g. when its load is cancelled. */
-  removeEntities(layerId: string): void;
+  /** Follow a change in EntityRegistry (called only by data/runtime.ts). */
+  syncRegistry(registry: Pick<EntityRegistry, "places" | "placeIndex">): void;
+  addObservations(observations: Observation[]): void;
+  /** Drop observations, selection and comparison of entities the registry no longer holds. */
+  forgetEntities(ids: string[]): void;
   setHovered(id: string | null): void;
   setSelected(id: string | null): void;
   setCursor(c: { lon: number; lat: number } | null): void;
@@ -168,6 +182,8 @@ interface StratumState {
   setRightPanel(p: RightPanel): void;
   setIndicator(id: string | null): void;
   setScale(s: ScaleKind | null): void;
+  setClassification(c: Classification): void;
+  setStudyArea(ids: string[] | null): void;
   setYear(y: number | null): void;
   setPlaying(p: boolean): void;
   setSpeed(i: number): void;
@@ -190,7 +206,6 @@ interface StratumState {
   setSelectedIntel(e: SelectedIntel | null): void;
   setHoveredIntel(h: HoveredIntel | null): void;
   bumpIntel(): void;
-  bumpRegistry(): void;
   setVisualMode(m: VisualMode): void;
   setNightLights(on: boolean): void;
   setSunlight(s: Sunlight): void;
@@ -211,7 +226,6 @@ export const useStratum = create<StratumState>((set, get) => ({
   catalogStatus: "loading",
   layers: {},
   entities: new Map(),
-  entityLayer: new Map(),
   observations: new Map(),
   searchIndex: new EntitySearchIndex([]),
   hoveredId: null,
@@ -226,6 +240,8 @@ export const useStratum = create<StratumState>((set, get) => ({
   searchFocusNonce: 0,
   indicator: null,
   scale: null,
+  classification: CONTINUOUS,
+  studyArea: null,
   time: { year: null, playing: false, speed: 1 },
   seriesVersion: 0,
   compare: [],
@@ -273,38 +289,30 @@ export const useStratum = create<StratumState>((set, get) => ({
     if ((Object.keys(patch) as (keyof LayerState)[]).every((k) => cur[k] === patch[k])) return; // unchanged: no update
     set({ layers: { ...get().layers, [id]: { ...cur, ...patch } } });
   },
-  addEntities: (layerId, entities, observations) => {
-    const map = new Map(get().entities);
-    const owner = new Map(get().entityLayer);
-    for (const e of entities) {
-      map.set(e.id, e);
-      owner.set(e.id, layerId);
-    }
+  syncRegistry: (registry) =>
+    set({
+      registryVersion: get().registryVersion + 1,
+      entities: new Map(registry.places()),
+      searchIndex: registry.placeIndex(),
+    }),
+  addObservations: (observations) => {
+    if (!observations.length) return;
     const obs = new Map(get().observations);
     for (const o of observations) obs.set(o.entity_id, [...(obs.get(o.entity_id) ?? []), o]);
-    set({ entities: map, entityLayer: owner, observations: obs, searchIndex: new EntitySearchIndex([...map.values()]) });
+    set({ observations: obs });
   },
-  removeEntities: (layerId) => {
-    const owned = [...get().entityLayer].filter(([, l]) => l === layerId).map(([id]) => id);
-    if (!owned.length) return;
-    const map = new Map(get().entities);
-    const owner = new Map(get().entityLayer);
+  forgetEntities: (ids) => {
+    if (!ids.length) return;
+    const gone = new Set(ids);
     const obs = new Map(get().observations);
-    for (const id of owned) {
-      map.delete(id);
-      owner.delete(id);
-      obs.delete(id);
-    }
+    for (const id of ids) obs.delete(id);
     const { hoveredId, selectedId } = get();
     set({
-      entities: map,
-      entityLayer: owner,
       observations: obs,
-      searchIndex: new EntitySearchIndex([...map.values()]),
-      hoveredId: hoveredId && map.has(hoveredId) ? hoveredId : null,
-      selectedId: selectedId && map.has(selectedId) ? selectedId : null,
-      compare: get().compare.filter((id) => map.has(id)),
-      compareSlots: Object.fromEntries(Object.entries(get().compareSlots).filter(([id]) => map.has(id))),
+      hoveredId: hoveredId && gone.has(hoveredId) ? null : hoveredId,
+      selectedId: selectedId && gone.has(selectedId) ? null : selectedId,
+      compare: get().compare.filter((id) => !gone.has(id)),
+      compareSlots: Object.fromEntries(Object.entries(get().compareSlots).filter(([id]) => !gone.has(id))),
     });
   },
   setHovered: (hoveredId) => get().hoveredId !== hoveredId && set({ hoveredId }),
@@ -334,10 +342,13 @@ export const useStratum = create<StratumState>((set, get) => ({
     const layer = get().layers[INDICATOR_LAYER];
     // Choosing an indicator shows the choropleth; choosing none hides it. The scale resets
     // to the new indicator's default.
-    set({ indicator, scale: null });
+    const custom = get().classification.method === "custom"; // typed limits belong to one indicator
+    set({ indicator, scale: null, ...(custom && indicator !== get().indicator ? { classification: CONTINUOUS } : {}) });
     if (layer && layer.visible !== (indicator !== null)) get().setLayer(INDICATOR_LAYER, { visible: indicator !== null });
   },
   setScale: (scale) => set({ scale }),
+  setClassification: (classification) => set({ classification }),
+  setStudyArea: (studyArea) => set({ studyArea }),
   setYear: (year) => get().time.year !== year && set({ time: { ...get().time, year } }),
   setPlaying: (playing) => set({ time: { ...get().time, playing } }),
   setSpeed: (speed) => set({ time: { ...get().time, speed } }),
@@ -402,7 +413,6 @@ export const useStratum = create<StratumState>((set, get) => ({
     if (key(cur) !== key(hoveredIntel)) set({ hoveredIntel });
   },
   bumpIntel: () => set({ intelVersion: get().intelVersion + 1 }),
-  bumpRegistry: () => set({ registryVersion: get().registryVersion + 1 }),
   setVisualMode: (visualMode) => {
     set({ visualMode });
     savePrefs(currentPrefs(get()));

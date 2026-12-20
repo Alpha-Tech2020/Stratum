@@ -1,3 +1,4 @@
+import { useEntity } from "../data/runtime";
 import { useStratum } from "../state/store";
 import { CompareWorkspace } from "./CompareWorkspace";
 import { CountryProfile } from "./CountryProfile";
@@ -12,7 +13,7 @@ export function Inspector() {
   const selectedEvent = useStratum((s) => s.selectedEvent);
   const selectedIntel = useStratum((s) => s.selectedIntel);
   const id = useStratum((s) => s.selectedId);
-  const entity = useStratum((s) => (id ? s.entities.get(id) : undefined));
+  const entity = useEntity(id);
   if (rightPanel === "compare" && compareCount > 0) return <CompareWorkspace />;
   if (selectedIntel) return <IntelInspector selected={selectedIntel} />;
   if (selectedEvent) return <EventInspector selected={selectedEvent} />;

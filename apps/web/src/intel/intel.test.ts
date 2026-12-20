@@ -103,8 +103,8 @@ describe("EntityRegistry", () => {
           : { layer_id: "r", key: "actors", entities: [{ id: "actor:ucdp:3", kind: "actor", name: "Government of X", aliases: ["X govt"], identifiers: {}, source_id: "ucdp" }] },
     },
     () => ({ id: "r", encoding: { partitions: [{ key: "crosswalks", path: "c", role: "crosswalks" }, { key: "actors", path: "a", role: "entities" }] } }) as unknown as LayerManifest,
-    () => new Map([[country.id, country]]),
   );
+  reg.contribute("countries", [country]);
   it("resolves codes only through crosswalks and never guesses names", async () => {
     await reg.load();
     expect(reg.resolve("fips_10_4", "FR")).toEqual({ status: "mapped", id: "adm0:ne:FRA" });

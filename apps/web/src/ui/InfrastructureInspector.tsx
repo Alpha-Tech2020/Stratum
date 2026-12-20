@@ -1,7 +1,7 @@
 import type { GeoEntity, Observation } from "../data/types";
 import { formatDateTime } from "../format";
 import { getEngine } from "../globe/GlobeEngine";
-import { useRegistry } from "../data/runtime";
+import { entityRegistry, useRegistry } from "../data/runtime";
 import { useStratum } from "../state/store";
 import { DataClassTag } from "./DataClassTag";
 import { IconClose } from "./icons";
@@ -26,7 +26,7 @@ const HIDDEN = new Set(["category", "country_method"]);
 export function InfrastructureInspector({ entity }: { entity: GeoEntity }) {
   const setSelected = useStratum((s) => s.setSelected);
   const observations = useStratum((s) => s.observations.get(entity.id)) ?? EMPTY;
-  const layerId = useStratum((s) => s.entityLayer.get(entity.id));
+  const layerId = entityRegistry.ownerOf(entity.id);
   const catalog = useStratum((s) => s.catalog);
   const registry = useRegistry();
   const manifest = catalog?.manifests.find((m) => m.id === layerId);

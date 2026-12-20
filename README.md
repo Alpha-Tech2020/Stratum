@@ -4,7 +4,11 @@ A geospatial intelligence, global-systems analysis and scenario-simulation platf
 3D globe is the primary analytical workspace. Every dataset carries source, licence,
 retrieval time and an explicit data class (observed, estimated, reference or simulated).
 
-**Status: Phase 3 (Geopolitical Intelligence) implemented, in review.** Conflict and
+**Status: first part of Phase 4 (economic analysis and research) implemented, in review.**
+24 World Bank indicators with rankings, regional sums, classed maps and map export, and a
+research workspace that takes an investigation from question to statistics, maps and a
+written report. Projects are stored in the browser only; export them to keep a copy.
+Phase 3 (Geopolitical Intelligence): conflict and
 reported events (UCDP, GDELT) on a daily event window, an intelligence feed and event
 inspector, country geopolitics (event counts, memberships, UN voting agreement), ports
 and oil chokepoints, and an investigation workspace, all from static bundled data.

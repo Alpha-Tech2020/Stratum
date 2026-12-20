@@ -1,0 +1,32 @@
+{
+  "groups": [
+    { "id": "physical", "label": "Physical geography", "themes": [
+      { "id": "tectonic-hazards", "label": "Tectonic processes and hazards", "layers": ["usgs-earthquakes-m6"] },
+      { "id": "water-security", "label": "Water security" },
+      { "id": "carbon-cycle", "label": "Carbon cycles", "variables": ["wdi.en.ghg.co2.mt.ce.ar5", "wdi.en.ghg.co2.pc.ce.ar5"] },
+      { "id": "climate-change", "label": "Climate change", "variables": ["wdi.en.ghg.co2.mt.ce.ar5", "wdi.en.ghg.co2.pc.ce.ar5", "wdi.eg.fec.rnew.zs"] },
+      { "id": "environmental-vulnerability", "label": "Environmental vulnerability", "layers": ["usgs-earthquakes-m6"] },
+      { "id": "resource-distribution", "label": "Resource distribution", "variables": ["wdi.eg.use.pcap.kg.oe", "wdi.eg.fec.rnew.zs"], "layers": ["eia-oil-chokepoints"] }
+    ] },
+    { "id": "human", "label": "Human geography", "themes": [
+      { "id": "globalisation", "label": "Globalisation", "variables": ["wdi.ne.trd.gnfs.zs", "wdi.ne.exp.gnfs.zs", "wdi.ne.imp.gnfs.zs", "wdi.bx.klt.dinv.wd.gd.zs"], "layers": ["ne-ports"] },
+      { "id": "regeneration", "label": "Regeneration" },
+      { "id": "superpowers", "label": "Superpowers", "variables": ["wdi.ny.gdp.mktp.cd", "wdi.ny.gdp.mktp.kd", "wdi.sp.pop.totl"], "layers": ["unga-vote-agreement", "wikidata-igo-membership"] },
+      { "id": "migration-identity-sovereignty", "label": "Migration, identity and sovereignty", "variables": ["wdi.sp.pop.grow"] },
+      { "id": "urbanisation", "label": "Urbanisation", "variables": ["wdi.sp.urb.totl.in.zs", "wdi.en.pop.dnst"] },
+      { "id": "development-inequality", "label": "Development and inequality", "variables": ["wdi.ny.gdp.pcap.pp.kd", "wdi.ny.gdp.pcap.cd", "wdi.si.pov.gini", "wdi.sl.uem.totl.zs"] }
+    ] },
+    { "id": "university", "label": "University research", "themes": [
+      { "id": "economic-geography", "label": "Economic geography", "variables": ["wdi.ny.gdp.mktp.cd", "wdi.ny.gdp.pcap.pp.kd", "wdi.nv.ind.totl.zs", "wdi.nv.srv.totl.zs"] },
+      { "id": "economic-history", "label": "Economic history", "variables": ["wdi.ny.gdp.mktp.kd", "wdi.ny.gdp.pcap.kd"] },
+      { "id": "spatial-economics", "label": "Spatial economics", "variables": ["wdi.ny.gdp.pcap.pp.kd", "wdi.en.pop.dnst"] },
+      { "id": "agglomeration", "label": "Agglomeration economies", "variables": ["wdi.sp.urb.totl.in.zs", "wdi.en.pop.dnst"] },
+      { "id": "international-trade", "label": "International trade", "variables": ["wdi.ne.trd.gnfs.zs", "wdi.ne.exp.gnfs.zs", "wdi.ne.imp.gnfs.zs"], "layers": ["ne-ports", "eia-oil-chokepoints"] },
+      { "id": "regional-development", "label": "Regional development", "variables": ["wdi.ny.gdp.pcap.kd", "wdi.si.pov.gini"] },
+      { "id": "industrialisation", "label": "Industrialisation and deindustrialisation", "variables": ["wdi.nv.ind.totl.zs", "wdi.nv.agr.totl.zs", "wdi.nv.srv.totl.zs"] },
+      { "id": "global-production-networks", "label": "Global production networks", "variables": ["wdi.ne.exp.gnfs.zs", "wdi.bx.klt.dinv.wd.gd.zs"] },
+      { "id": "political-economy", "label": "Political economy", "variables": ["wdi.fp.cpi.totl.zg", "wdi.sl.uem.totl.zs"], "layers": ["unga-vote-agreement"] },
+      { "id": "resource-economics", "label": "Resource economics", "variables": ["wdi.eg.use.pcap.kg.oe", "wdi.eg.fec.rnew.zs"], "layers": ["eia-oil-chokepoints"] }
+    ] }
+  ]
+}

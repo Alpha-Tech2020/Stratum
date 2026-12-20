@@ -39,6 +39,8 @@ export interface EntityLayerRenderer extends LayerRenderer {
 export interface AnalysisSync {
   indicator: string | null;
   scale: import("../../data/types").ScaleKind | null;
+  classification: import("../../analysis/classify").Classification;
+  studyArea: string[] | null;
   year: number | null;
   seriesVersion: number;
   seismic: import("../../state/store").SeismicFilter;
