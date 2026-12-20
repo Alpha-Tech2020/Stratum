@@ -28,9 +28,9 @@ test("workspaces live in the top bar; the rail holds contextual tools only", asy
   await ready(page);
   const primary = page.getByRole("navigation", { name: "Primary" });
   const tools = page.getByRole("navigation", { name: "Tools" });
-  await expect(primary.getByRole("button")).toHaveText(["Explore", "Intelligence", "Analysis", "Investigate"]);
+  await expect(primary.getByRole("button")).toHaveText(["Explore", "Intelligence", "Analysis", "Investigate", "Research"]);
   // no destination appears twice
-  for (const name of ["Intelligence", "Analysis", "Investigate", "Explore"]) await expect(tools.getByRole("button", { name })).toHaveCount(0);
+  for (const name of ["Intelligence", "Analysis", "Investigate", "Research", "Explore"]) await expect(tools.getByRole("button", { name })).toHaveCount(0);
   await expect(tools.getByRole("button")).toHaveCount(3);
 
   const pillX = () => page.locator(".ws-pill").evaluate((el) => el.getBoundingClientRect().left);

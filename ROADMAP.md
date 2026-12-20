@@ -167,6 +167,7 @@ and the failure left no artefacts. Run #32 had passed on an identical tree.
 | TD-4 | Unexplained duration of the iPad-landscape indicator, profile and comparison test | 3.6 min once locally against a 4 min limit; 0.7 min in another local run; 1.4 to 2.6 min in CI | the cause is known, or ten CI runs stay under 3 min |
 | TD-5 | `IntelEventStore.ensure` called again for a window that is already loading resolves at once, though its comment says it waits | probe on PR #5 and on the version before it: same behaviour. No visible effect found: the layer keeps reporting "loading" and redraws as records arrive | a repeated call waits for the load in progress, with a test, or the comment states the real behaviour |
 | TD-6 | Event markers are tinted by the country colour layer when both are shown | same view before and after PR #5 is identical, so it is older. Marker colour carries the category, so the tint weakens it | the founder decides whether markers must draw above the colour layer |
+| TD-7 | Four browser tests stalled in one full local run | 2026-12-20, M1 Pro: 70 passed, 5 failed (one outdated expectation, since corrected). The four others hit time limits or lost the browser session; a macOS Spotlight process was using a core late in the run. All five then passed twice each. Cause not established; no full run has been green on this branch yet | a full CI run of this branch passes, or the stall is explained |
 
 ## Phase 4: Economic Engine and research
 ### First part (implemented 2026-12-20, in review)
