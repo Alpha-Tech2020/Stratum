@@ -75,7 +75,7 @@ def test_committed_catalogue_passes_every_check():
     report = check_catalog(data_dir())
     assert report.problems == []
     assert report.stats["entities"] == 242 + 1081 + 8          # countries, ports, chokepoints
-    assert report.stats["artefacts_verified"] == 266  # incl. the two infrastructure search indexes
+    assert report.stats["artefacts_verified"] == 278  # incl. the two infrastructure search indexes
     assert report.stats["intel_events"] > 70_000
     assert report.stats["relationships"] > 300_000
     assert report.stats["registry_entities"] > 3_000

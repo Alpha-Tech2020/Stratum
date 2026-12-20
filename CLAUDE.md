@@ -85,7 +85,17 @@ software rendering blocks the page for seconds, so compare related values in one
 - Relationship layers must describe their method in `relationship_types`, including what
   not to read into them (e.g. voting similarity is not an alliance).
 
+## Analysis and research (Phase 4)
+- Sum only variables whose register `aggregation_method` is a sum; never average rates into a
+  regional figure. Shares state how many countries are in the total (ADR-044).
+- Statistics are pure functions that return a value or a reason, with reference values from an
+  independent tool in their tests. Count missing observations; never fill them (ADR-045).
+- Templates give a question and a method, never a finding. If verified data is missing, list
+  the template as unavailable with the reason. Methods that exist only as types stay out of the UI.
+
 ## Conventions
+- `EntityRegistry` is the only owner of entity records (ADR-043): layers `contribute` and
+  `withdraw`; read with `useEntity`, `useEntityName` or `useCountries`, not the store mirror.
 - Cesium objects never go into React state. GlobeEngine owns the viewer, and React
   talks to it through the Zustand store and `getEngine()`.
 - `requestRenderMode` is on, so call `scene.requestRender()` after changing anything

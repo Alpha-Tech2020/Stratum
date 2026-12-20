@@ -14,7 +14,7 @@ authoritative; fix this file.
 | `nasa-blue-marble` | NASA Blue Marble: Next Generation (MODIS, 2004) via GIBS | NASA ESDIS data use policy (CC0 unless marked) | Permitted; acknowledge NASA; no implied endorsement | **Interim:** fetched by browser, CORS-enabled (checked from the build environment 2026-12-10) | observed | Static composite (2004) |
 | `nasa-blue-marble-bathymetry` | NASA Blue Marble: Shaded Relief and Bathymetry via GIBS (ocean only) | NASA ESDIS data use policy | Permitted; acknowledge NASA | **Interim:** fetched by browser, CORS-enabled | reference (cartographic depiction of seafloor depth) | Static |
 | `landsat-weld-2000` | Landsat WELD annual true-colour mosaic, 2000 (Landsat 7, v3.1) via GIBS | NASA ESDIS data use policy (product page not read, see below) | Permitted; acknowledge NASA | **Interim:** fetched by browser, only at regional zoom | observed | 2000 annual composite (not current) |
-| `wdi-indicators` | World Bank World Development Indicators (12 series), release 2026-11-11 | CC BY 4.0 (World Bank dataset terms) | Permitted with attribution | Bundled (pipeline snapshot, one partition per indicator) | observed / estimated per indicator | Annual, 1990–2025 |
+| `wdi-indicators` | World Bank World Development Indicators (24 series), release 2026-12-16 | CC BY 4.0 (World Bank dataset terms) | Permitted with attribution | Bundled (pipeline snapshot, one partition per indicator) | observed / estimated per indicator | Annual, 1990–2025 |
 | `usgs-earthquakes-m6` | USGS ANSS ComCat, M ≥ 6.0 | U.S. public domain (**unverified**) | Expected permitted; credit USGS | Bundled (pipeline snapshot, partitioned by decade) | observed | 1990-01-01 – 2026-11-30 |
 | `usgs-earthquakes-live` | USGS real-time GeoJSON feed, M ≥ 4.5, past 30 days | U.S. public domain (**unverified**) | Expected permitted; credit USGS | **Interim:** fetched by browser | observed | Rolling 30 days |
 | `ucdp-ged-events` | UCDP Georeferenced Event Dataset (GED) Global 26.1 | CC BY 4.0 (verified) | Permitted with attribution | Bundled, 24 monthly partitions | observed | 2024-01-01 – 2025-12-31 |
@@ -155,7 +155,8 @@ metadata, pydantic/httpx2, checked 2026-12-08). This is not a legal review.
 - **Access:** World Bank Indicators API v2 (`api.worldbank.org/v2`, source 2 = WDI),
   1990–2025, plus the series metadata and economy list endpoints. Every response is
   hash-pinned (`pipelines/src/stratum_pipelines/pins/world-bank-wdi.json`, ADR-020).
-  Release used: WDI 2026-11-11 (the API's `lastupdated`); retrieved 2026-12-08.
+  Release used: WDI 2026-12-16 (the API's `lastupdated`). It replaced 2026-11-11 on
+  purpose, with `--update-pins`; what changed is listed under *Release change*.
 - **Indicators** (codes, units and classes are in `data/registry/variables.json`):
 
   | Code | Indicator | Display unit | Data class |
@@ -173,6 +174,27 @@ metadata, pydantic/httpx2, checked 2026-12-08). This is not a legal review.
   | `EN.GHG.CO2.MT.CE.AR5` | CO2 emissions excluding LULUCF | Mt CO2e | estimated |
   | `EG.FEC.RNEW.ZS` | Renewable energy consumption | % of total final energy consumption | observed |
 
+  Added in Phase 4 (units and classes in the register): `NY.GDP.MKTP.KD`,
+  `NY.GDP.PCAP.KD`, `NY.GDP.PCAP.PP.KD`, `NV.AGR.TOTL.ZS`, `NV.IND.TOTL.ZS`,
+  `NV.SRV.TOTL.ZS`, `NE.EXP.GNFS.ZS`, `NE.IMP.GNFS.ZS`, `BX.KLT.DINV.WD.GD.ZS`,
+  `SI.POV.GINI`, `EG.USE.PCAP.KG.OE`, `EN.GHG.CO2.PC.CE.AR5`.
+
+- **Release change 2026-11-11 to 2026-12-16** (original 12 series): observations revised,
+  and how many of them by more than 5%: GDP growth 1,849 / 327; GDP per capita 1,190 / 196;
+  GDP 1,138 / 205; trade 987 / 158; CPI inflation 305 / 12; population growth 169 / 118;
+  population 161 / 16 (largest: Qatar 2023, 15%); density 116 / 15. Renewables, total CO2,
+  unemployment and urban share did not change. Figures noted from the earlier release can
+  therefore differ from what the app shows now.
+- **Implausible source values:** CO2 per person for some very small territories (2024:
+  Palau 82.8 t, Faroe Islands 0.04 t, Marshall Islands 0.003 t). They equal WDI's own total
+  divided by its population, so this is not a STRATUM error. Shown as published, with a note.
+- **World shares** divide by the sum of the countries with an observation, not by WDI's
+  world total. Checked for six years from 1990 to 2024: that sum is 99% of WDI's world
+  figure for GDP, 99.6 to 99.7% for population and 95.5 to 96.4% for CO2.
+- **Considered, not included:** central government debt (`GC.DOD.TOTL.GD.ZS`; about 40 to
+  60 reporting units a year, aggregates included), the Human Development Index (UNDP) and
+  UK regional accounts (ONS). The last two need their own source, licence check and pipeline.
+
 - **Substitution, stated plainly:** the long-standing CO2 series `EN.ATM.CO2E.KT`
   (kt) is archived in WDI and no longer in the current database. STRATUM uses the
   current WDI series `EN.GHG.CO2.MT.CE.AR5` (EDGAR, Mt CO2e). They are different series
@@ -188,7 +210,7 @@ metadata, pydantic/httpx2, checked 2026-12-08). This is not a legal review.
   history in later releases; a refresh is a new pinned build.
 - **Licence:** verified 2026-12-08 against the World Bank dataset terms
   (worldbank.org/ext/en/legal/terms-conditions/datasets) and each indicator's
-  `License_Type` in the API metadata (CC BY 4.0 for all 12). The pipeline refuses any
+  `License_Type` in the API metadata (CC BY 4.0 for all 24; the 12 added in Phase 4 were checked in their API metadata). The pipeline refuses any
   indicator whose metadata is not CC BY 4.0. The terms also include a dispute
   mediation/arbitration clause. Attribution: "Source: World Bank, World Development
   Indicators".

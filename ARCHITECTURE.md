@@ -296,7 +296,7 @@ proposal; ADR-020 to ADR-024 cover the decisions made while building it.
   against the first country; percent differences only where meaningful
   (`analysis/compare.ts`). Indexed mode (base = 100) only for indexable level
   variables, with the base year chosen from the years all countries have. A coverage
-  note lists common years and countries with no data. A matrix shows all 12 indicators;
+  note lists common years and countries with no data. A matrix shows every indicator;
   values from an earlier year are greyed and carry their year.
 - **Charts** (`ui/charts/LineChart.tsx`): SVG at the container's pixel width, one y-axis,
   lines broken at missing years (single observations drawn as points), pointer/touch
@@ -324,8 +324,7 @@ status, freshness (release and retrieval dates) and current availability ("Show 
 globe").
 
 ### 8.9 Not done in Phase 2 (deliberately)
-- Entities remain in the reactive store; the separate entity registry (old §8.6
-  proposal) stays in the backlog because 242 entities do not need it yet.
+- Entities stayed in the reactive store (changed by ADR-043, section 13.1).
 - No scheduled data refresh: a refresh workflow needs the owner's approval. Refreshing is
   `pnpm data:build` with `--update-pins` and a reviewed pull request.
 - No backend. `DataClient` remains the seam for an optional `ApiDataClient`.
@@ -390,8 +389,7 @@ is hash-pinned. Validation was made fast enough to check every record on every b
 - No cross-dataset merging of events (a GDELT report and a UCDP event about the same
   incident stay two records), and no generated summaries.
 - No disputed-boundary variants, maritime zones or trade networks (later phases or backlog).
-- Entities from the country layer still live in the Zustand store; the registry holds
-  the new kinds only.
+- Country entities stayed in the Zustand store (changed by ADR-043, section 13.1).
 
 ## 10. Phase 3.V: visual identity and experience *(implemented, 2026-12-10)*
 See DESIGN.md for the design language and ADR-034 to ADR-038 for the decisions.
@@ -431,7 +429,7 @@ stay mounted while hidden. In compact layouts both hosts become bottom sheets wi
 outside clusters.
 
 ### 10.5 Search
-`SearchBox` merges the store's country index with `search/assetIndex.ts`, which loads
+`SearchBox` merges the country index with `search/assetIndex.ts`, which loads
 each manifest's `encoding.search_path` once on first focus.
 
 
@@ -489,3 +487,37 @@ See ADR-040, DESIGN.md (Globe) and DATA_SOURCES.md (Imagery stack).
 - **Timeline.** `ui/Timeline.tsx` renders `hidden` when nothing is dated; CSS sets
   `--timeline-h: 0` through `.app:has(.timeline[hidden])`, so the dock, legends and map
   controls close the gap.
+
+## 13. Phase 4, first part: economic analysis and research *(implemented, 2026-12-20)*
+Decisions: ADR-043 to ADR-045.
+
+### 13.1 Entity ownership
+`intel/registry.ts` owns all entity records. Layers call `contribute(layerId, records)` and
+`withdraw(layerId)`; `data/runtime.ts` exposes the hooks. `state/store.ts` keeps a read-only
+mirror (`entities`, `searchIndex`) until stage 5 of the migration.
+
+### 13.2 Calculation (no React, no Cesium)
+| Module | Does |
+|---|---|
+| `analysis/statistics.ts` | pairing by year, summary, histogram, outliers, Pearson, Spearman, linear regression |
+| `analysis/economy.ts` | rankings, regional sums, shares of the observed total |
+| `analysis/classify.ts`, `analysis/scale.ts` | class limits and colours |
+| `research/analysis.ts` | one association or change study as a pure function; panel, saved result and report share its wording |
+
+### 13.3 Research workspace
+`ui/research/` is loaded when first opened (about 15 kB gzip). `research/store.ts` persists
+projects, `research/templates.ts` and `themes.json` configure the starting points, and
+`research/report.ts` writes the Markdown report. An investigation moves through Design,
+Analysis, Maps and Write-up.
+
+### 13.4 Map export
+`ui/mapExport.ts` asks `GlobeEngine.capture()` for a frame and draws the header, legend and
+source block around it on a canvas. A saved map is restored first; the export waits for its
+data, its layer and the camera, and up to about 10 s for imagery.
+
+### 13.5 Not done (deliberately)
+- No user dataset import: imported data would need its own provenance and licence path.
+- No proportional symbols, spatial statistics, UK regional data or HDI.
+- No new infrastructure or energy layers; ports and chokepoints (section 9) are unchanged.
+- No historical boundaries: present-day boundaries are used for every year, and the legend
+  and exported maps say so.
