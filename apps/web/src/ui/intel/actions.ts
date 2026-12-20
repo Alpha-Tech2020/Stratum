@@ -1,4 +1,5 @@
 import type { GeoEntity } from "../../data/types";
+import { entityRegistry } from "../../data/runtime";
 import { getEngine } from "../../globe/GlobeEngine";
 import { isIntelLayer } from "../../intel/filter";
 import { useStratum } from "../../state/store";
@@ -15,15 +16,15 @@ export function openFeedFor(countryId: string, layers: string[] = []) {
 
 /**
  * Show an infrastructure asset: switch its layer on, frame it, and select it once the
- * layer has loaded its entities into the store (gives up if the layer fails).
+ * layer has contributed its entities to the registry (gives up if the layer fails).
  */
 export function showAsset(layerId: string, e: GeoEntity) {
   const st = useStratum.getState();
   st.setLayer(layerId, { visible: true });
   if (e.label_point) getEngine()?.flyToLocation(e.label_point[0], e.label_point[1]);
-  if (st.entities.has(e.id)) return st.setSelected(e.id);
+  if (entityRegistry.get(e.id)) return st.setSelected(e.id);
   const unsub = useStratum.subscribe((s) => {
-    if (s.entities.has(e.id)) {
+    if (entityRegistry.get(e.id)) {
       unsub();
       s.setSelected(e.id);
     } else if (s.layers[layerId]?.status === "error" || !s.layers[layerId]?.visible) unsub();

@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { Catalog } from "../data/client";
 import type { GeoEntity, IntelEvent, LayerManifest, Observation, ScaleKind, StratumEvent } from "../data/types";
+import type { EntityRegistry } from "../intel/registry";
 import { EMPTY_FILTER, type IntelFilter } from "../intel/filter";
 import type { Resolution, TimeWindow } from "../intel/time";
 import { EntitySearchIndex } from "../search/searchIndex";
@@ -85,10 +86,16 @@ interface StratumState {
   catalog?: Catalog;
   layers: Record<string, LayerState>;
 
-  entities: Map<string, GeoEntity>;
-  entityLayer: Map<string, string>; // entity id -> layer id
-  observations: Map<string, Observation[]>;
+  /**
+   * Read-only mirror of the records layers contributed to EntityRegistry, fed only by
+   * `syncRegistry`. Nothing in the app reads it (use the registry hooks); it exists so the
+   * migration can be rolled back, and goes in stage 5 (ADR-043).
+   */
+  entities: ReadonlyMap<string, GeoEntity>;
+  /** Mirror, as above. */
   searchIndex: EntitySearchIndex;
+  /** Observations bundled with entity layers, by entity id (never part of the entity record). */
+  observations: Map<string, Observation[]>;
 
   hoveredId: string | null;
   selectedId: string | null;
@@ -126,7 +133,7 @@ interface StratumState {
   hoveredIntel: HoveredIntel | null;
   /** Bumped when intelligence partitions arrive or fail (data lives in IntelEventStore). */
   intelVersion: number;
-  /** Bumped when the entity registry finishes loading (data lives in EntityRegistry). */
+  /** Bumped when the entity registry changes (records live in EntityRegistry). */
   registryVersion: number;
   /** Presentation only (ADR-035): never changes data, layers, selection or time. */
   visualMode: VisualMode;
@@ -149,9 +156,11 @@ interface StratumState {
   setCatalog(c: Catalog): void;
   setCatalogError(msg: string): void;
   setLayer(id: string, patch: Partial<LayerState>): void;
-  addEntities(layerId: string, entities: GeoEntity[], observations: Observation[]): void;
-  /** Drop the entities (and their observations) a layer contributed, e.g. when its load is cancelled. */
-  removeEntities(layerId: string): void;
+  /** Follow a change in EntityRegistry (called only by data/runtime.ts). */
+  syncRegistry(registry: Pick<EntityRegistry, "places" | "placeIndex">): void;
+  addObservations(observations: Observation[]): void;
+  /** Drop observations, selection and comparison of entities the registry no longer holds. */
+  forgetEntities(ids: string[]): void;
   setHovered(id: string | null): void;
   setSelected(id: string | null): void;
   setCursor(c: { lon: number; lat: number } | null): void;
@@ -190,7 +199,6 @@ interface StratumState {
   setSelectedIntel(e: SelectedIntel | null): void;
   setHoveredIntel(h: HoveredIntel | null): void;
   bumpIntel(): void;
-  bumpRegistry(): void;
   setVisualMode(m: VisualMode): void;
   setNightLights(on: boolean): void;
   setSunlight(s: Sunlight): void;
@@ -211,7 +219,6 @@ export const useStratum = create<StratumState>((set, get) => ({
   catalogStatus: "loading",
   layers: {},
   entities: new Map(),
-  entityLayer: new Map(),
   observations: new Map(),
   searchIndex: new EntitySearchIndex([]),
   hoveredId: null,
@@ -273,38 +280,30 @@ export const useStratum = create<StratumState>((set, get) => ({
     if ((Object.keys(patch) as (keyof LayerState)[]).every((k) => cur[k] === patch[k])) return; // unchanged: no update
     set({ layers: { ...get().layers, [id]: { ...cur, ...patch } } });
   },
-  addEntities: (layerId, entities, observations) => {
-    const map = new Map(get().entities);
-    const owner = new Map(get().entityLayer);
-    for (const e of entities) {
-      map.set(e.id, e);
-      owner.set(e.id, layerId);
-    }
+  syncRegistry: (registry) =>
+    set({
+      registryVersion: get().registryVersion + 1,
+      entities: new Map(registry.places()),
+      searchIndex: registry.placeIndex(),
+    }),
+  addObservations: (observations) => {
+    if (!observations.length) return;
     const obs = new Map(get().observations);
     for (const o of observations) obs.set(o.entity_id, [...(obs.get(o.entity_id) ?? []), o]);
-    set({ entities: map, entityLayer: owner, observations: obs, searchIndex: new EntitySearchIndex([...map.values()]) });
+    set({ observations: obs });
   },
-  removeEntities: (layerId) => {
-    const owned = [...get().entityLayer].filter(([, l]) => l === layerId).map(([id]) => id);
-    if (!owned.length) return;
-    const map = new Map(get().entities);
-    const owner = new Map(get().entityLayer);
+  forgetEntities: (ids) => {
+    if (!ids.length) return;
+    const gone = new Set(ids);
     const obs = new Map(get().observations);
-    for (const id of owned) {
-      map.delete(id);
-      owner.delete(id);
-      obs.delete(id);
-    }
+    for (const id of ids) obs.delete(id);
     const { hoveredId, selectedId } = get();
     set({
-      entities: map,
-      entityLayer: owner,
       observations: obs,
-      searchIndex: new EntitySearchIndex([...map.values()]),
-      hoveredId: hoveredId && map.has(hoveredId) ? hoveredId : null,
-      selectedId: selectedId && map.has(selectedId) ? selectedId : null,
-      compare: get().compare.filter((id) => map.has(id)),
-      compareSlots: Object.fromEntries(Object.entries(get().compareSlots).filter(([id]) => map.has(id))),
+      hoveredId: hoveredId && gone.has(hoveredId) ? null : hoveredId,
+      selectedId: selectedId && gone.has(selectedId) ? null : selectedId,
+      compare: get().compare.filter((id) => !gone.has(id)),
+      compareSlots: Object.fromEntries(Object.entries(get().compareSlots).filter(([id]) => !gone.has(id))),
     });
   },
   setHovered: (hoveredId) => get().hoveredId !== hoveredId && set({ hoveredId }),
@@ -402,7 +401,6 @@ export const useStratum = create<StratumState>((set, get) => ({
     if (key(cur) !== key(hoveredIntel)) set({ hoveredIntel });
   },
   bumpIntel: () => set({ intelVersion: get().intelVersion + 1 }),
-  bumpRegistry: () => set({ registryVersion: get().registryVersion + 1 }),
   setVisualMode: (visualMode) => {
     set({ visualMode });
     savePrefs(currentPrefs(get()));

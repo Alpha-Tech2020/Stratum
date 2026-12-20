@@ -47,7 +47,6 @@ export function IntelInspector({ selected }: { selected: SelectedIntel }) {
   const setLeftPanel = useStratum((s) => s.setLeftPanel);
   const setSelected = useStratum((s) => s.setSelected);
   const catalog = useStratum((s) => s.catalog);
-  const entities = useStratum((s) => s.entities);
   const version = useStratum((s) => s.intelVersion);
   const registry = useRegistry();
   const manifest = catalog?.manifests.find((m) => m.id === layerId);
@@ -124,7 +123,7 @@ export function IntelInspector({ selected }: { selected: SelectedIntel }) {
               )}
               <tr>
                 <th>Country</th>
-                <td>{country ? <button className="link-btn" onClick={() => setSelected(country)}>{entities.get(country)?.name ?? registry.name(country)}</button> : "Not attributed"}</td>
+                <td>{country ? <button className="link-btn" onClick={() => setSelected(country)}>{registry.name(country)}</button> : "Not attributed"}</td>
               </tr>
             </tbody>
           </table>
@@ -138,7 +137,7 @@ export function IntelInspector({ selected }: { selected: SelectedIntel }) {
                 <li key={`${x.role}/${x.id}`}>
                   <span className="muted">{ROLE_LABEL[x.role] ?? humanKey(x.role)}</span>{" "}
                   <button className="link-btn" title="Show events involving this entity" onClick={() => { setFilter({ entity: x.id }); setLeftPanel("intel"); }}>
-                    {entities.get(x.id)?.name ?? registry.name(x.id)}
+                    {registry.name(x.id)}
                   </button>{" "}
                   <span className="mono dim">{x.id}</span>
                 </li>

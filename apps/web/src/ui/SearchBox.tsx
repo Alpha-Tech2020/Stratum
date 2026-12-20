@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { dataClient } from "../data/runtime";
+import { dataClient, entityRegistry } from "../data/runtime";
 import type { GeoEntity } from "../data/types";
 import { getEngine } from "../globe/GlobeEngine";
 import { loadAssetIndex } from "../search/assetIndex";
@@ -37,9 +37,9 @@ function groupOf(e: GeoEntity): Group {
 const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
 export function SearchBox() {
-  const placeIndex = useStratum((s) => s.searchIndex);
+  const placeIndex = useStratum(() => entityRegistry.placeIndex());
   const nonce = useStratum((s) => s.searchFocusNonce);
-  const hasEntities = useStratum((s) => s.entities.size > 0);
+  const hasEntities = useStratum(() => entityRegistry.places().size > 0);
   const catalog = useStratum((s) => s.catalog);
   const setSelected = useStratum((s) => s.setSelected);
   const [q, setQ] = useState("");
@@ -104,7 +104,7 @@ export function SearchBox() {
       getEngine()?.flyToEntity(e.id);
     } else {
       // Loaded or not, the asset's layer is shown and the asset selected once its record is in.
-      const layerId = r.layerId ?? useStratum.getState().entityLayer.get(e.id);
+      const layerId = r.layerId ?? entityRegistry.ownerOf(e.id);
       if (layerId) showAsset(layerId, e);
       else {
         setSelected(e.id);
@@ -121,7 +121,7 @@ export function SearchBox() {
     const alias = r.hit.matched !== e.name ? `${r.hit.matched} · ` : "";
     if (r.group === "place") return alias + (e.identifiers.iso3166_1_alpha3 ?? e.identifiers.ne_adm0_a3 ?? "");
     const parent = e.parent_ids?.[0];
-    const pname = parent ? useStratum.getState().entities.get(parent)?.name ?? parent.split(":").pop() : null;
+    const pname = parent ? entityRegistry.get(parent)?.name ?? parent.split(":").pop() : null;
     return alias + (r.group === "port" ? `Port${pname ? ` · ${pname}` : ""}` : String(e.attributes?.category ?? "") === "route" ? "Route" : "Chokepoint");
   };
 

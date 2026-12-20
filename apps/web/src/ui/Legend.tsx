@@ -1,6 +1,6 @@
 import { legendTicks, NO_DATA, NO_DATA_ALPHA, rampFor, scaleForSeries } from "../analysis/scale";
 import { stepYear } from "../analysis/time";
-import { useSeries } from "../data/runtime";
+import { useEntity, useSeries } from "../data/runtime";
 import { formatValue } from "../format";
 import { INDICATOR_LAYER, useStratum } from "../state/store";
 import { DataClassTag } from "./DataClassTag";
@@ -21,7 +21,7 @@ export function Legend() {
   const setYear = useStratum((s) => s.setYear);
   const catalog = useStratum((s) => s.catalog);
   const selectedId = useStratum((s) => s.selectedId);
-  const selected = useStratum((s) => (s.selectedId ? s.entities.get(s.selectedId) : undefined));
+  const selected = useEntity(selectedId);
   const { series, state } = useSeries(visible ? indicator : null);
   const { years } = useTemporalSources();
   if (!visible || !indicator) return null;

@@ -1,3 +1,4 @@
+import { useEntityName } from "../data/runtime";
 import { getEngine } from "../globe/GlobeEngine";
 import { formatDateTime } from "../format";
 import { depthClass, depthOf, DEPTH_COLORS, magnitudeOf } from "../events/filter";
@@ -17,7 +18,7 @@ export function EventInspector({ selected }: { selected: SelectedEvent }) {
   const setSelectedEvent = useStratum((s) => s.setSelectedEvent);
   const info = useStratum((s) => s.eventInfo[layerId]);
   const catalog = useStratum((s) => s.catalog);
-  const entities = useStratum((s) => s.entities);
+  const name = useEntityName();
   const manifest = catalog?.manifests.find((m) => m.id === layerId);
   const source = catalog?.sources.find((s) => s.id === event.source_id);
   const license = catalog?.licenses.find((l) => l.id === source?.license_id);
@@ -66,7 +67,7 @@ export function EventInspector({ selected }: { selected: SelectedEvent }) {
               {(event.entity_ids ?? []).length > 0 && (
                 <tr>
                   <th>Within</th>
-                  <td>{event.entity_ids!.map((id) => entities.get(id)?.name ?? id).join(", ")}</td>
+                  <td>{event.entity_ids!.map(name).join(", ")}</td>
                 </tr>
               )}
               {str(a.review_status) && <tr><th>Review status</th><td>{str(a.review_status)}</td></tr>}

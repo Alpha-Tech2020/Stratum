@@ -123,7 +123,6 @@ export function IntelFilters() {
   const f = useStratum((s) => s.intelFilter);
   const setFilter = useStratum((s) => s.setIntelFilter);
   const reset = useStratum((s) => s.resetIntelFilter);
-  const entities = useStratum((s) => s.entities);
   const registry = useRegistry();
   const byCat = useIntelResults("categories").rows;
   const byEv = useIntelResults("evidence").rows;
@@ -135,7 +134,7 @@ export function IntelFilters() {
   const evidences = (Object.keys(EVIDENCE_LABEL) as EvidenceStatus[]).filter((k) => evN.has(k) || f.evidence.includes(k));
   const toggle = <T,>(xs: T[], x: T) => (xs.includes(x) ? xs.filter((y) => y !== x) : [...xs, x]);
   const countryOptions = [...ctyN.entries()].filter(([k]) => k && !f.countries.includes(k))
-    .map(([k, n]) => ({ id: k, name: entities.get(k)?.name ?? registry.name(k), n }))
+    .map(([k, n]) => ({ id: k, name: registry.name(k), n }))
     .sort((a, b) => a.name.localeCompare(b.name));
   if (!active.length) return null;
   return (
@@ -167,7 +166,7 @@ export function IntelFilters() {
       <div className="chip-row" aria-label="Countries">
         {f.countries.map((id) => (
           <button key={id} className="chip on" onClick={() => setFilter({ countries: f.countries.filter((x) => x !== id) })} aria-label={`Remove ${registry.name(id)}`}>
-            {entities.get(id)?.name ?? registry.name(id)} <span aria-hidden>×</span>
+            {registry.name(id)} <span aria-hidden>×</span>
           </button>
         ))}
         {f.entity && (

@@ -16,7 +16,7 @@ import {
 import "cesium/Build/Cesium/Widgets/widgets.css";
 import { COMPARE_COLORS } from "../analysis/scale";
 import type { DataClient } from "../data/client";
-import { intelStore, seriesStore } from "../data/runtime";
+import { entityRegistry, intelStore, seriesStore } from "../data/runtime";
 import type { BBox, LayerManifest } from "../data/types";
 import { useStratum, type SelectedEvent } from "../state/store";
 import { flyHome, flyToBBox, HOME, flyToPoint, NO_INSETS, type FlightOptions, type Insets } from "./camera";
@@ -180,13 +180,16 @@ export class GlobeEngine {
           m,
           {
             client: this.client,
-            onEntities: (layerId, data) => store().addEntities(layerId, data.entities, data.observations),
+            onEntities: (layerId, data) => {
+              store().addObservations(data.observations);
+              entityRegistry.contribute(layerId, data.entities);
+            },
             series: seriesStore,
             polygons: (layerId, signal) => this.polygonRenderer(layerId, signal),
             state: () => analysisState(),
             onEventInfo: (layerId, info) => store().setEventInfo(layerId, info),
             intel: intelStore,
-            entityPoint: (id) => store().entities.get(id)?.label_point,
+            entityPoint: (id) => entityRegistry.get(id)?.label_point,
             cameraHeight: () => camera.positionCartographic.height,
           },
           signal,
@@ -202,7 +205,7 @@ export class GlobeEngine {
       report: (id, status, message) => store().setLayer(id, { status, message }),
       current: (id) => store().layers[id],
       onRelease: (id) => {
-        store().removeEntities(id);
+        store().forgetEntities(entityRegistry.withdraw(id));
         if (!this.viewer.isDestroyed()) scene.requestRender();
       },
     });
@@ -483,7 +486,7 @@ export class GlobeEngine {
   }
 
   flyToEntity(id: string, mode: "focus" | "extent" = "focus", duration?: number) {
-    const e = useStratum.getState().entities.get(id);
+    const e = entityRegistry.get(id);
     const box = (mode === "focus" ? e?.focus_bbox ?? e?.bbox : e?.bbox) as BBox | undefined;
     if (box) {
       flyToBBox(this.viewer, box, this.flight({ duration }));

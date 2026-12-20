@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { COMPARE_COLORS } from "../analysis/scale";
-import { intelStore, useRegistry, useSeries } from "../data/runtime";
+import { intelStore, useCountries, useEntity, useEntityName, useRegistry, useSeries } from "../data/runtime";
 import { formatValue } from "../format";
 import { isIntelLayer } from "../intel/filter";
 import { COUNTS_LAYER, loadCounts, useAsync, yearlyCounts } from "../intel/reference";
@@ -47,22 +47,19 @@ function useColors() {
 function Countries() {
   const compare = useStratum((s) => s.compare);
   const toggle = useStratum((s) => s.toggleCompare);
-  const entities = useStratum((s) => s.entities);
+  const name = useEntityName();
   const selectedId = useStratum((s) => s.selectedId);
   const color = useColors();
-  const options = useMemo(
-    () => [...entities.values()].filter((e) => e.kind === "adm0").sort((a, b) => a.name.localeCompare(b.name)),
-    [entities],
-  );
+  const options = useCountries();
   const full = compare.length >= MAX_COMPARE;
-  const sel = selectedId ? entities.get(selectedId) : undefined;
+  const sel = useEntity(selectedId);
   return (
     <div className="group" data-testid="investigate-countries">
       <h3>Countries <span className="h-src">{compare.length} of {MAX_COMPARE}</span></h3>
       <div className="chip-row">
         {compare.map((id) => (
-          <button key={id} className="chip on" onClick={() => toggle(id)} aria-label={`Remove ${entities.get(id)?.name ?? id}`}>
-            <i className="swatch" style={{ background: color(id) }} />{entities.get(id)?.name ?? id} <span aria-hidden>×</span>
+          <button key={id} className="chip on" onClick={() => toggle(id)} aria-label={`Remove ${name(id)}`}>
+            <i className="swatch" style={{ background: color(id) }} />{name(id)} <span aria-hidden>×</span>
           </button>
         ))}
         {!full && sel?.kind === "adm0" && !compare.includes(sel.id) && (
@@ -82,7 +79,7 @@ function Countries() {
 
 function CountsOverTime() {
   const compare = useStratum((s) => s.compare);
-  const entities = useStratum((s) => s.entities);
+  const name = useEntityName();
   const year = useStratum((s) => s.time.year);
   const setYear = useStratum((s) => s.setYear);
   const color = useColors();
@@ -104,7 +101,6 @@ function CountsOverTime() {
     return { id, years: y.years, values: y.years.map((_, k) => cats.reduce((s, c) => s + y.byCat[c.i]![k]!, 0)) };
   });
   const years = per[0]?.years ?? [];
-  const name = (id: string) => entities.get(id)?.name ?? id;
   return (
     <div className="group" data-testid="investigate-counts">
       <h3>Recorded organised violence per year <span className="h-src">UCDP GED</span></h3>
@@ -147,7 +143,6 @@ function CountsOverTime() {
 
 function WindowCoverage() {
   const compare = useStratum((s) => s.compare);
-  const entities = useStratum((s) => s.entities);
   const catalog = useStratum((s) => s.catalog);
   const t = useStratum((s) => s.intelTime);
   const version = useStratum((s) => s.intelVersion);
@@ -179,7 +174,7 @@ function WindowCoverage() {
       ) : (
         <div className="pad table-scroll">
           <table className="kv num">
-            <thead><tr><th>Dataset</th>{compare.map((id) => <th key={id}>{entities.get(id)?.name ?? registry.name(id)}</th>)}</tr></thead>
+            <thead><tr><th>Dataset</th>{compare.map((id) => <th key={id}>{registry.name(id)}</th>)}</tr></thead>
             <tbody>
               {table.map(({ m, n, st }) => (
                 <tr key={m.id}>
@@ -211,7 +206,7 @@ function WindowCoverage() {
 
 function IndicatorContext() {
   const compare = useStratum((s) => s.compare);
-  const entities = useStratum((s) => s.entities);
+  const name = useEntityName();
   const catalog = useStratum((s) => s.catalog);
   const year = useStratum((s) => s.time.year);
   const setYear = useStratum((s) => s.setYear);
@@ -242,7 +237,7 @@ function IndicatorContext() {
             <LineChart
               title={variable.label}
               years={years}
-              series={rows.map((r) => ({ id: r.id, label: entities.get(r.id)?.name ?? r.id, color: color(r.id), values: r.values }))}
+              series={rows.map((r) => ({ id: r.id, label: name(r.id), color: color(r.id), values: r.values }))}
               format={(v) => formatValue(v, variable.format, { compact: true })}
               cursorYear={year}
               onYear={setYear}
@@ -250,7 +245,7 @@ function IndicatorContext() {
             <p className="note">
               Unit: {variable.unit}. <DataClassTag value={variable.data_class} /> Missing years are gaps in the line; no value is filled or
               interpolated
-              {missing.some((m) => m.n) ? ` (${missing.filter((m) => m.n).map((m) => `${entities.get(m.id)?.name ?? m.id}: ${m.n} missing`).join("; ")})` : ""}.
+              {missing.some((m) => m.n) ? ` (${missing.filter((m) => m.n).map((m) => `${name(m.id)}: ${m.n} missing`).join("; ")})` : ""}.
             </p>
             <p className="note"><b>Context, not causation.</b> The indicator is shown alongside the event counts for orientation; moving together does not mean one explains the other.</p>
           </>
