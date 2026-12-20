@@ -44,6 +44,8 @@ UNMATCHED_REASONS = {
 }
 
 OBSERVED_RATIONALE = "Official statistics compiled from national and international sources, as published."
+SECTOR_NOTE = ("Sector shares of value added need not sum to 100% of GDP: taxes, subsidies and statistical "
+               "discrepancies lie outside the three sectors.")
 
 
 @dataclass(frozen=True)
@@ -116,6 +118,49 @@ INDICATORS: tuple[Indicator, ...] = (
               {"kind": "percent", "decimals": 1}, SHARE, RATE,
               ["Includes traditional biomass (fuelwood, charcoal), so high shares in low-income countries reflect "
                "biomass use rather than modern renewables."]),
+    # Phase 4 (2026-12-20): codes, units and licences checked against the WDI API metadata of release 2026-12-16.
+    Indicator("NY.GDP.MKTP.KD", "constant 2015 US$", "Real GDP", "economy", "observed", OBSERVED_RATIONALE,
+              {"kind": "currency_usd"}, SEQ_LOG, LEVEL,
+              ["Constant 2015 prices and exchange rates: suited to change over time, not to comparing living costs."]),
+    Indicator("NY.GDP.PCAP.KD", "constant 2015 US$ per person", "Real GDP per capita", "economy", "observed",
+              OBSERVED_RATIONALE + " The denominator is mid-year population (UN World Population Prospects estimates).",
+              {"kind": "currency_usd"}, SEQ_LOG, LEVEL,
+              ["Constant 2015 prices and exchange rates; not adjusted for price-level differences (not PPP)."]),
+    Indicator("NY.GDP.PCAP.PP.KD", "constant 2021 international $ per person", "GDP per capita (PPP)", "economy", "estimated",
+              "Converted with purchasing power parities, which the International Comparison Program estimates from "
+              "benchmark price surveys and the World Bank extrapolates to other years.",
+              {"kind": "number", "decimals": 0}, SEQ_LOG, LEVEL,
+              ["International dollars are a purchasing-power unit, not market US dollars."]),
+    Indicator("SI.POV.GINI", "index, 0 to 100", "Gini index", "economy", "estimated",
+              "Estimated by the World Bank from household surveys (Poverty and Inequality Platform).",
+              {"kind": "number", "decimals": 1}, {"palette": "sequential", "scales": ["linear"], "default_scale": "linear"}, RATE,
+              ["Survey years differ between countries, so any single year covers only a minority of them.",
+               "Some surveys measure income and others consumption; the two are not directly comparable."]),
+    Indicator("BX.KLT.DINV.WD.GD.ZS", "% of GDP", "FDI net inflows", "economy", "observed", OBSERVED_RATIONALE,
+              {"kind": "percent", "decimals": 1}, DIVERGING, RATE,
+              ["Net inflows can be negative (disinvestment) and are extreme in financial centres, where they largely "
+               "pass through."]),
+    Indicator("NE.EXP.GNFS.ZS", "% of GDP", "Exports (% of GDP)", "economy", "observed", OBSERVED_RATIONALE,
+              {"kind": "percent", "decimals": 1}, {"palette": "sequential", "scales": ["linear", "log"], "default_scale": "linear"}, RATE,
+              ["Gross value of goods and services; can exceed 100% for re-export hubs."]),
+    Indicator("NE.IMP.GNFS.ZS", "% of GDP", "Imports (% of GDP)", "economy", "observed", OBSERVED_RATIONALE,
+              {"kind": "percent", "decimals": 1}, {"palette": "sequential", "scales": ["linear", "log"], "default_scale": "linear"}, RATE,
+              ["Gross value of goods and services; can exceed 100% for re-export hubs."]),
+    Indicator("NV.AGR.TOTL.ZS", "% of GDP", "Agriculture (% of GDP)", "economy", "observed", OBSERVED_RATIONALE,
+              {"kind": "percent", "decimals": 1}, SHARE, RATE, [SECTOR_NOTE]),
+    Indicator("NV.IND.TOTL.ZS", "% of GDP", "Industry (% of GDP)", "economy", "observed", OBSERVED_RATIONALE,
+              {"kind": "percent", "decimals": 1}, SHARE, RATE, [SECTOR_NOTE, "Includes construction, mining and utilities as well as manufacturing."]),
+    Indicator("NV.SRV.TOTL.ZS", "% of GDP", "Services (% of GDP)", "economy", "observed", OBSERVED_RATIONALE,
+              {"kind": "percent", "decimals": 1}, SHARE, RATE, [SECTOR_NOTE]),
+    Indicator("EG.USE.PCAP.KG.OE", "kg of oil equivalent per person", "Energy use per capita", "environment", "observed",
+              "Computed from IEA and UN energy balances (compiled energy statistics) and mid-year population.",
+              {"kind": "number", "decimals": 0}, SEQ_LOG, LEVEL,
+              ["Primary energy before transformation to other end-use fuels."]),
+    Indicator("EN.GHG.CO2.PC.CE.AR5", "t CO2e per person", "CO2 emissions per capita", "environment", "estimated",
+              "EDGAR emission inventory (modelled from activity data and emission factors) divided by population.",
+              {"kind": "number", "decimals": 2}, SEQ_LOG, LEVEL,
+              ["Excludes land use, land-use change and forestry (LULUCF).",
+               "Territorial emissions: goods consumed elsewhere count where they are produced."]),
 )
 
 

@@ -150,12 +150,14 @@ def test_committed_wdi_layer():
     root = data_dir()
     m = json.loads((root / "catalog/layers/wdi-indicators.manifest.json").read_text())
     assert m["encoding"]["geometry_layer"] == "ne-admin0-countries"
-    assert len(m["encoding"]["partitions"]) == 12
+    assert len(m["encoding"]["partitions"]) == 24
     variables = {v["id"]: v for v in json.loads((root / "registry/variables.json").read_text())["variables"]}
     codes = {variables[v]["source_code"] for v in m["encoding"]["variables"]}
     assert codes == {"NY.GDP.MKTP.CD", "NY.GDP.PCAP.CD", "NY.GDP.MKTP.KD.ZG", "FP.CPI.TOTL.ZG", "SL.UEM.TOTL.ZS",
                      "NE.TRD.GNFS.ZS", "SP.POP.TOTL", "SP.POP.GROW", "EN.POP.DNST", "SP.URB.TOTL.IN.ZS",
-                     "EN.GHG.CO2.MT.CE.AR5", "EG.FEC.RNEW.ZS"}
+                     "EN.GHG.CO2.MT.CE.AR5", "EG.FEC.RNEW.ZS", "NY.GDP.MKTP.KD", "NY.GDP.PCAP.KD", "NY.GDP.PCAP.PP.KD",
+                     "SI.POV.GINI", "BX.KLT.DINV.WD.GD.ZS", "NE.EXP.GNFS.ZS", "NE.IMP.GNFS.ZS", "NV.AGR.TOTL.ZS",
+                     "NV.IND.TOTL.ZS", "NV.SRV.TOTL.ZS", "EG.USE.PCAP.KG.OE", "EN.GHG.CO2.PC.CE.AR5"}
     assert all(v["license_id"] == "world-bank-cc-by-4-0" for v in variables.values())
     for part in m["encoding"]["partitions"]:
         doc = json.loads((root / part["path"]).read_text())
