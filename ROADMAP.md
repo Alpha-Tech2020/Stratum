@@ -151,9 +151,9 @@ and the failure left no artefacts. Run #32 had passed on an identical tree.
 - [x] Founder acceptance testing on a MacBook: nine manual checks, all passed (reported 2026-12-14). The checks were not listed, and this is not an iPad or Safari result
 - [ ] Branch protection on `main`: configuration approved by the founder, who enables it (steps in DEPLOYMENT.md)
 
-### Phase 3.1B: Country entities into the shared registry (stages 0 to 4 implemented, in review)
-- [x] Stages 0 to 4 (ADR-043), implemented at the founder's request of December 2026 to finish 3.1B before the Economic Engine
-- [ ] Stage 5, removing the store mirror: waits for stage 4 in production and the founder's check (docs/proposals/phase-3.1b-country-registry.md)
+### Phase 3.1B: Country entities into the shared registry (stages 0 to 4 in production; stage 5 waiting)
+- [x] Stages 0 to 4 (ADR-043), implemented at the founder's request of December 2026 to finish 3.1B before the Economic Engine; merged with PR #7 and in production since 2026-12-20
+- [ ] Stage 5, removing the store mirror: stage 4 is in production; waits for the founder's approval of the production verification (docs/proposals/phase-3.1b-country-registry.md)
 
 ### Tracks 3.1-W (WebKit compatibility) and 3.1-P (real-device performance)
 - Separate from the entity migration; neither blocks the other. Not started
@@ -167,16 +167,22 @@ and the failure left no artefacts. Run #32 had passed on an identical tree.
 | TD-4 | Unexplained duration of the iPad-landscape indicator, profile and comparison test | 3.6 min once locally against a 4 min limit; 0.7 min in another local run; 1.4 to 2.6 min in CI | the cause is known, or ten CI runs stay under 3 min |
 | TD-5 | `IntelEventStore.ensure` called again for a window that is already loading resolves at once, though its comment says it waits | probe on PR #5 and on the version before it: same behaviour. No visible effect found: the layer keeps reporting "loading" and redraws as records arrive | a repeated call waits for the load in progress, with a test, or the comment states the real behaviour |
 | TD-6 | Event markers are tinted by the country colour layer when both are shown | same view before and after PR #5 is identical, so it is older. Marker colour carries the category, so the tint weakens it | the founder decides whether markers must draw above the colour layer |
-| TD-7 | Four browser tests stalled in one full local run | 2026-12-20, M1 Pro: 70 passed, 5 failed (one outdated expectation, since corrected). The four others hit time limits or lost the browser session; a macOS Spotlight process was using a core late in the run. All five then passed twice each. Cause not established; no full run has been green on this branch yet | a full CI run of this branch passes, or the stall is explained |
+| TD-7 (closed 2026-12-20) | Four browser tests stalled in one full local run | 2026-12-20, M1 Pro: 70 passed, 5 failed (one outdated expectation, since corrected). The four others hit time limits or lost the browser session; a macOS Spotlight process was using a core late in the run. All five then passed twice each. Cause not established; closed by its criterion: the full suite passed in CI on PR #7, on c606d93 and ce17954. The local cause remains unexplained | a full CI run of this branch passes, or the stall is explained |
 
 ## Phase 4: Economic Engine and research
-### First part (implemented 2026-12-20, in review)
+### Phase 4A: Economic Engine and research workspace ✅ (PR #7, merged 2026-12-20)
 - [x] 24 World Bank indicators, WDI release 2026-12-16
 - [x] Rankings, regional sums, shares, classed maps, study areas, map export (ADR-044)
 - [x] Statistics and the research workspace: projects, saved maps, recorded results, report (ADR-045)
 - [x] Templates: development and emissions, global economic power, globalisation and development. UK regional inequality is listed as unavailable until ONS data is integrated
+- [x] Founder acceptance feedback: selecting a country frames it, deselecting returns to the planetary view (ADR-046)
+- [x] CI green on the pull request (full suite, twice); founder acceptance approved; merged as fca9587
+- [x] Post-merge CI on `main` (run 50693639744) green
+- [x] Production serves the same build as the reviewed preview, with identical data files and no test hooks
+- [x] Production smoke test through the interface (2026-12-20), 8 of 8 passed: loading, country framing (search and globe click), rankings against the data file, regions, quantile classes, map export, research statistics recomputed from the data, report, project import from the preview, catalogue, intelligence feed, geopolitics tab, port search; no console errors
+- [x] Research projects: storage format version 1 unchanged since the first preview; a project exported from the preview imports into production intact. Projects are kept per web address, so moving them between preview, localhost and production needs export and import
 
-### Next
+### Phase 4B (not started; waits for review of Phase 4A)
 - UK regional accounts (ONS) with subnational boundaries, which enables the fourth template; HDI (UNDP) after a licence check
 - Dataset import (CSV, GeoJSON) with declared source, unit and licence, kept apart from verified data
 - Panel methods (several years at once) and population-weighted statistics; then spatial autocorrelation
