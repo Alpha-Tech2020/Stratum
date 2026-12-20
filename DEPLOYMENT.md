@@ -37,7 +37,7 @@ repositories on free plans, and minutes are counted per job: the
 browser suite alone used 40 to 51 minutes in runs #32 and #33, and is now split over four
 jobs. Check GitHub's current quota, and whether branch protection is still available on the plan, before switching.
 
-### Merging to `main` (recommended policy, not enabled)
+### Merging to `main` (approved policy, to be enabled by the founder)
 `main` deploys to production and has no branch protection or ruleset (checked 2026-12-14).
 Recommended ruleset for `main`, to be enabled only by the founder (Settings → Rules →
 Rulesets):
@@ -49,6 +49,22 @@ Rulesets):
 | Block force pushes and deletion | on | history stays intact |
 | Bypass list | empty | the rules apply to the owner and to automation too |
 | Required approvals | 1, **only once pull requests come from a separate identity** | GitHub does not let an author approve their own pull request |
+
+**Enabling it without being locked out.** Do this while CI on `main` is
+green. The same rules are in `.github/rulesets/main.json`; nothing reads that file automatically.
+1. Settings → Rules → Rulesets → New ruleset → **Import a ruleset**, and choose that file. Or
+   choose *New branch ruleset* and enter the settings below.
+2. Target: *Include default branch*. Enforcement: *Active*. Bypass list: empty.
+3. Tick *Restrict deletions*, *Block force pushes*, *Require a pull request before merging* with
+   **Required approvals 0**, and *Require status checks to pass* with *Require branches to be up
+   to date*. Add the check `ci-ok` with source **GitHub Actions**. Add no other check: the names
+   of the browser jobs change if the number of shards does.
+4. Leave everything else off. *Restrict updates*, *Require signed commits*, *Require
+   deployments* or one or more approvals could block every merge.
+5. Test it with a trivial pull request: merging is blocked until `ci-ok` is green, then allowed.
+
+The rules govern the branch, not the settings page, so the owner can always return to
+Rulesets and set Enforcement to *Disabled*. That is also the way out if GitHub Actions is down.
 
 Pull requests are currently opened from the owner's own account, which is also the only
 collaborator. Requiring an approval today would block every merge. Two ways forward:
