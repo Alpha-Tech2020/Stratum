@@ -1,6 +1,6 @@
 # Proposal: country entities in the shared registry (Phase 3.1B)
 
-Status: **stages 0 to 4 in production since 2026-12-20; stage 5 implemented 2026-12-21, in review (ADR-043).**
+Status: **stages 0 to 4 in production since 2026-12-20; stage 5 merged 2026-12-21 (PR #9) and verified in production. Complete: `EntityRegistry` is the sole owner of entity records (ADR-043).**
 Architecture approved by the founder on 2026-12-14. Stage 5 was authorised after stage 4 had run in
 production and the founder had approved its verification (section 7). Section 1 describes the
 state before the migration.
