@@ -1,0 +1,11 @@
+{"label": "reference sussex_bfc.geojson", "features": 361, "vertices": 268352, "overlap_m2": 0, "gaps": 0, "gap_m2": 0, "area_err_median_pct": 0.0, "area_err_max_pct": 0.0, "invalid": 0}
+{"label": "sussex_bgc.geojson", "features": 361, "vertices": 17909, "overlap_m2": 0, "gaps": 0, "gap_m2": 0, "area_err_median_pct": 0.58, "area_err_max_pct": 4.3, "invalid": 0}
+{"label": "sussex_bsc.geojson", "features": 361, "vertices": 3765, "overlap_m2": 0, "gaps": 0, "gap_m2": 0, "area_err_median_pct": 7.3, "area_err_max_pct": 58.21, "invalid": 0}
+{"label": "sussex_topo_5m.geojson", "features": 361, "vertices": 33815, "overlap_m2": 0, "gaps": 0, "gap_m2": 0, "area_err_median_pct": 0.13, "area_err_max_pct": 1.48, "invalid": 0}
+{"label": "sussex_topo_10m.geojson", "features": 361, "vertices": 23702, "overlap_m2": 0, "gaps": 0, "gap_m2": 0, "area_err_median_pct": 0.26, "area_err_max_pct": 3.24, "invalid": 0}
+{"label": "sussex_topo_25m.geojson", "features": 361, "vertices": 13717, "overlap_m2": 0, "gaps": 0, "gap_m2": 0, "area_err_median_pct": 0.73, "area_err_max_pct": 9.79, "invalid": 0}
+{"label": "sussex_topo_50m.geojson", "features": 361, "vertices": 8442, "overlap_m2": 0, "gaps": 0, "gap_m2": 0, "area_err_median_pct": 1.62, "area_err_max_pct": 19.2, "invalid": 0}
+{"label": "sussex_perLA_10m.geojson", "features": 361, "vertices": 23671, "overlap_m2": 19382, "gaps": 66, "gap_m2": 21982, "area_err_median_pct": 0.26, "area_err_max_pct": 3.24, "invalid": 0}
+{"label": "sussex_perLA_25m.geojson", "features": 361, "vertices": 13701, "overlap_m2": 69997, "gaps": 50, "gap_m2": 91583, "area_err_median_pct": 0.74, "area_err_max_pct": 9.79, "invalid": 0}
+{"label": "naive per-polygon 10 m", "features": 361, "vertices": 23264, "overlap_m2": 295428, "gaps": 1190, "gap_m2": 332278, "area_err_median_pct": 0.29, "area_err_max_pct": 4.04, "invalid": 0}
+{"label": "naive per-polygon 25 m", "features": 361, "vertices": 13245, "overlap_m2": 1005404, "gaps": 1049, "gap_m2": 1030404, "area_err_median_pct": 0.81, "area_err_max_pct": 7.45, "invalid": 0}

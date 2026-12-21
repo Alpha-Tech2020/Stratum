@@ -183,8 +183,11 @@ and the failure left no artefacts. Run #32 had passed on an identical tree.
 - [x] Production smoke test through the interface (2026-12-20), 8 of 8 passed: loading, country framing (search and globe click), rankings against the data file, regions, quantile classes, map export, research statistics recomputed from the data, report, project import from the preview, catalogue, intelligence feed, geopolitics tab, port search; no console errors
 - [x] Research projects: storage format version 1 unchanged since the first preview; a project exported from the preview imports into production intact. Projects are kept per web address, so moving them between preview, localhost and production needs export and import
 
-### Phase 4B: UK Spatial Intelligence (proposal in review; not started)
-- Architecture proposal: docs/proposals/phase-4b-uk-spatial-intelligence.md. Implementation waits for the founder's approval; each milestone has its own gate
+### Phase 4B: UK Spatial Intelligence (direction approved in principle; M0 report in review)
+- [x] Architecture proposal, revision 1 (PR #10); direction approved in principle by the founder, 2026-12-21
+- [x] M0 verification: sources, licences, attribution, coverage, boundary vintages, nesting and geometry formats measured on real data. Report: docs/proposals/phase-4b-m0-report.md; architecture revision 2 adds explicit geographical scope, vintage-checked identity, research guards and performance acceptance criteria
+- [ ] M1 scheme, identity and registers (waits for the founder's approval of the M0 report)
+- [ ] M2 navigation and scope · M3 neighbourhood geometry (England and Wales) · M4 data (England and Wales) · M5 research integration · M6 Scotland and Northern Ireland
 
 ### Later in Phase 4
 - UK regional accounts (ONS) with subnational boundaries, which enables the fourth template; HDI (UNDP) after a licence check

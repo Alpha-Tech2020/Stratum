@@ -1,0 +1,8 @@
+{"mode":"gpu","lad":"E06000052","polygons":464,"ready_ms":1414,"longtasks":0,"longtask_max_ms":0,"slow_events":400,"event_max_delay_ms":196,"event_max_dur_ms":208,"heap_mb":6.7}
+{"mode":"gpu","lad":"E06000065","polygons":401,"ready_ms":293,"longtasks":0,"longtask_max_ms":0,"slow_events":55,"event_max_delay_ms":53,"event_max_dur_ms":56,"heap_mb":10.1}
+{"mode":"gpu","lad":"E08000025","polygons":659,"ready_ms":236,"longtasks":0,"longtask_max_ms":0,"slow_events":25,"event_max_delay_ms":43,"event_max_dur_ms":48,"heap_mb":12.4}
+{"mode":"gpu","lad":"E06000066","polygons":367,"ready_ms":352,"longtasks":3,"longtask_max_ms":69,"slow_events":25,"event_max_delay_ms":69,"event_max_dur_ms":72,"heap_mb":14.8}
+{"mode":"gpu","lad":"E08000035","polygons":488,"ready_ms":257,"longtasks":2,"longtask_max_ms":70,"slow_events":10,"event_max_delay_ms":70,"event_max_dur_ms":72,"heap_mb":16.9}
+{"mode":"gpu","lad":"E06000059","polygons":253,"ready_ms":359,"longtasks":3,"longtask_max_ms":117,"slow_events":25,"event_max_delay_ms":117,"event_max_dur_ms":120,"heap_mb":18.7}
+{"mode":"gpu","lad":"E06000047","polygons":333,"ready_ms":353,"longtasks":3,"longtask_max_ms":109,"slow_events":20,"event_max_delay_ms":112,"event_max_dur_ms":112,"heap_mb":20.5}
+{"mode":"gpu","lad":"E06000057","polygons":238,"ready_ms":300,"longtasks":2,"longtask_max_ms":94,"slow_events":15,"event_max_delay_ms":98,"event_max_dur_ms":104,"heap_mb":22}

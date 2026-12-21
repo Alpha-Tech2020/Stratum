@@ -1,0 +1,8 @@
+{"lad":"E06000052","polygons":464,"ready_ms":3136,"longtasks":8,"longtask_max_ms":689,"slow_events":40,"event_max_delay_ms":1034,"event_max_dur_ms":1176,"heap_mb":6}
+{"lad":"E06000065","polygons":401,"ready_ms":4334,"longtasks":2,"longtask_max_ms":1900,"slow_events":25,"event_max_delay_ms":1901,"event_max_dur_ms":3056,"heap_mb":9.4}
+{"lad":"E08000025","polygons":659,"ready_ms":8197,"longtasks":2,"longtask_max_ms":3256,"slow_events":15,"event_max_delay_ms":3257,"event_max_dur_ms":5408,"heap_mb":11.8}
+{"lad":"E06000066","polygons":367,"ready_ms":8932,"longtasks":2,"longtask_max_ms":3400,"slow_events":15,"event_max_delay_ms":3400,"event_max_dur_ms":6112,"heap_mb":14.2}
+{"lad":"E08000035","polygons":488,"ready_ms":12196,"longtasks":2,"longtask_max_ms":4343,"slow_events":15,"event_max_delay_ms":4344,"event_max_dur_ms":7832,"heap_mb":16.3}
+{"lad":"E06000059","polygons":253,"ready_ms":16182,"longtasks":2,"longtask_max_ms":5955,"slow_events":30,"event_max_delay_ms":5956,"event_max_dur_ms":10136,"heap_mb":18.2}
+{"lad":"E06000047","polygons":333,"ready_ms":17470,"longtasks":2,"longtask_max_ms":6960,"slow_events":15,"event_max_delay_ms":6961,"event_max_dur_ms":11552,"heap_mb":19.9}
+{"lad":"E06000057","polygons":238,"ready_ms":18901,"longtasks":2,"longtask_max_ms":7462,"slow_events":20,"event_max_delay_ms":7463,"event_max_dur_ms":12568,"heap_mb":21.5}
