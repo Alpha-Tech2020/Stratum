@@ -1,11 +1,9 @@
 import { create } from "zustand";
 import { CONTINUOUS, type Classification } from "../analysis/classify";
 import type { Catalog } from "../data/client";
-import type { GeoEntity, IntelEvent, LayerManifest, Observation, ScaleKind, StratumEvent } from "../data/types";
-import type { EntityRegistry } from "../intel/registry";
+import type { IntelEvent, LayerManifest, Observation, ScaleKind, StratumEvent } from "../data/types";
 import { EMPTY_FILTER, type IntelFilter } from "../intel/filter";
 import type { Resolution, TimeWindow } from "../intel/time";
-import { EntitySearchIndex } from "../search/searchIndex";
 import type { EventLayerInfo } from "../globe/layers/EventPointLayerRenderer";
 import { applyMotionAttr, applyQualityAttr, loadPrefs, savePrefs, type DisplayPrefs, type GraphicsQuality, type MotionPref, type Sunlight, type VisualMode } from "../design/preferences";
 
@@ -87,14 +85,6 @@ interface StratumState {
   catalog?: Catalog;
   layers: Record<string, LayerState>;
 
-  /**
-   * Read-only mirror of the records layers contributed to EntityRegistry, fed only by
-   * `syncRegistry`. Nothing in the app reads it (use the registry hooks); it exists so the
-   * migration can be rolled back, and goes in stage 5 (ADR-043).
-   */
-  entities: ReadonlyMap<string, GeoEntity>;
-  /** Mirror, as above. */
-  searchIndex: EntitySearchIndex;
   /** Observations bundled with entity layers, by entity id (never part of the entity record). */
   observations: Map<string, Observation[]>;
 
@@ -138,7 +128,10 @@ interface StratumState {
   hoveredIntel: HoveredIntel | null;
   /** Bumped when intelligence partitions arrive or fail (data lives in IntelEventStore). */
   intelVersion: number;
-  /** Bumped when the entity registry changes (records live in EntityRegistry). */
+  /**
+   * Bumped when the entity registry changes. The only trace of entities in the store:
+   * records live in EntityRegistry alone (ADR-043), and the store never holds them.
+   */
   registryVersion: number;
   /** Presentation only (ADR-035): never changes data, layers, selection or time. */
   visualMode: VisualMode;
@@ -161,8 +154,8 @@ interface StratumState {
   setCatalog(c: Catalog): void;
   setCatalogError(msg: string): void;
   setLayer(id: string, patch: Partial<LayerState>): void;
-  /** Follow a change in EntityRegistry (called only by data/runtime.ts). */
-  syncRegistry(registry: Pick<EntityRegistry, "places" | "placeIndex">): void;
+  /** Note a change in EntityRegistry, so its React hooks re-render (called only by data/runtime.ts). */
+  bumpRegistry(): void;
   addObservations(observations: Observation[]): void;
   /** Drop observations, selection and comparison of entities the registry no longer holds. */
   forgetEntities(ids: string[]): void;
@@ -225,9 +218,7 @@ applyQualityAttr(prefs.quality);
 export const useStratum = create<StratumState>((set, get) => ({
   catalogStatus: "loading",
   layers: {},
-  entities: new Map(),
   observations: new Map(),
-  searchIndex: new EntitySearchIndex([]),
   hoveredId: null,
   selectedId: null,
   cursor: null,
@@ -289,12 +280,7 @@ export const useStratum = create<StratumState>((set, get) => ({
     if ((Object.keys(patch) as (keyof LayerState)[]).every((k) => cur[k] === patch[k])) return; // unchanged: no update
     set({ layers: { ...get().layers, [id]: { ...cur, ...patch } } });
   },
-  syncRegistry: (registry) =>
-    set({
-      registryVersion: get().registryVersion + 1,
-      entities: new Map(registry.places()),
-      searchIndex: registry.placeIndex(),
-    }),
+  bumpRegistry: () => set({ registryVersion: get().registryVersion + 1 }),
   addObservations: (observations) => {
     if (!observations.length) return;
     const obs = new Map(get().observations);

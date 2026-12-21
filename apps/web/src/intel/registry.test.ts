@@ -68,23 +68,32 @@ describe("EntityRegistry ownership (ADR-043)", () => {
   });
 });
 
-describe("store follows the registry", () => {
+describe("the store holds no entity records (ADR-043, stage 5)", () => {
   const s = () => useStratum.getState();
   afterEach(() => {
     for (const l of ["t-countries", "t-ports"]) s().forgetEntities(entityRegistry.withdraw(l));
   });
-  const agree = () => {
-    expect([...s().entities]).toEqual([...entityRegistry.places()]);
-    expect(s().searchIndex).toBe(entityRegistry.placeIndex());
+  /** Every value reachable from store state within a few levels, to find any copied record. */
+  const reachable = (v: unknown, depth = 4, seen = new Set<unknown>()): unknown[] => {
+    if (depth < 0 || v === null || typeof v !== "object" || seen.has(v)) return [];
+    seen.add(v);
+    const kids = v instanceof Map ? [...v.values(), ...v.keys()] : v instanceof Set ? [...v] : Array.isArray(v) ? v : Object.values(v);
+    return [v, ...kids.flatMap((k) => reachable(k, depth - 1, seen))];
   };
-  it("the mirror agrees after every contribution and withdrawal", () => {
+  it("after contributions, no record, record copy or index is in store state; only the version moves", () => {
+    const v0 = s().registryVersion;
     entityRegistry.contribute("t-countries", [A, B]);
-    agree();
     entityRegistry.contribute("t-ports", [port]);
-    agree();
+    expect(s().registryVersion).toBe(v0 + 2); // one notification per change
+    const state = s() as unknown as Record<string, unknown>;
+    for (const k of ["entities", "searchIndex", "entityLayer", "syncRegistry", "addEntities", "removeEntities"]) expect(state).not.toHaveProperty(k);
+    const values = reachable(Object.fromEntries(Object.entries(state).filter(([, x]) => typeof x !== "function")));
+    const ids = new Set([A.id, B.id, port.id]);
+    expect(values.filter((x) => [A, B, port].includes(x as GeoEntity))).toEqual([]);
+    expect(values.filter((x) => typeof x === "object" && x !== null && ids.has((x as { id?: string }).id ?? "") && "kind" in x)).toEqual([]);
+    expect(values.filter((x) => x === entityRegistry.placeIndex())).toEqual([]);
     s().forgetEntities(entityRegistry.withdraw("t-ports"));
-    agree();
-    expect(s().entities.size).toBe(2);
+    expect(s().registryVersion).toBe(v0 + 3);
   });
   it("releasing a layer prunes selection, comparison and observations of its entities only", () => {
     entityRegistry.contribute("t-countries", [A]);
@@ -101,7 +110,20 @@ describe("store follows the registry", () => {
   });
 });
 
-describe("no component reads the store mirror", () => {
+describe("entity records cannot return to the store", () => {
+  it("the store declares no entity record, index or copy of them", () => {
+    // code only: comments may name the registry
+    const src = readFileSync(join(__dirname, "../state/store.ts"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+    expect(src).not.toMatch(/\b(entities|searchIndex|entityLayer)\s*[:?]/);
+    expect(src).not.toMatch(/\b(GeoEntity|EntitySearchIndex|EntityRegistry)\b/);
+    expect(src).not.toMatch(/\b(syncRegistry|addEntities|removeEntities)\b/);
+  });
+  it("browser tests read entity records from the registry, not the store", () => {
+    const dir = join(__dirname, "../../e2e");
+    const offenders = readdirSync(dir).filter((f) => f.endsWith(".ts"))
+      .filter((f) => /getState\(\)[^;]*\.(entities|searchIndex|entityLayer)\b|\bs\.(entities|searchIndex|entityLayer)\b/.test(readFileSync(join(dir, f), "utf8")));
+    expect(offenders).toEqual([]);
+  });
   it("entity records are read only through the registry", () => {
     const root = join(__dirname, "..");
     const files = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? files(join(d, f)) : [join(d, f)]));

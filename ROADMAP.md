@@ -151,9 +151,9 @@ and the failure left no artefacts. Run #32 had passed on an identical tree.
 - [x] Founder acceptance testing on a MacBook: nine manual checks, all passed (reported 2026-12-14). The checks were not listed, and this is not an iPad or Safari result
 - [ ] Branch protection on `main`: configuration approved by the founder, who enables it (steps in DEPLOYMENT.md)
 
-### Phase 3.1B: Country entities into the shared registry (stages 0 to 4 in production; stage 5 waiting)
+### Phase 3.1B: Country entities into the shared registry (stages 0 to 4 in production; stage 5 in review)
 - [x] Stages 0 to 4 (ADR-043), implemented at the founder's request of December 2026 to finish 3.1B before the Economic Engine; merged with PR #7 and in production since 2026-12-20
-- [ ] Stage 5, removing the store mirror: stage 4 is in production; waits for the founder's approval of the production verification (docs/proposals/phase-3.1b-country-registry.md)
+- [x] Stage 5, removing the store mirror: authorised by the founder on 2026-12-21 after the production verification; implemented in its own pull request, in review
 
 ### Tracks 3.1-W (WebKit compatibility) and 3.1-P (real-device performance)
 - Separate from the entity migration; neither blocks the other. Not started
