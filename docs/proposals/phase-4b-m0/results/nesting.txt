@@ -1,0 +1,5 @@
+check 188880
+OA rows 188880 | LSOAs 35672 in >1 MSOA: 0 | MSOAs 7264 in >1 LAD22: 0
+LSOA21 rows in LAD26 lookup 35672 | LAD22 331 -> LAD26 318 | LSOAs whose LAD code changed: 1528 | LAD22 split across LAD26: 0 []
+MSOAs spanning >1 ward (best fit): 4774 of 7264 | wards spanning >1 MSOA: 4348 of 7552
+Brighton and Hove (LAD26): 165 LSOAs, 33 MSOAs, 23 wards (2026, best fit)

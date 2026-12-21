@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8">
+<script>window.CESIUM_BASE_URL = "/Cesium/";</script>
+<script src="/Cesium/Cesium.js"></script><script src="/decoders.js"></script>
+<link rel="stylesheet" href="/Cesium/Widgets/widgets.css">
+<style>html,body,#c{margin:0;width:1280px;height:800px;overflow:hidden}</style></head>
+<body><div id="c"></div><script>
+Cesium.Ion.defaultAccessToken = "";
+window.longtasks = [];
+new PerformanceObserver((l) => l.getEntries().forEach((e) => longtasks.push({ start: e.startTime, dur: e.duration }))).observe({ type: "longtask", buffered: true });
+const viewer = new Cesium.Viewer("c", { baseLayer: false, geocoder: false, baseLayerPicker: false, timeline: false, animation: false,
+  sceneModePicker: false, navigationHelpButton: false, homeButton: false, infoBox: false, selectionIndicator: false, fullscreenButton: false, requestRenderMode: true });
+viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString("#1b2026");
+// Mirrors EntityPolygonLayerRenderer: flat translucent fills with rhumb-line polygons, ground polyline borders.
+function rings(g) { return g.type === "Polygon" ? [g.coordinates] : g.coordinates; }
+const pos = (r) => Cesium.Cartesian3.fromDegreesArray(r.flat());
+window.decode = async (file, fmt, reps) => {
+  const buf = await (await fetch("/fmt/" + file)).arrayBuffer();
+  const times = []; let fc;
+  for (let i = 0; i < reps; i++) { const t = performance.now(); fc = await Decoders[fmt](buf); times.push(performance.now() - t); }
+  times.sort((a, b) => a - b);
+  return { median: times[reps >> 1], min: times[0], features: fc.features.length };
+};
+window.build = async (file) => {
+  await Cesium.GroundPolylinePrimitive.initializeTerrainHeights();
+  const buf = await (await fetch("/fmt/" + file)).arrayBuffer();
+  const t0 = performance.now(); longtasks.length = 0;
+  const fc = Decoders["topojson-q1e5"](buf);
+  const fills = [], lines = [];
+  fc.features.forEach((f, i) => rings(f.geometry).forEach(([outer, ...holes]) => {
+    fills.push(new Cesium.GeometryInstance({ id: i, geometry: new Cesium.PolygonGeometry({
+      polygonHierarchy: new Cesium.PolygonHierarchy(pos(outer), holes.map((h) => new Cesium.PolygonHierarchy(pos(h)))),
+      arcType: Cesium.ArcType.RHUMB, vertexFormat: Cesium.PerInstanceColorAppearance.FLAT_VERTEX_FORMAT }),
+      attributes: { color: Cesium.ColorGeometryInstanceAttribute.fromColor(Cesium.Color.fromHsl((i % 7) / 7, 0.5, 0.5, 0.7)) } }));
+    [outer, ...holes].forEach((r) => lines.push(new Cesium.GeometryInstance({ geometry: new Cesium.GroundPolylineGeometry({ positions: pos(r), width: 1.0, arcType: Cesium.ArcType.RHUMB }),
+      attributes: { color: Cesium.ColorGeometryInstanceAttribute.fromColor(Cesium.Color.WHITE.withAlpha(0.5)) } })));
+  }));
+  const tInst = performance.now();
+  const fill = viewer.scene.primitives.add(new Cesium.Primitive({ geometryInstances: fills, appearance: new Cesium.PerInstanceColorAppearance({ flat: true, translucent: true }), asynchronous: true }));
+  const border = viewer.scene.primitives.add(new Cesium.GroundPolylinePrimitive({ geometryInstances: lines, appearance: new Cesium.PolylineColorAppearance({ translucent: true }), asynchronous: true }));
+  const r = fc.bbox || null;
+  await new Promise((res, rej) => { const tick = () => { if (fill.ready && border.ready) return res(); if (performance.now() - t0 > 120000) return rej(new Error("timeout")); viewer.scene.requestRender(); requestAnimationFrame(tick); }; tick(); });
+  const tReady = performance.now();
+  const lt = longtasks.filter((l) => l.start >= t0);
+  return { instances_ms: tInst - t0, ready_ms: tReady - t0, polygons: fills.length, longtasks: lt.length, longtask_max_ms: Math.max(0, ...lt.map((l) => l.dur)), longtask_total_ms: lt.reduce((s, l) => s + l.dur, 0) };
+};
+</script></body></html>

@@ -1,0 +1,9 @@
+{"mode":"gpu","renderer":"ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)"}
+{"mode":"gpu","lad":"E06000052","ready_ms":469,"build_longtasks":0,"build_longtask_max_ms":0,"render_ms":0.5,"pick_ms":1.7,"heap_mb":6.6}
+{"mode":"gpu","lad":"E06000065","ready_ms":293,"build_longtasks":0,"build_longtask_max_ms":0,"render_ms":0.3,"pick_ms":1.2,"heap_mb":9.9}
+{"mode":"gpu","lad":"E08000025","ready_ms":187,"build_longtasks":0,"build_longtask_max_ms":0,"render_ms":0.3,"pick_ms":1.7,"heap_mb":12.2}
+{"mode":"gpu","lad":"E06000066","ready_ms":223,"build_longtasks":0,"build_longtask_max_ms":0,"render_ms":0.4,"pick_ms":1.5,"heap_mb":14.7}
+{"mode":"gpu","lad":"E08000035","ready_ms":166,"build_longtasks":0,"build_longtask_max_ms":0,"render_ms":0.3,"pick_ms":1.1,"heap_mb":16.8}
+{"mode":"gpu","lad":"E06000059","ready_ms":172,"build_longtasks":0,"build_longtask_max_ms":0,"render_ms":0.3,"pick_ms":1.3,"heap_mb":18.6}
+{"mode":"gpu","lad":"E06000047","ready_ms":165,"build_longtasks":0,"build_longtask_max_ms":0,"render_ms":0.3,"pick_ms":1.1,"heap_mb":20.4}
+{"mode":"gpu","lad":"E06000057","ready_ms":155,"build_longtasks":0,"build_longtask_max_ms":0,"render_ms":0.3,"pick_ms":1,"heap_mb":22}
