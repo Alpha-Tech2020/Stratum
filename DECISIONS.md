@@ -299,7 +299,7 @@ registry touches selection, the choropleth, comparison and every inspector, so P
 nothing new may put entity records in React state, and search reads ports and
 chokepoints from compact per-layer search indexes (ADR-037) instead of loading their
 layers into the store.
-**Resolved (2026-12-20):** by ADR-043, except for the read-only mirror described there.
+**Resolved:** by ADR-043 (stages 0 to 4 on 2026-12-20; the store mirror removed in stage 5 on 2026-12-21). Entity records are no longer in the Zustand store.
 
 ## ADR-026 Intelligence events: one versioned schema, columnar partitions (2026-12-09)
 **Decision.** `schema/intel-event.schema.json` (`intel-event/1.0`) is the single record
@@ -688,10 +688,16 @@ the Zustand store and everything else in `EntityRegistry`, so names were read fr
 `contribute` and `withdraw` records; nothing else writes. A second layer claiming an ID is
 refused and reported, not merged. Components read through `useEntity`, `useEntityName` and
 `useCountries`. Contributed records need no registry download, so start-up loads none.
-**Not done.** Stage 5. The store still holds `entities` and `searchIndex` as a mirror that
-only `syncRegistry` writes. The approved proposal keeps it until stage 4 has run in
-production and the founder has checked it, so that any stage can be reverted.
-**Consequences.** One owner and one way to name a country. Nothing new may read the mirror.
+**Stage 5 (2026-12-21, authorised by the founder after stage 4 was verified in production).**
+The store's read-only mirror (`entities`, `searchIndex`) and `syncRegistry` are removed. The
+store keeps only `registryVersion`, which `bumpRegistry` raises once per registry change so the
+hooks re-render. Tests reach the registry through the test hooks. Checks fail if `state/store.ts`
+declares or imports entity records or their index, if app code or a browser test reads them
+from the store, or if any record turns up in store state after contributions.
+**Verification.** The full list of entity IDs, names, kinds and owners (1,331 records: 242
+countries, 1,081 ports, 8 chokepoints) is identical before and after, and start-up still
+requests no registry partition.
+**Consequences.** One owner and one way to name a country. Reverting stage 5 restores the mirror.
 
 ## ADR-044 Rankings, regional sums and classed maps (2026-12-20)
 **Context.** Phase 4 needs rankings, aggregation and cartographic control without figures

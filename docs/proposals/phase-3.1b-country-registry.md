@@ -1,8 +1,8 @@
 # Proposal: country entities in the shared registry (Phase 3.1B)
 
-Status: **stages 0 to 4 implemented on 2026-12-20 (ADR-043), in review; stage 5 not started.**
-Architecture approved by the founder on 2026-12-14. The founder's Phase 4 request asked for this
-work to be completed first. Stage 5 keeps its condition (section 7). Section 1 describes the
+Status: **stages 0 to 4 in production since 2026-12-20; stage 5 implemented 2026-12-21, in review (ADR-043).**
+Architecture approved by the founder on 2026-12-14. Stage 5 was authorised after stage 4 had run in
+production and the founder had approved its verification (section 7). Section 1 describes the
 state before the migration.
 
 Scope is ownership of records in the browser. No data file, schema, entity ID, dataset, visual

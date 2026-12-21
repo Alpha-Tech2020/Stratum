@@ -22,9 +22,9 @@ export const entityRegistry = new EntityRegistry(
   dataClient,
   () => useStratum.getState().catalog?.manifests.find((m) => m.id === REGISTRY_LAYER),
 );
-// One store update per registry change: the version (what components follow) and the
-// read-only mirror kept until stage 5 of the migration (ADR-043).
-entityRegistry.subscribe(() => useStratum.getState().syncRegistry(entityRegistry));
+// One store update per registry change: the version the hooks below follow. The records
+// themselves stay in the registry (ADR-043).
+entityRegistry.subscribe(() => useStratum.getState().bumpRegistry());
 
 /** One entity record, or undefined until its layer has loaded. Never starts a download. */
 export function useEntity(id: string | null | undefined): GeoEntity | undefined {

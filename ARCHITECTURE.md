@@ -493,8 +493,8 @@ Decisions: ADR-043 to ADR-045.
 
 ### 13.1 Entity ownership
 `intel/registry.ts` owns all entity records. Layers call `contribute(layerId, records)` and
-`withdraw(layerId)`; `data/runtime.ts` exposes the hooks. `state/store.ts` keeps a read-only
-mirror (`entities`, `searchIndex`) until stage 5 of the migration.
+`withdraw(layerId)`; `data/runtime.ts` exposes the hooks. The store holds no entity records,
+only `registryVersion`, raised once per registry change (stage 5, 2026-12-21).
 
 ### 13.2 Calculation (no React, no Cesium)
 | Module | Does |

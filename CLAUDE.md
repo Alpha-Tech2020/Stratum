@@ -95,7 +95,8 @@ software rendering blocks the page for seconds, so compare related values in one
 
 ## Conventions
 - `EntityRegistry` is the only owner of entity records (ADR-043): layers `contribute` and
-  `withdraw`; read with `useEntity`, `useEntityName` or `useCountries`, not the store mirror.
+  `withdraw`; read with `useEntity`, `useEntityName` or `useCountries`. The store holds no entity records;
+  tests use `__stratum.registry`.
 - Cesium objects never go into React state. GlobeEngine owns the viewer, and React
   talks to it through the Zustand store and `getEngine()`.
 - `requestRenderMode` is on, so call `scene.requestRender()` after changing anything

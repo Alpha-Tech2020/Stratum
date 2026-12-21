@@ -1,9 +1,10 @@
 import { expect, type Page, test } from "./fixtures";
 
-type Win = { __stratum?: { store: { getState(): Record<string, any> } } };
+type Win = { __stratum?: { store: { getState(): Record<string, any> }; registry: { countries(): unknown[] } } };
 const state = (page: Page) => page.evaluate(() => {
-  const s = (window as unknown as Win).__stratum!.store.getState();
-  return { layers: s.layers, hoveredId: s.hoveredId, selectedId: s.selectedId, cameraHeight: s.cameraHeight, entities: s.entities.size };
+  const { store, registry } = (window as unknown as Win).__stratum!;
+  const s = store.getState();
+  return { layers: s.layers, hoveredId: s.hoveredId, selectedId: s.selectedId, cameraHeight: s.cameraHeight, countries: registry.countries().length };
 });
 const layerStatus = (page: Page, id: string) => page.evaluate((id) => (window as unknown as Win).__stratum?.store.getState().layers[id]?.status, id);
 
@@ -33,7 +34,7 @@ test.describe("STRATUM phase 1", () => {
     await waitForCountries(page);
     await expect.poll(() => layerStatus(page, "natural-earth-ii")).toBe("ready");
     const s = await state(page);
-    expect(s.entities).toBe(242);
+    expect(s.countries).toBe(242); // read from the registry, the only owner of entity records (ADR-043)
     // Remote imagery is optional: it must end in a definite state, never hang silently.
     await expect.poll(() => layerStatus(page, "nasa-blue-marble"), { timeout: 60_000 }).toMatch(/ready|degraded|error/);
     expect(external.filter((h) => h.includes("cesium.com") || h.includes("virtualearth"))).toEqual([]);
