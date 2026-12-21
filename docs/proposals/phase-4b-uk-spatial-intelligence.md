@@ -5,6 +5,7 @@ Status: **revision 2, 2026-12-21.**
 - This revision adds the founder's seven requirements (geographical navigation, boundary identity,
   research integrity, performance, user experience, the Brighton and Hove demonstration, M0 execution)
   and the evidence from M0 (`phase-4b-m0-report.md`).
+- The founder removed the on-device iPad gate on 2026-12-21 (no longer developing on the iPad). CI's emulated iPad test projects and the touch and compact-layout rules in CLAUDE.md are unchanged.
 - **Nothing is implemented.** M1 starts only after the founder approves the M0 report, and each
   milestone (section 10) has its own gate.
 
@@ -252,7 +253,7 @@ Every source and licence enters `data/registry/` with evidence in the milestone 
 
 ## 7. Performance
 
-### 7.1 Measured in M0 (M1 Pro MacBook; iPad not measured)
+### 7.1 Measured in M0 (M1 Pro MacBook)
 
 - **Partitions:**
   - all 318 LSOA partitions: median 16 kB, largest 97 kB compressed (largest 42,833 vertices);
@@ -278,7 +279,6 @@ Every source and licence enters `data/registry/` with evidence in the milestone 
 | Partition ready | ≤ 1.0 s after the first, ≤ 2.0 s for the first | MacBook GPU harness (`phase-4b-m0/scripts`), each geometry milestone |
 | Input delay while attaching, at the resident cap | ≤ 150 ms (measured 117 ms) | MacBook GPU harness |
 | JavaScript heap at the resident cap | ≤ 40 MB (measured 22 MB) | MacBook harness |
-| iPad Air M3 | Drill-down to Brighton and Hove neighbourhoods, pan and zoom across authority borders, no reload or visible stall | Founder's device check, a gate for M3 |
 | Repository growth | ≤ 40 MB uncompressed for Phase 4B (E+W LSOA and MSOA partitions: about 26 MB) | CI size check |
 
 SwiftShader frame or interaction figures are never presented as device performance (ADR-035).
@@ -348,7 +348,7 @@ SwiftShader frame or interaction figures are never presented as device performan
 | M0 Verification | **Done**: `phase-4b-m0-report.md` | Founder approves the report |
 | M1 Scheme, identity and registers | Geography scheme register and schemas; `stat_area` kind; vintage fields on manifests, series and entities; lookup records; sources and licences in `data/registry/`; UK nations, regions and authorities (BUC); ADRs | `stratum-data validate` clean; nesting validated against lookups; vintage join tests |
 | M2 Navigation and scope | Scope state, breadcrumbs, level control, "Go into", framing per level, UK search index, upper levels loaded by scope | Start-up and entry budgets in CI; framing and scope tests (desktop and iPad projects); zoom never changes scope (test) |
-| M3 Neighbourhood geometry, England and Wales | LSOA and MSOA BGC partitions, LRU, muted context, derived authority outlines | Section 7.2 criteria (CI and MacBook harness); founder's iPad check |
+| M3 Neighbourhood geometry, England and Wales | LSOA and MSOA BGC partitions, LRU, muted context, derived authority outlines | Section 7.2 criteria (CI and MacBook harness) |
 | M4 Data, England and Wales | Section 6 sources marked M4 | Values recomputed from source files in tests; registers complete |
 | M5 Research integration | Project version 2, guards, comparability groups, aggregation through exact lookups, Brighton and Hove template | End-to-end browser test; version 1 projects still load |
 | M6 Scotland and Northern Ireland | Boundaries and data once the unverified items are resolved | M0 report section 7 items closed for both nations |
@@ -369,7 +369,6 @@ Each milestone is its own pull request, passes `ci-ok`, ships alone and waits fo
 ## 12. Risks
 
 See the M0 report, section 7. The largest are:
-- the iPad interaction budget, not yet measured;
 - CI's inability to measure interaction;
 - source churn ("Latest" ITL services, lookup corrections);
 - missing current deprivation measures for Scotland and Northern Ireland.
@@ -384,5 +383,5 @@ boundaries before 2021, and any paid or licensed data (OS MasterMap, CIPFA compa
 1. Explicit scope with breadcrumbs, level control and "Go into"; the camera never changes the scope (3).
 2. Identity as (official code, vintage), with vintage-checked joins (2.3).
 3. ONS BGC boundaries, per-authority TopoJSON partitions, derived authority outlines at fine scale (7.3).
-4. The acceptance criteria in 7.2, including the MacBook harness and the iPad gate.
+4. The acceptance criteria in 7.2, including the MacBook harness.
 5. M1 scope as listed in section 10.

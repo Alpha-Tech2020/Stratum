@@ -34,7 +34,7 @@ be relied on until it is.
    of JavaScript heap. Input delay during attachment stayed at or below 117 ms after start-up.
 7. **CI's software renderer cannot measure interaction.** With the same eight partitions, SwiftShader
    produced main-thread tasks of up to 7.5 s during simulated input, against 117 ms on the real GPU.
-   Interaction budgets must be measured on hardware (the MacBook harness here and the founder's iPad).
+   Interaction budgets must be measured on hardware (the MacBook harness here).
 8. **Levels nest only partly.** OA → LSOA → MSOA → local authority (2021) nest exactly. The 2021 to 2026
    authority changes were whole-unit merges (331 → 318, none split). **Wards do not nest with MSOAs**
    (4,774 of 7,264 MSOAs straddle wards).
@@ -94,7 +94,7 @@ be relied on until it is.
 
 Machine: MacBook Pro, Apple M1 Pro, 16 GB. Browser: Playwright's headless Chromium. Each run is labelled
 with its renderer: **SwiftShader** (CI's software renderer; its frame and interaction figures are not device
-performance, ADR-035) or **Metal** (the MacBook's own GPU). The iPad was not measured.
+performance, ADR-035) or **Metal** (the MacBook's own GPU).
 
 ### 4.1 Simplification and boundary coherence
 
@@ -175,7 +175,7 @@ Wales:
 **What was not measured:**
 - GPU memory. Chromium exposes no reliable figure; JavaScript heap is reported instead.
 - Frame time during continuous camera motion.
-- Safari and the iPad. These need the founder's device check (DEPLOYMENT.md).
+- Safari (WebKit).
 
 ---
 
@@ -226,7 +226,6 @@ Wales:
 | BRES open-access rounding at small areas | Small-area employment may be dominated by rounding | Confirm before any BRES integration; prefer authority level |
 | ONS "Latest" ITL services change in place | A silent vintage change | Pin by hash (ADR-020); record the vintage in the manifest |
 | ONS lookup corrections (precedent: E01027305, 2025) | A neighbourhood can move authority between releases | Pin lookups; show the lookup release with every aggregation |
-| Interaction on iPad unknown | The budgets may not hold on the device | Founder's iPad check is a gate for M3 |
 | CI cannot measure interaction | Regressions in responsiveness would pass CI | Keep the hardware harness in the repository; rerun at each geometry milestone |
 | Repository growth | LSOA and MSOA partitions add about 26 MB uncompressed (about 9 MB compressed) | Within the 40 MB budget; Scotland and NI would add more, so recheck at M6 |
 | ONS service URLs move (two organisations already host LSOA 2021) | Pipeline breakage | Pins detect changes; the source register records both |
